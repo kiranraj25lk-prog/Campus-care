@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -21,7 +22,8 @@ export default {
           700: '#174FC0',
           800: '#133E96'
         },
-        page: '#F3F5F9'
+        page: '#F3F5F9',
+        darkpage: '#0F172A'
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],

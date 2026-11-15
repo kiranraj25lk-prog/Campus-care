@@ -12,6 +12,7 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 export const IS_VERCEL = !!process.env.VERCEL;
 export const PORT = Number(process.env.PORT) || 5001;
 export const JWT_SECRET = process.env.JWT_SECRET || 'campuscare_jwt_secret_dev_key_2026';
+export const ESCALATION_DAYS = Number(process.env.ESCALATION_DAYS) || 3;
 
 export const UPLOAD_DIR = IS_VERCEL
   ? path.join('/tmp', 'uploads')

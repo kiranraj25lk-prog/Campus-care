@@ -32,6 +32,13 @@ export function requireAdmin(req, res, next) {
   next();
 }
 
+export function requireStaffOrAdmin(req, res, next) {
+  if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'staff')) {
+    return res.status(403).json({ error: 'Access denied. Staff or Administrative privilege required.' });
+  }
+  next();
+}
+
 export function requireStudent(req, res, next) {
   if (!req.user || req.user.role !== 'student') {
     return res.status(403).json({ error: 'Access denied. Student privilege required.' });

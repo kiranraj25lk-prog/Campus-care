@@ -14,16 +14,30 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  const allowedMime = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
-  if (allowedMime.includes(file.mimetype)) {
+  // Strictly allow JPG and PNG as requested
+  const allowedMime = ['image/jpeg', 'image/png'];
+  const allowedExts = ['.jpg', '.jpeg', '.png'];
+  const ext = path.extname(file.originalname).toLowerCase();
+
+  if (allowedMime.includes(file.mimetype) && allowedExts.includes(ext)) {
     cb(null, true);
   } else {
-    cb(new Error('Only valid image files (JPG, PNG, WebP, GIF) are allowed.'), false);
+    cb(new Error('Invalid file format. Only JPG and PNG image files are allowed.'), false);
   }
 };
 
-export const uploadComplaintImage = multer({
+// Multer upload allowing up to 3 attachments (field: "images" or legacy "image")
+export const uploadComplaintImages = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB limit
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5 MB per file
+    files: 3 // up to 3 files
+  },
   fileFilter
-}).single('image');
+}).fields([
+  { name: 'images', maxCount: 3 },
+  { name: 'image', maxCount: 1 }
+]);
+
+// Backward compatibility export
+export const uploadComplaintImage = uploadComplaintImages;

@@ -74,6 +74,17 @@ export function seed() {
   );
   const adminId = adminRes.lastInsertRowid;
 
+  const staffHash = bcrypt.hashSync('Staff@123', salt);
+  insertUser.run(
+    'Prof. Suresh Nair (Warden)',
+    'staff@campuscare.edu',
+    staffHash,
+    'staff',
+    'Hostel Affairs',
+    'Staff',
+    formatDDMMYYYY(new Date(2026, 0, 12))
+  );
+
   const students = [
     { name: 'Kiran Kumar', email: 'kiran@student.college.edu', branch: 'Computer Science & Engineering', semester: '6th Semester' },
     { name: 'Rahul S', email: 'rahul@student.college.edu', branch: 'Electronics & Communication', semester: '4th Semester' },

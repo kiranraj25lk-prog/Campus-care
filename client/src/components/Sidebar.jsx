@@ -10,6 +10,7 @@ import {
   Building2,
   Users,
   BarChart3,
+  TrendingUp,
   UserCheck,
   X
 } from 'lucide-react';
@@ -44,6 +45,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
         if (onOpenAssignModal) onOpenAssignModal();
       }
     },
+    { name: 'Analytics', path: '/admin/analytics', icon: TrendingUp },
     { name: 'Departments', path: '/admin/departments', icon: Building2 },
     { name: 'Users', path: '/admin/users', icon: Users },
     { name: 'Reports', path: '/admin/reports', icon: BarChart3 }
@@ -64,7 +66,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
               CampusCare
             </span>
             <span className="text-[11px] font-medium tracking-wide uppercase text-slate-400 block">
-              {isStudent ? 'Student Portal' : 'Admin Console'}
+              {isStudent ? 'Student Portal' : user?.role === 'staff' ? 'Staff Portal' : 'Admin Console'}
             </span>
           </div>
         </div>

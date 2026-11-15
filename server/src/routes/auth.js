@@ -36,7 +36,7 @@ router.post('/register', (req, res) => {
 
     const salt = bcrypt.genSaltSync(10);
     const password_hash = bcrypt.hashSync(password, salt);
-    const userRole = role === 'admin' ? 'admin' : 'student';
+    const userRole = (role === 'admin' || role === 'staff') ? role : 'student';
 
     const insert = db.prepare(`
       INSERT INTO users (name, email, password_hash, role, branch, semester, created_at)

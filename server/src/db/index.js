@@ -79,18 +79,49 @@ db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
 export function initDatabase() {
+  // 1. Base Users Table (supporting student, staff, admin)
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       email TEXT UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK(role IN ('student', 'admin')),
+      role TEXT NOT NULL CHECK(role IN ('student', 'staff', 'admin')),
       branch TEXT,
       semester TEXT,
       created_at TEXT NOT NULL
     );
+  `);
 
+  // Migrate users table if role check constraint is missing 'staff'
+  try {
+    const userSqlRow = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'").get();
+    if (userSqlRow && userSqlRow.sql && !userSqlRow.sql.includes("'staff'")) {
+      console.log('[CampusCare DB] Updating users table constraint to include staff...');
+      db.exec('PRAGMA foreign_keys = OFF;');
+      db.exec(`
+        CREATE TABLE users_new (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL,
+          email TEXT UNIQUE NOT NULL,
+          password_hash TEXT NOT NULL,
+          role TEXT NOT NULL CHECK(role IN ('student', 'staff', 'admin')),
+          branch TEXT,
+          semester TEXT,
+          created_at TEXT NOT NULL
+        );
+        INSERT INTO users_new SELECT * FROM users;
+        DROP TABLE users;
+        ALTER TABLE users_new RENAME TO users;
+      `);
+      db.exec('PRAGMA foreign_keys = ON;');
+    }
+  } catch (migErr) {
+    console.warn('[CampusCare DB] User schema check notice:', migErr.message);
+  }
+
+  // 2. Departments Table
+  db.exec(`
     CREATE TABLE IF NOT EXISTS departments (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL UNIQUE,
@@ -98,7 +129,10 @@ export function initDatabase() {
       head_name TEXT,
       contact_email TEXT
     );
+  `);
 
+  // 3. Complaints Table (supporting Pending, In Progress, Resolved, Escalated + assigned_to, anonymous, feedback)
+  db.exec(`
     CREATE TABLE IF NOT EXISTS complaints (
       id TEXT PRIMARY KEY,
       user_id INTEGER NOT NULL,
@@ -107,15 +141,62 @@ export function initDatabase() {
       description TEXT NOT NULL,
       image_path TEXT,
       priority TEXT NOT NULL CHECK(priority IN ('Low', 'Medium', 'High')),
-      status TEXT NOT NULL CHECK(status IN ('Pending', 'In Progress', 'Resolved')),
+      status TEXT NOT NULL CHECK(status IN ('Pending', 'In Progress', 'Resolved', 'Escalated')),
       department_id INTEGER,
       admin_remarks TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
+      assigned_to TEXT,
+      is_anonymous INTEGER NOT NULL DEFAULT 0,
+      feedback_rating INTEGER,
+      feedback_comment TEXT,
+      feedback_submitted_at TEXT,
       FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
       FOREIGN KEY(department_id) REFERENCES departments(id) ON DELETE SET NULL
     );
+  `);
 
+  // Migrate complaints table if status check constraint is missing 'Escalated' or new columns
+  try {
+    const complaintSqlRow = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='complaints'").get();
+    if (complaintSqlRow && complaintSqlRow.sql && (!complaintSqlRow.sql.includes("'Escalated'") || !complaintSqlRow.sql.includes('assigned_to'))) {
+      console.log('[CampusCare DB] Updating complaints schema for Escalated status and feature columns...');
+      db.exec('PRAGMA foreign_keys = OFF;');
+      db.exec(`
+        CREATE TABLE complaints_new (
+          id TEXT PRIMARY KEY,
+          user_id INTEGER NOT NULL,
+          title TEXT NOT NULL,
+          category TEXT NOT NULL,
+          description TEXT NOT NULL,
+          image_path TEXT,
+          priority TEXT NOT NULL CHECK(priority IN ('Low', 'Medium', 'High')),
+          status TEXT NOT NULL CHECK(status IN ('Pending', 'In Progress', 'Resolved', 'Escalated')),
+          department_id INTEGER,
+          admin_remarks TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          assigned_to TEXT,
+          is_anonymous INTEGER NOT NULL DEFAULT 0,
+          feedback_rating INTEGER,
+          feedback_comment TEXT,
+          feedback_submitted_at TEXT,
+          FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+          FOREIGN KEY(department_id) REFERENCES departments(id) ON DELETE SET NULL
+        );
+        INSERT INTO complaints_new (id, user_id, title, category, description, image_path, priority, status, department_id, admin_remarks, created_at, updated_at)
+        SELECT id, user_id, title, category, description, image_path, priority, status, department_id, admin_remarks, created_at, updated_at FROM complaints;
+        DROP TABLE complaints;
+        ALTER TABLE complaints_new RENAME TO complaints;
+      `);
+      db.exec('PRAGMA foreign_keys = ON;');
+    }
+  } catch (migErr) {
+    console.warn('[CampusCare DB] Complaints schema check notice:', migErr.message);
+  }
+
+  // 4. Notifications Table
+  db.exec(`
     CREATE TABLE IF NOT EXISTS notifications (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,
@@ -123,6 +204,34 @@ export function initDatabase() {
       is_read INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
       FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+  `);
+
+  // 5. Complaint Attachments Table (Multiple images per complaint, up to 3)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS complaint_attachments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      complaint_id TEXT NOT NULL,
+      file_path TEXT NOT NULL,
+      file_name TEXT,
+      file_size INTEGER,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY(complaint_id) REFERENCES complaints(id) ON DELETE CASCADE
+    );
+  `);
+
+  // 6. Complaint History Log (Audit trail for status changes, escalations & reassignments)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS complaint_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      complaint_id TEXT NOT NULL,
+      action TEXT NOT NULL,
+      from_status TEXT,
+      to_status TEXT,
+      remarks TEXT,
+      actor_name TEXT,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY(complaint_id) REFERENCES complaints(id) ON DELETE CASCADE
     );
   `);
 

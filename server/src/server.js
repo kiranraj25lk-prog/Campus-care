@@ -12,6 +12,7 @@ import departmentsRoutes from './routes/departments.js';
 import usersRoutes from './routes/users.js';
 import statsRoutes from './routes/stats.js';
 import notificationsRoutes from './routes/notifications.js';
+import { initEscalationCron } from './services/escalation.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,6 +24,9 @@ const staticDir = fs.existsSync(serverPublic) ? serverPublic : clientDist;
 
 // Initialize SQLite database schema
 initDatabase();
+
+// Initialize background SLA escalation cron scheduler
+initEscalationCron();
 
 const app = express();
 
