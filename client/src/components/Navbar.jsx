@@ -12,19 +12,19 @@ export default function Navbar() {
   const navLinks = [
     { name: 'Home', href: '/' },
     { name: 'Features', href: '/#features' },
-    { name: 'Compliance', href: '/#compliance' },
-    { name: 'Privacy', href: '/privacy' },
-    { name: 'Terms', href: '/terms' }
+    { name: 'Portals', href: '/#portals' },
+    { name: 'FAQ', href: '/#faq' },
+    { name: 'Privacy', href: '/privacy' }
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#0A0F1D]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-lg bg-navy-900 dark:bg-cobalt-600 flex items-center justify-center text-white shadow-soft group-hover:bg-cobalt-600 transition-colors">
-              <ShieldCheck className="w-6 h-6 text-cobalt-500 group-hover:text-white" />
+            <div className="w-10 h-10 rounded-xl bg-navy-900 dark:bg-cobalt-600 flex items-center justify-center text-white shadow-soft group-hover:bg-cobalt-500 transition-colors">
+              <ShieldCheck className="w-6 h-6 text-cobalt-400 dark:text-white" />
             </div>
             <div>
               <span className="text-xl font-bold tracking-tight text-navy-900 dark:text-white block leading-tight">
@@ -62,7 +62,7 @@ export default function Navbar() {
             {user ? (
               <Link
                 to={user.role === 'admin' || user.role === 'staff' ? '/admin/dashboard' : '/student/dashboard'}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-700 rounded-lg shadow-sm transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-500 rounded-lg shadow-[0_0_15px_-3px_rgba(37,99,235,0.4)] transition-colors"
               >
                 Dashboard
                 <ArrowRight className="w-4 h-4" />
@@ -78,7 +78,7 @@ export default function Navbar() {
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-700 rounded-lg shadow-sm transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-500 rounded-lg shadow-[0_0_15px_-3px_rgba(37,99,235,0.4)] transition-colors"
                 >
                   <UserPlus className="w-4 h-4" />
                   Register
@@ -109,13 +109,13 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-2 pb-6 space-y-3">
+        <div className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E1528] px-4 pt-2 pb-6 space-y-3">
           {navLinks.map((link) => (
             <a
               key={link.name}
               href={link.href}
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg"
+              className="block px-3 py-2 text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 rounded-lg"
             >
               {link.name}
             </a>
@@ -125,7 +125,7 @@ export default function Navbar() {
               <Link
                 to={user.role === 'admin' || user.role === 'staff' ? '/admin/dashboard' : '/student/dashboard'}
                 onClick={() => setMobileOpen(false)}
-                className="w-full text-center px-4 py-2.5 text-sm font-medium text-white bg-cobalt-600 hover:bg-cobalt-700 rounded-lg"
+                className="w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-500 rounded-lg shadow-sm"
               >
                 Dashboard
               </Link>
@@ -134,14 +134,14 @@ export default function Navbar() {
                 <Link
                   to="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="w-full text-center px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-lg"
+                  className="w-full text-center px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800/80 rounded-lg"
                 >
                   Login
                 </Link>
                 <Link
                   to="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="w-full text-center px-4 py-2 text-sm font-medium text-white bg-cobalt-600 hover:bg-cobalt-700 rounded-lg"
+                  className="w-full text-center px-4 py-2 text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-500 rounded-lg shadow-sm"
                 >
                   Register
                 </Link>

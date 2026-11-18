@@ -4,13 +4,13 @@ import { ShieldCheck, Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="bg-navy-900 text-slate-300 border-t border-navy-800">
+    <footer className="bg-[#080D1A] text-slate-300 border-t border-slate-800/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-12">
           {/* Brand Info */}
           <div className="md:col-span-1 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-lg bg-cobalt-600 flex items-center justify-center text-white">
+              <div className="w-10 h-10 rounded-xl bg-cobalt-600 flex items-center justify-center text-white shadow-[0_0_15px_-3px_rgba(37,99,235,0.4)]">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <span className="text-xl font-bold tracking-tight text-white">
@@ -21,7 +21,7 @@ export default function Footer() {
               Official institutional portal for logging, tracking, and resolving student grievances across all campus departments.
             </p>
             <div className="text-xs text-slate-400 font-mono pt-1">
-              Domain: <span className="text-cobalt-100">campuscare.edu</span>
+              Domain: <span className="text-cobalt-400">campuscare.edu</span>
             </div>
           </div>
 
@@ -47,8 +47,13 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="#about" className="text-slate-400 hover:text-white transition-colors">
-                  Redressal Committee
+                <a href="#portals" className="text-slate-400 hover:text-white transition-colors">
+                  Access Portals
+                </a>
+              </li>
+              <li>
+                <a href="#features" className="text-slate-400 hover:text-white transition-colors">
+                  Core Features
                 </a>
               </li>
               <li>
@@ -80,17 +85,17 @@ export default function Footer() {
             </h4>
             <ul className="space-y-3 text-sm text-slate-400">
               <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-cobalt-500 shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-cobalt-400 shrink-0 mt-0.5" />
                 <span>Administrative Block, Room 108, Main Campus</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-cobalt-500 shrink-0" />
+                <Mail className="w-4 h-4 text-cobalt-400 shrink-0" />
                 <a href="mailto:grievance@campuscare.edu" className="hover:text-white transition-colors">
                   grievance@campuscare.edu
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-cobalt-500 shrink-0" />
+                <Phone className="w-4 h-4 text-cobalt-400 shrink-0" />
                 <span>+91 (080) 2845-6789</span>
               </li>
             </ul>
@@ -98,7 +103,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-12 pt-8 border-t border-navy-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="mt-12 pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>
             &copy; 2026 CampusCare. All rights reserved. Institutional Governance System.
           </p>
