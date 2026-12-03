@@ -108,12 +108,12 @@ export default function AdminDashboard() {
                 to="/admin/analytics"
                 className="liquid-glass-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white"
               >
-                <TrendingUp className="w-4 h-4 text-pink-300" />
+                <TrendingUp className="w-4 h-4 text-violet-300" />
                 View Analytics
               </Link>
               <Link
                 to="/admin/complaints?action=assign"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-pink-400 via-pink-500 to-rose-600 shadow-[0_0_24px_rgba(236,72,153,0.55)] hover:shadow-[0_0_32px_rgba(236,72,153,0.8)] transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-violet-400 via-violet-500 to-purple-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_0_24px_rgba(139,92,246,0.55)] hover:shadow-[0_0_32px_rgba(167,139,250,0.85)] transition-all"
               >
                 <UserCheck className="w-4 h-4" />
                 Assign Complaints
@@ -166,7 +166,7 @@ export default function AdminDashboard() {
             <div className="liquid-glass-card rounded-[28px] p-6 flex flex-col">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-pink-400/15 border border-pink-400/30 text-pink-300 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-violet-400/15 border border-violet-300/35 text-violet-300 flex items-center justify-center">
                     <PieIcon className="w-4 h-4" />
                   </div>
                   <div>
@@ -178,7 +178,7 @@ export default function AdminDashboard() {
                 </div>
                 <Link
                   to="/admin/analytics"
-                  className="text-xs font-semibold text-pink-300 hover:text-pink-200 flex items-center gap-1"
+                  className="text-xs font-semibold text-violet-300 hover:text-violet-200 flex items-center gap-1"
                 >
                   Details <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
@@ -283,7 +283,7 @@ export default function AdminDashboard() {
               </div>
               <Link
                 to="/admin/complaints"
-                className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-pink-200"
+                className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-violet-200"
               >
                 View all tickets <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -312,13 +312,13 @@ export default function AdminDashboard() {
                   ) : (
                     recentComplaints.map((c) => (
                       <tr key={c.id} className="hover:bg-white/[0.05] transition-colors">
-                        <td className="py-3 px-4 font-mono font-bold text-pink-300 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono font-bold text-violet-300 whitespace-nowrap">
                           {c.id}
                         </td>
                         <td className="py-3 px-4 max-w-xs">
                           <Link
                             to={`/admin/complaints?id=${c.id}`}
-                            className="font-semibold text-white hover:text-pink-300 transition-colors line-clamp-1"
+                            className="font-semibold text-white hover:text-violet-300 transition-colors line-clamp-1"
                           >
                             {c.title}
                           </Link>
