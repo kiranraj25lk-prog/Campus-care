@@ -4,8 +4,18 @@
 
 @layer base {
   body {
-    @apply bg-page dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans min-h-screen selection:bg-cobalt-100 selection:text-cobalt-800;
+    @apply bg-[#F4F4F4] dark:bg-black text-neutral-900 dark:text-neutral-100 font-sans min-h-screen selection:bg-[#D71921] selection:text-white;
   }
+}
+
+/* Nothing OS hardware dot-matrix grid */
+.nothing-dot-grid {
+  background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.dark .nothing-dot-grid {
+  background-image: radial-gradient(#262626 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 /* Crisp professional scrollbar */

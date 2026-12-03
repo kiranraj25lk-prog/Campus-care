@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Mail, Lock, User, BookOpen, Layers, ArrowRight, AlertCircle, Sun, Moon } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, AlertCircle, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/ThemeContext';
@@ -92,38 +92,38 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-page dark:bg-slate-950 py-12 sm:px-6 lg:px-8 transition-colors">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="flex items-center justify-between px-4 sm:px-0 mb-4">
-          <Link to="/" className="inline-flex items-center gap-2.5 group mx-auto">
-            <div className="w-10 h-10 rounded-lg bg-navy-900 dark:bg-cobalt-600 flex items-center justify-center text-white shadow-soft transition-colors">
-              <ShieldCheck className="w-6 h-6 text-cobalt-500 group-hover:text-white" />
-            </div>
-            <span className="text-2xl font-bold tracking-tight text-navy-900 dark:text-white">
-              CampusCare
+    <div className="min-h-screen flex flex-col justify-center nothing-dot-grid bg-[#F4F4F4] dark:bg-black py-12 sm:px-6 lg:px-8 transition-colors">
+      <div className="sm:mx-auto sm:w-full sm:max-w-lg px-4 sm:px-0">
+        <div className="flex items-center justify-between mb-8">
+          <Link to="/" className="inline-flex items-center gap-2.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#D71921]" />
+            <span className="font-dot text-2xl font-bold tracking-wider text-neutral-950 dark:text-white uppercase">
+              CAMPUSCARE
             </span>
           </Link>
           <button
+            type="button"
             onClick={toggleTheme}
-            className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="p-2 rounded-full border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#0D0D0D] text-neutral-700 dark:text-neutral-300 hover:border-neutral-950 dark:hover:border-white transition-colors"
             title="Toggle Theme"
+            aria-label="Toggle Theme"
           >
-            {isDark ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
         </div>
 
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-          Create Account
-        </h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Register with your institutional details to lodge and track concerns
+        <h1 className="font-dot text-3xl font-bold text-neutral-950 dark:text-white tracking-tight uppercase">
+          CREATE ACCOUNT
+        </h1>
+        <p className="mt-1.5 font-mono text-xs text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+          REGISTER WITH INSTITUTIONAL DETAILS
         </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-lg px-4 sm:px-0">
-        <div className="bg-white dark:bg-slate-900 py-8 px-6 sm:px-10 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft">
+      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-lg px-4 sm:px-0">
+        <div className="bg-white dark:bg-[#0D0D0D] py-8 px-6 sm:px-8 rounded-2xl border border-neutral-300 dark:border-neutral-800">
           {error && (
-            <div className="mb-5 p-3.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-start gap-2.5 text-xs text-rose-700 dark:text-rose-300">
+            <div className="mb-5 p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-[#D71921] flex items-start gap-2.5 text-xs text-[#D71921] dark:text-red-400 font-mono">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -132,41 +132,41 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Account Type Selection */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                Account Type
+              <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
+                ACCOUNT TYPE
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setFormData(prev => ({ ...prev, role: 'student' }))}
-                  className={`py-2 px-3 rounded-lg border text-xs font-semibold transition-all ${
+                  className={`py-2.5 px-3 rounded-full border font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                     formData.role === 'student'
-                      ? 'border-cobalt-600 bg-cobalt-50 dark:bg-cobalt-950/50 text-cobalt-700 dark:text-cobalt-300 ring-2 ring-cobalt-500/20'
-                      : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      ? 'border-[#D71921] bg-[#D71921] text-white'
+                      : 'border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-neutral-950 dark:hover:border-white'
                   }`}
                 >
-                  Student Account
+                  STUDENT
                 </button>
                 <button
                   type="button"
                   onClick={() => setFormData(prev => ({ ...prev, role: 'staff' }))}
-                  className={`py-2 px-3 rounded-lg border text-xs font-semibold transition-all ${
+                  className={`py-2.5 px-3 rounded-full border font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                     formData.role === 'staff'
-                      ? 'border-amber-600 bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 ring-2 ring-amber-500/20'
-                      : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      ? 'border-[#D71921] bg-[#D71921] text-white'
+                      : 'border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-neutral-950 dark:hover:border-white'
                   }`}
                 >
-                  Staff / Department Lead
+                  STAFF / LEAD
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                Full Name
+              <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
+                FULL NAME
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
                   <User className="w-4 h-4" />
                 </div>
                 <input
@@ -174,19 +174,19 @@ export default function RegisterPage() {
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  placeholder="e.g. Kiran Kumar"
+                  placeholder="Kiran Kumar"
                   required
-                  className="w-full pl-9 pr-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-cobalt-600 focus:ring-1 focus:ring-cobalt-600 outline-none transition-colors"
+                  className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-neutral-300 dark:border-neutral-800 bg-[#F4F4F4] dark:bg-black text-neutral-950 dark:text-white focus:border-[#D71921] outline-none transition-colors font-mono"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                College Email
+              <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
+                COLLEGE EMAIL
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
@@ -194,9 +194,9 @@ export default function RegisterPage() {
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="e.g. kiran@student.college.edu"
+                  placeholder="kiran@student.college.edu"
                   required
-                  className="w-full pl-9 pr-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-cobalt-600 focus:ring-1 focus:ring-cobalt-600 outline-none transition-colors"
+                  className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-neutral-300 dark:border-neutral-800 bg-[#F4F4F4] dark:bg-black text-neutral-950 dark:text-white focus:border-[#D71921] outline-none transition-colors font-mono"
                 />
               </div>
             </div>
@@ -204,14 +204,14 @@ export default function RegisterPage() {
             {formData.role === 'student' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                    Academic Branch
+                  <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
+                    BRANCH
                   </label>
                   <select
                     name="branch"
                     value={formData.branch}
                     onChange={handleChange}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-cobalt-600 focus:ring-1 focus:ring-cobalt-600 outline-none transition-colors"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-neutral-300 dark:border-neutral-800 bg-[#F4F4F4] dark:bg-black text-neutral-950 dark:text-white focus:border-[#D71921] outline-none transition-colors"
                   >
                     {branches.map(b => (
                       <option key={b} value={b}>{b}</option>
@@ -220,14 +220,14 @@ export default function RegisterPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                    Current Semester
+                  <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
+                    SEMESTER
                   </label>
                   <select
                     name="semester"
                     value={formData.semester}
                     onChange={handleChange}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-cobalt-600 focus:ring-1 focus:ring-cobalt-600 outline-none transition-colors"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-neutral-300 dark:border-neutral-800 bg-[#F4F4F4] dark:bg-black text-neutral-950 dark:text-white focus:border-[#D71921] outline-none transition-colors"
                   >
                     {semesters.map(s => (
                       <option key={s} value={s}>{s}</option>
@@ -239,11 +239,11 @@ export default function RegisterPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                  Password
+                <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
+                  PASSWORD
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -253,17 +253,17 @@ export default function RegisterPage() {
                     onChange={handleChange}
                     placeholder="••••••••"
                     required
-                    className="w-full pl-9 pr-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-cobalt-600 focus:ring-1 focus:ring-cobalt-600 outline-none transition-colors"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-neutral-300 dark:border-neutral-800 bg-[#F4F4F4] dark:bg-black text-neutral-950 dark:text-white focus:border-[#D71921] outline-none transition-colors font-mono"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                  Confirm Password
+                <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
+                  CONFIRM
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -273,7 +273,7 @@ export default function RegisterPage() {
                     onChange={handleChange}
                     placeholder="••••••••"
                     required
-                    className="w-full pl-9 pr-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-cobalt-600 focus:ring-1 focus:ring-cobalt-600 outline-none transition-colors"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-neutral-300 dark:border-neutral-800 bg-[#F4F4F4] dark:bg-black text-neutral-950 dark:text-white focus:border-[#D71921] outline-none transition-colors font-mono"
                   />
                 </div>
               </div>
@@ -282,17 +282,17 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full mt-3 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-700 focus:outline-none focus:ring-2 focus:ring-cobalt-500 focus:ring-offset-2 transition-colors disabled:opacity-50 shadow-sm"
+              className="w-full mt-3 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full font-mono text-xs font-bold uppercase tracking-wider text-white bg-[#D71921] hover:bg-[#B9151C] transition-colors disabled:opacity-50"
             >
-              {submitting ? 'Registering Account...' : 'Complete Registration'}
+              <span>{submitting ? 'REGISTERING...' : 'COMPLETE REGISTRATION'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
-          <div className="mt-6 text-center text-xs text-slate-600 dark:text-slate-400">
-            Already registered?{' '}
-            <Link to="/login" className="font-semibold text-cobalt-600 dark:text-cobalt-400 hover:underline">
-              Sign in to your account
+          <div className="mt-6 text-center font-mono text-xs text-neutral-500 dark:text-neutral-400">
+            ALREADY REGISTERED?{' '}
+            <Link to="/login" className="font-bold text-[#D71921] hover:underline">
+              SIGN IN
             </Link>
           </div>
         </div>

@@ -22,11 +22,21 @@ export default {
           700: '#174FC0',
           800: '#133E96'
         },
+        nothing: {
+          red: '#D71921',
+          redHover: '#B9151C',
+          black: '#000000',
+          surface: '#0D0D0D',
+          border: '#262626',
+          paper: '#F4F4F4'
+        },
         page: '#F3F5F9',
         darkpage: '#0F172A'
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        dot: ['Doto', 'Space Mono', 'monospace'],
+        mono: ['Space Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       borderRadius: {
         'xl': '0.75rem',
