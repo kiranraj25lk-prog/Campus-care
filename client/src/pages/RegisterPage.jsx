@@ -1,26 +1,34 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, ArrowRight, AlertCircle, Sun, Moon } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ShieldCheck, ArrowRight, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { useTheme } from '../context/ThemeContext';
 
 export default function RegisterPage() {
+  const [searchParams] = useSearchParams();
+  const initialRole = searchParams.get('role') === 'staff' ? 'staff' : 'student';
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'student',
+    role: initialRole,
     branch: 'Computer Science & Engineering',
     semester: '1st Semester'
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    const roleParam = searchParams.get('role');
+    if (roleParam === 'staff' || roleParam === 'student') {
+      setFormData(prev => ({ ...prev, role: roleParam }));
+    }
+  }, [searchParams]);
+
   const { register } = useAuth();
   const { showToast } = useToast();
-  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const branches = [
@@ -92,207 +100,175 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center nothing-dot-grid bg-[#F4F4F4] dark:bg-black py-12 sm:px-6 lg:px-8 transition-colors">
-      <div className="sm:mx-auto sm:w-full sm:max-w-lg px-4 sm:px-0">
-        <div className="flex items-center justify-between mb-8">
-          <Link to="/" className="inline-flex items-center gap-2.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#D71921]" />
-            <span className="font-dot text-2xl font-bold tracking-wider text-neutral-950 dark:text-white uppercase">
-              CAMPUSCARE
-            </span>
-          </Link>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="p-2 rounded-full border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#0D0D0D] text-neutral-700 dark:text-neutral-300 hover:border-neutral-950 dark:hover:border-white transition-colors"
-            title="Toggle Theme"
-            aria-label="Toggle Theme"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-        </div>
-
-        <h1 className="font-dot text-3xl font-bold text-neutral-950 dark:text-white tracking-tight uppercase">
-          CREATE ACCOUNT
-        </h1>
-        <p className="mt-1.5 font-mono text-xs text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-          REGISTER WITH INSTITUTIONAL DETAILS
-        </p>
+    <div className="min-h-screen blue-beam-bg flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-lg text-center mb-6">
+        <Link to="/" className="inline-flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white shadow-[0_0_20px_-4px_rgba(56,189,248,0.6)]">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <span className="text-2xl font-bold tracking-tight text-white">
+            CampusCare
+          </span>
+        </Link>
       </div>
 
-      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-lg px-4 sm:px-0">
-        <div className="bg-white dark:bg-[#0D0D0D] py-8 px-6 sm:px-8 rounded-2xl border border-neutral-300 dark:border-neutral-800">
+      <div className="sm:mx-auto sm:w-full sm:max-w-lg">
+        <div className="glass-blue-card rounded-[32px] p-8 sm:p-10">
+          <div className="text-center mb-7">
+            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              Create Account
+            </h1>
+            <p className="mt-1.5 text-xs sm:text-sm text-slate-400">
+              Sign up to access the grievance portal
+            </p>
+          </div>
+
           {error && (
-            <div className="mb-5 p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-[#D71921] flex items-start gap-2.5 text-xs text-[#D71921] dark:text-red-400 font-mono">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="mb-5 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-400/30 flex items-start gap-2.5 text-xs text-rose-200">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Account Type Selection */}
-            <div>
-              <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
-                ACCOUNT TYPE
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setFormData(prev => ({ ...prev, role: 'student' }))}
-                  className={`py-2.5 px-3 rounded-full border font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
-                    formData.role === 'student'
-                      ? 'border-[#D71921] bg-[#D71921] text-white'
-                      : 'border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-neutral-950 dark:hover:border-white'
-                  }`}
-                >
-                  STUDENT
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFormData(prev => ({ ...prev, role: 'staff' }))}
-                  className={`py-2.5 px-3 rounded-full border font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
-                    formData.role === 'staff'
-                      ? 'border-[#D71921] bg-[#D71921] text-white'
-                      : 'border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-neutral-950 dark:hover:border-white'
-                  }`}
-                >
-                  STAFF / LEAD
-                </button>
-              </div>
+            {/* Role Toggle */}
+            <div className="grid grid-cols-2 gap-3 mb-2">
+              <button
+                type="button"
+                onClick={() => setFormData(prev => ({ ...prev, role: 'student' }))}
+                className={`py-2.5 px-3 rounded-full text-xs font-semibold transition-all ${
+                  formData.role === 'student'
+                    ? 'bg-gradient-to-r from-sky-400 to-blue-600 text-slate-950 shadow-[0_0_20px_-4px_rgba(56,189,248,0.65)]'
+                    : 'bg-white/5 border border-white/15 text-slate-300 hover:bg-white/10'
+                }`}
+              >
+                Student
+              </button>
+              <button
+                type="button"
+                onClick={() => setFormData(prev => ({ ...prev, role: 'staff' }))}
+                className={`py-2.5 px-3 rounded-full text-xs font-semibold transition-all ${
+                  formData.role === 'staff'
+                    ? 'bg-gradient-to-r from-sky-400 to-blue-600 text-slate-950 shadow-[0_0_20px_-4px_rgba(56,189,248,0.65)]'
+                    : 'bg-white/5 border border-white/15 text-slate-300 hover:bg-white/10'
+                }`}
+              >
+                Warden / Staff
+              </button>
             </div>
 
-            <div>
-              <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
-                FULL NAME
+            <div className="glass-pill-input rounded-full px-5 py-2.5">
+              <label className="block text-[11px] font-medium text-slate-400 leading-none mb-1">
+                Full Name:
               </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
-                  <User className="w-4 h-4" />
-                </div>
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Kiran Kumar"
-                  required
-                  className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-neutral-300 dark:border-neutral-800 bg-[#F4F4F4] dark:bg-black text-neutral-950 dark:text-white focus:border-[#D71921] outline-none transition-colors font-mono"
-                />
-              </div>
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                placeholder="Enter your full name"
+                required
+                className="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none"
+              />
             </div>
 
-            <div>
-              <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
-                COLLEGE EMAIL
+            <div className="glass-pill-input rounded-full px-5 py-2.5">
+              <label className="block text-[11px] font-medium text-slate-400 leading-none mb-1">
+                Email:
               </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
-                  <Mail className="w-4 h-4" />
-                </div>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="kiran@student.college.edu"
-                  required
-                  className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-neutral-300 dark:border-neutral-800 bg-[#F4F4F4] dark:bg-black text-neutral-950 dark:text-white focus:border-[#D71921] outline-none transition-colors font-mono"
-                />
-              </div>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Enter your email"
+                required
+                className="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none"
+              />
             </div>
 
             {formData.role === 'student' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
-                    BRANCH
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="glass-pill-input rounded-full px-5 py-2.5">
+                  <label className="block text-[11px] font-medium text-slate-400 leading-none mb-1">
+                    Branch:
                   </label>
                   <select
                     name="branch"
                     value={formData.branch}
                     onChange={handleChange}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-neutral-300 dark:border-neutral-800 bg-[#F4F4F4] dark:bg-black text-neutral-950 dark:text-white focus:border-[#D71921] outline-none transition-colors"
+                    className="w-full bg-transparent text-xs text-white outline-none"
                   >
                     {branches.map(b => (
-                      <option key={b} value={b}>{b}</option>
+                      <option key={b} value={b} className="bg-slate-950 text-white">{b}</option>
                     ))}
                   </select>
                 </div>
 
-                <div>
-                  <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
-                    SEMESTER
+                <div className="glass-pill-input rounded-full px-5 py-2.5">
+                  <label className="block text-[11px] font-medium text-slate-400 leading-none mb-1">
+                    Semester:
                   </label>
                   <select
                     name="semester"
                     value={formData.semester}
                     onChange={handleChange}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-neutral-300 dark:border-neutral-800 bg-[#F4F4F4] dark:bg-black text-neutral-950 dark:text-white focus:border-[#D71921] outline-none transition-colors"
+                    className="w-full bg-transparent text-xs text-white outline-none"
                   >
                     {semesters.map(s => (
-                      <option key={s} value={s}>{s}</option>
+                      <option key={s} value={s} className="bg-slate-950 text-white">{s}</option>
                     ))}
                   </select>
                 </div>
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
-                  PASSWORD
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="glass-pill-input rounded-full px-5 py-2.5">
+                <label className="block text-[11px] font-medium text-slate-400 leading-none mb-1">
+                  Password:
                 </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
-                    <Lock className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="password"
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    placeholder="••••••••"
-                    required
-                    className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-neutral-300 dark:border-neutral-800 bg-[#F4F4F4] dark:bg-black text-neutral-950 dark:text-white focus:border-[#D71921] outline-none transition-colors font-mono"
-                  />
-                </div>
+                <input
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="••••••••"
+                  required
+                  className="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none"
+                />
               </div>
 
-              <div>
-                <label className="block font-mono text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
-                  CONFIRM
+              <div className="glass-pill-input rounded-full px-5 py-2.5">
+                <label className="block text-[11px] font-medium text-slate-400 leading-none mb-1">
+                  Confirm Password:
                 </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
-                    <Lock className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="password"
-                    name="confirmPassword"
-                    value={formData.confirmPassword}
-                    onChange={handleChange}
-                    placeholder="••••••••"
-                    required
-                    className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-neutral-300 dark:border-neutral-800 bg-[#F4F4F4] dark:bg-black text-neutral-950 dark:text-white focus:border-[#D71921] outline-none transition-colors font-mono"
-                  />
-                </div>
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  placeholder="••••••••"
+                  required
+                  className="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none"
+                />
               </div>
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full mt-3 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full font-mono text-xs font-bold uppercase tracking-wider text-white bg-[#D71921] hover:bg-[#B9151C] transition-colors disabled:opacity-50"
+              className="w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full text-sm font-semibold text-slate-950 bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shadow-[0_0_24px_rgba(56,189,248,0.55)] hover:shadow-[0_0_32px_rgba(56,189,248,0.8)] transition-all disabled:opacity-50"
             >
-              <span>{submitting ? 'REGISTERING...' : 'COMPLETE REGISTRATION'}</span>
+              <span>{submitting ? 'Creating Account...' : 'Create Account'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
-          <div className="mt-6 text-center font-mono text-xs text-neutral-500 dark:text-neutral-400">
-            ALREADY REGISTERED?{' '}
-            <Link to="/login" className="font-bold text-[#D71921] hover:underline">
-              SIGN IN
+          <div className="mt-6 pt-5 border-t border-white/10 text-center text-xs text-slate-400">
+            Already registered?{' '}
+            <Link to="/login" className="font-semibold text-sky-400 hover:text-sky-300">
+              Sign in
             </Link>
           </div>
         </div>
