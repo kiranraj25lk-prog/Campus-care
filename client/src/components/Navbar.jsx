@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Menu, X, ArrowRight, Sun, Moon } from 'lucide-react';
+import { Menu, X, ArrowRight, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import CampusCareLogo from './CampusCareLogo';
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -27,13 +28,8 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 bg-[#030712]/85 backdrop-blur-md border-b border-sky-500/15">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white shadow-[0_0_20px_-4px_rgba(56,189,248,0.6)]">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <span className="text-lg font-bold tracking-tight text-white">
-              CampusCare
-            </span>
+          <Link to="/" className="flex items-center">
+            <CampusCareLogo size="md" />
           </Link>
 
           <nav className="hidden md:flex items-center gap-7">

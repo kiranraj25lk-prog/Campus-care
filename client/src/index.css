@@ -54,6 +54,35 @@
     0 0 20px -6px rgba(56, 189, 248, 0.45);
 }
 
+/* Dual-tone warm-orange (left) to electric-blue (right) glowing input matching reference */
+.glow-input-wrap {
+  position: relative;
+  border-radius: 9999px;
+  padding: 1.5px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 122, 69, 0.85) 0%,
+    rgba(192, 132, 252, 0.4) 48%,
+    rgba(56, 189, 248, 0.9) 100%
+  );
+  box-shadow:
+    -14px 0 28px -10px rgba(255, 107, 53, 0.55),
+    14px 0 28px -10px rgba(59, 130, 246, 0.6);
+  transition: box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.glow-input-wrap:focus-within {
+  box-shadow:
+    -18px 0 36px -6px rgba(255, 107, 53, 0.78),
+    18px 0 36px -6px rgba(59, 130, 246, 0.82);
+}
+
+.glow-input-inner {
+  background: #0b0d15;
+  border-radius: 9999px;
+  width: 100%;
+}
+
 /* Liquid Glass pill button */
 .liquid-glass-btn {
   background: linear-gradient(

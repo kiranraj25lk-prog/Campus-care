@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, AlertCircle, ShieldCheck } from 'lucide-react';
+import { ArrowRight, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import CampusCareLogo from '../components/CampusCareLogo';
 
 function RoleLoginCard({
   title,
@@ -36,44 +37,48 @@ function RoleLoginCard({
           </div>
         )}
 
-        <form onSubmit={onSubmit} className="space-y-4">
-          <div className="liquid-glass-input rounded-full px-5 py-2.5">
-            <label className="block text-[11px] font-medium text-slate-300/70 leading-none mb-1">
-              Email:
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              required
-              className="w-full bg-transparent text-sm text-white placeholder-slate-400/60 outline-none"
-            />
-          </div>
-
-          <div className="liquid-glass-input rounded-full pl-5 pr-1.5 py-1.5 flex items-center gap-3">
-            <div className="flex-1 py-1">
-              <label className="block text-[11px] font-medium text-slate-300/70 leading-none mb-1">
-                Password:
+        <form onSubmit={onSubmit} className="space-y-5">
+          <div className="glow-input-wrap">
+            <div className="glow-input-inner px-5 py-2.5">
+              <label className="block text-[11px] font-medium text-slate-400 leading-none mb-1">
+                Email:
               </label>
               <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email"
                 required
-                className="w-full bg-transparent text-sm text-white placeholder-slate-400/60 outline-none tracking-wider"
+                className="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none"
               />
             </div>
+          </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              aria-label={`Sign in to ${title}`}
-              className="w-11 h-11 rounded-full shrink-0 flex items-center justify-center bg-gradient-to-br from-sky-200 via-sky-400 to-blue-600 text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.65)] hover:shadow-[0_0_32px_rgba(56,189,248,0.9)] hover:scale-105 transition-all disabled:opacity-50"
-            >
-              <ArrowRight className="w-5 h-5 stroke-[2.25]" />
-            </button>
+          <div className="glow-input-wrap">
+            <div className="glow-input-inner pl-5 pr-1.5 py-1.5 flex items-center gap-3">
+              <div className="flex-1 py-1">
+                <label className="block text-[11px] font-medium text-slate-400 leading-none mb-1">
+                  Password:
+                </label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  required
+                  className="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none tracking-wider"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                aria-label={`Sign in to ${title}`}
+                className="w-11 h-11 rounded-full shrink-0 flex items-center justify-center bg-gradient-to-br from-sky-300 via-blue-500 to-indigo-600 text-white shadow-[0_0_24px_rgba(59,130,246,0.75)] hover:shadow-[0_0_32px_rgba(59,130,246,0.95)] hover:scale-105 transition-all disabled:opacity-50"
+              >
+                <ArrowRight className="w-5 h-5 stroke-[2.25]" />
+              </button>
+            </div>
           </div>
         </form>
       </div>
@@ -158,14 +163,7 @@ export default function LoginPage() {
     <div className="min-h-screen liquid-bg flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl w-full mx-auto">
         <div className="flex flex-col items-center justify-center mb-10 gap-3">
-          <div className="inline-flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl liquid-glass-card flex items-center justify-center text-sky-300">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <span className="text-2xl font-bold tracking-tight text-white">
-              CampusCare
-            </span>
-          </div>
+          <CampusCareLogo size="lg" />
 
           {user && (
             <Link
