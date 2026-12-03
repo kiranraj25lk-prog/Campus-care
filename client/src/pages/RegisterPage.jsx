@@ -101,14 +101,16 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen liquid-bg flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-lg text-center mb-6">
+    <div className="min-h-screen liquid-bg flex flex-col py-6 px-4 sm:px-8">
+      {/* Top-left corner logo */}
+      <div className="w-full flex items-center justify-between mb-8">
         <Link to="/" className="inline-flex items-center">
-          <CampusCareLogo size="lg" />
+          <CampusCareLogo size="md" />
         </Link>
       </div>
 
-      <div className="sm:mx-auto sm:w-full sm:max-w-lg">
+      <div className="flex-1 flex flex-col justify-center">
+        <div className="sm:mx-auto sm:w-full sm:max-w-lg">
         <div className="liquid-glass-card rounded-[32px] p-8 sm:p-10">
           <div className="text-center mb-7">
             <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
@@ -252,6 +254,7 @@ export default function RegisterPage() {
               Sign in
             </Link>
           </div>
+        </div>
         </div>
       </div>
     </div>

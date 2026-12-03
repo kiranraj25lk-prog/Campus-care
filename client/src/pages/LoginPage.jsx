@@ -166,26 +166,27 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen liquid-bg flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
-      <div className={`${isSingleRole ? 'max-w-md' : 'max-w-4xl'} w-full mx-auto`}>
-        <div className="flex flex-col items-center justify-center mb-10 gap-3">
-          <Link to="/">
-            <CampusCareLogo size="lg" />
+    <div className="min-h-screen liquid-bg flex flex-col py-6 px-4 sm:px-8">
+      {/* Top-left corner logo */}
+      <div className="w-full flex items-center justify-between mb-8">
+        <Link to="/" className="inline-flex items-center">
+          <CampusCareLogo size="md" />
+        </Link>
+
+        {user && (
+          <Link
+            to={user.role === 'admin' || user.role === 'staff' ? '/admin/dashboard' : '/student/dashboard'}
+            className="liquid-glass-btn inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold text-sky-200"
+          >
+            <span>Continue to Dashboard</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
+        )}
+      </div>
 
-          {user && (
-            <Link
-              to={user.role === 'admin' || user.role === 'staff' ? '/admin/dashboard' : '/student/dashboard'}
-              className="liquid-glass-btn inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold text-sky-200"
-            >
-              <span>Continue to Dashboard</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          )}
-        </div>
-
-        {/* Show both columns on landing, or only the selected role when ?role= is specified */}
-        <div className={`grid grid-cols-1 ${isSingleRole ? '' : 'md:grid-cols-2'} gap-6 lg:gap-8`}>
+      {/* Centered vertical stack: Student Login on top, Warden Login below it */}
+      <div className="flex-1 flex flex-col justify-center">
+        <div className="max-w-md w-full mx-auto flex flex-col gap-6">
           {showStudent && (
             <RoleLoginCard
               title="Student Login"
