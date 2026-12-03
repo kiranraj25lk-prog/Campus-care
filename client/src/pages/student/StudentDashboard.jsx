@@ -60,7 +60,7 @@ export default function StudentDashboard() {
   };
 
   return (
-    <div className="min-h-screen flex bg-page dark:bg-slate-950 transition-colors">
+    <div className="min-h-screen flex liquid-bg text-slate-100 transition-colors">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -71,18 +71,18 @@ export default function StudentDashboard() {
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           {/* Welcome Card */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="liquid-glass-card rounded-[28px] p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
                 Welcome back, {user?.name || 'Student'}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs sm:text-sm text-slate-300/80 mt-1">
                 Track status updates on your reported campus concerns or lodge a new grievance.
               </p>
             </div>
             <Link
               to="/student/new-complaint"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-700 shadow-sm transition-colors shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-slate-950 bg-gradient-to-r from-sky-200 via-sky-400 to-blue-600 shadow-[0_0_24px_rgba(56,189,248,0.55)] hover:shadow-[0_0_32px_rgba(56,189,248,0.8)] transition-all shrink-0"
             >
               <PlusCircle className="w-4 h-4" />
               Submit New Complaint
@@ -129,19 +129,19 @@ export default function StudentDashboard() {
           </div>
 
           {/* Recent Grievance Activity */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft overflow-hidden">
-            <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div className="liquid-glass-card rounded-[28px] overflow-hidden">
+            <div className="p-5 border-b border-white/10 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-bold text-white">
                   My Recent Grievances
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-300/75 mt-0.5">
                   Latest status updates and feedback for tickets you filed
                 </p>
               </div>
               <Link
                 to="/student/complaints"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-cobalt-600 dark:text-cobalt-400 hover:text-cobalt-700"
+                className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-sky-200"
               >
                 View all my tickets <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -149,7 +149,7 @@ export default function StudentDashboard() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider border-b border-slate-200 dark:border-slate-800 select-none">
+                <thead className="bg-white/[0.04] text-slate-300 font-bold uppercase tracking-wider border-b border-white/10 select-none">
                   <tr>
                     <th className="py-3 px-4">Ticket</th>
                     <th className="py-3 px-4">Title</th>
@@ -160,7 +160,7 @@ export default function StudentDashboard() {
                     <th className="py-3 px-4 text-right">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                <tbody className="divide-y divide-white/10 text-slate-200">
                   {loading ? (
                     <tr>
                       <td colSpan={7} className="py-8 text-center text-xs text-slate-400">
@@ -177,21 +177,21 @@ export default function StudentDashboard() {
                     recentComplaints.map((c) => (
                       <tr
                         key={c.id}
-                        className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
+                        className="hover:bg-white/[0.05] transition-colors cursor-pointer"
                         onClick={() => handleOpenDetail(c.id)}
                       >
-                        <td className="py-3 px-4 font-mono font-bold text-cobalt-600 dark:text-cobalt-400 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono font-bold text-sky-300 whitespace-nowrap">
                           {c.id}
                         </td>
                         <td className="py-3 px-4 max-w-xs">
-                          <span className="font-semibold text-slate-900 dark:text-white line-clamp-1">
+                          <span className="font-semibold text-white line-clamp-1">
                             {c.title}
                           </span>
                         </td>
-                        <td className="py-3 px-4 font-medium">
+                        <td className="py-3 px-4 font-medium text-slate-300">
                           {c.category}
                         </td>
-                        <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
+                        <td className="py-3 px-4 text-slate-300/80">
                           {c.assigned_to || c.department_name || 'Admin'}
                         </td>
                         <td className="py-3 px-4 text-center">
@@ -200,7 +200,7 @@ export default function StudentDashboard() {
                         <td className="py-3 px-4 text-center">
                           <StatusBadge status={c.status} />
                         </td>
-                        <td className="py-3 px-4 text-right text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right text-slate-400 whitespace-nowrap">
                           {c.date}
                         </td>
                       </tr>
@@ -220,17 +220,17 @@ export default function StudentDashboard() {
           onClose={() => setModalOpen(false)}
           title={`Ticket ${selectedComplaint.id}`}
         >
-          <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300">
-            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+          <div className="space-y-4 text-xs text-slate-200">
+            <div className="p-3.5 rounded-2xl liquid-glass-input flex items-center justify-between">
               <div>
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
+                <h4 className="text-sm font-bold text-white mb-1">
                   {selectedComplaint.title}
                 </h4>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={selectedComplaint.status} />
                   <PriorityBadge priority={selectedComplaint.priority} />
                   {selectedComplaint.is_anonymous === 1 && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-slate-200">
                       <EyeOff className="w-3 h-3" /> Anonymous
                     </span>
                   )}
@@ -243,18 +243,18 @@ export default function StudentDashboard() {
               <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
                 Description
               </span>
-              <p className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 whitespace-pre-wrap">
+              <p className="p-3.5 rounded-2xl liquid-glass-input whitespace-pre-wrap text-slate-200">
                 {selectedComplaint.description}
               </p>
             </div>
 
             {selectedComplaint.admin_remarks && (
-              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900">
-                <span className="text-[10px] font-bold uppercase text-amber-800 dark:text-amber-400 flex items-center gap-1 mb-1">
+              <div className="p-3.5 rounded-2xl bg-amber-400/10 border border-amber-400/30">
+                <span className="text-[10px] font-bold uppercase text-amber-300 flex items-center gap-1 mb-1">
                   <MessageSquare className="w-3.5 h-3.5" />
-                  Admin Remarks
+                  Warden / Admin Remarks
                 </span>
-                <p className="text-amber-900 dark:text-amber-200">
+                <p className="text-amber-100">
                   {selectedComplaint.admin_remarks}
                 </p>
               </div>

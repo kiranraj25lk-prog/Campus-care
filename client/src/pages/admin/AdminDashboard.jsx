@@ -76,44 +76,44 @@ export default function AdminDashboard() {
 
   const clearanceRate = stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0;
 
-  // Recharts styling
-  const tickColor = isDark ? '#94A3B8' : '#64748B';
-  const gridColor = isDark ? '#334155' : '#E2E8F0';
-  const tooltipBg = isDark ? '#0F172A' : '#FFFFFF';
-  const tooltipBorder = isDark ? '#1E293B' : '#E2E8F0';
+  // Recharts styling for Liquid Glass UI
+  const tickColor = '#94A3B8';
+  const gridColor = 'rgba(255, 255, 255, 0.08)';
+  const tooltipBg = '#0B1020';
+  const tooltipBorder = 'rgba(255, 255, 255, 0.18)';
 
   return (
-    <div className="min-h-screen flex bg-page dark:bg-slate-950 transition-colors">
+    <div className="min-h-screen flex liquid-bg text-slate-100 transition-colors">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar
           onToggleMobileSidebar={() => setMobileOpen(true)}
-          pageTitle="Admin Overview & Analytics"
+          pageTitle="Warden & Admin Dashboard"
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           {/* Welcome Banner */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="liquid-glass-card rounded-[28px] p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
                 Grievance Administration Desk
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs sm:text-sm text-slate-300/80 mt-1">
                 Real-time campus maintenance metrics, department ticket routing, and resolution status.
               </p>
             </div>
             <div className="flex items-center gap-3">
               <Link
                 to="/admin/analytics"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                className="liquid-glass-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white"
               >
-                <TrendingUp className="w-4 h-4 text-cobalt-600 dark:text-cobalt-400" />
+                <TrendingUp className="w-4 h-4 text-sky-300" />
                 View Analytics
               </Link>
               <Link
                 to="/admin/complaints?action=assign"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-700 shadow-sm transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-slate-950 bg-gradient-to-r from-sky-200 via-sky-400 to-blue-600 shadow-[0_0_24px_rgba(56,189,248,0.55)] hover:shadow-[0_0_32px_rgba(56,189,248,0.8)] transition-all"
               >
                 <UserCheck className="w-4 h-4" />
                 Assign Complaints
@@ -163,22 +163,22 @@ export default function AdminDashboard() {
           {/* Charts Row */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Complaints by Category (Pie Chart) */}
-            <div className="bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft flex flex-col">
-              <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-cobalt-600 dark:text-cobalt-400 flex items-center justify-center">
+            <div className="liquid-glass-card rounded-[28px] p-6 flex flex-col">
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-sky-400/15 border border-sky-400/30 text-sky-300 flex items-center justify-center">
                     <PieIcon className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-sm font-bold text-white">
                       Complaints by Category
                     </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Distribution across campus divisions</p>
+                    <p className="text-[11px] text-slate-400">Distribution across campus divisions</p>
                   </div>
                 </div>
                 <Link
                   to="/admin/analytics"
-                  className="text-xs font-semibold text-cobalt-600 dark:text-cobalt-400 hover:text-cobalt-700 flex items-center gap-1"
+                  className="text-xs font-semibold text-sky-300 hover:text-sky-200 flex items-center gap-1"
                 >
                   Details <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
@@ -211,7 +211,7 @@ export default function AdminDashboard() {
                           backgroundColor: tooltipBg,
                           borderColor: tooltipBorder,
                           borderRadius: '0.75rem',
-                          color: isDark ? '#fff' : '#000',
+                          color: '#fff',
                           fontSize: '12px'
                         }}
                       />
@@ -227,20 +227,20 @@ export default function AdminDashboard() {
             </div>
 
             {/* Monthly Trend (Bar Chart) */}
-            <div className="bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft flex flex-col">
-              <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="liquid-glass-card rounded-[28px] p-6 flex flex-col">
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center">
                     <BarChart2 className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-sm font-bold text-white">
                       Monthly Inflow vs. Resolution
                     </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Resolution performance across semesters</p>
+                    <p className="text-[11px] text-slate-400">Resolution performance across semesters</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300 bg-emerald-400/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
                   <TrendingUp className="w-3.5 h-3.5" />
                   {clearanceRate}% Cleared
                 </div>
@@ -257,12 +257,12 @@ export default function AdminDashboard() {
                         backgroundColor: tooltipBg,
                         borderColor: tooltipBorder,
                         borderRadius: '0.75rem',
-                        color: isDark ? '#fff' : '#000',
+                        color: '#fff',
                         fontSize: '12px'
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: '11px' }} />
-                    <Bar dataKey="total" name="Total Inflow" fill="#1D63E9" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="total" name="Total Inflow" fill="#38BDF8" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="resolved" name="Resolved" fill="#10B981" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -271,19 +271,19 @@ export default function AdminDashboard() {
           </div>
 
           {/* Recent Complaints Table */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft overflow-hidden">
-            <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div className="liquid-glass-card rounded-[28px] overflow-hidden">
+            <div className="p-5 border-b border-white/10 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-bold text-white">
                   Recent Grievance Submissions
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-300/75 mt-0.5">
                   Latest tickets submitted across campus divisions
                 </p>
               </div>
               <Link
                 to="/admin/complaints"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-cobalt-600 dark:text-cobalt-400 hover:text-cobalt-700"
+                className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-sky-200"
               >
                 View all tickets <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -291,7 +291,7 @@ export default function AdminDashboard() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider border-b border-slate-200 dark:border-slate-800 select-none">
+                <thead className="bg-white/[0.04] text-slate-300 font-bold uppercase tracking-wider border-b border-white/10 select-none">
                   <tr>
                     <th className="py-3 px-4">Ticket</th>
                     <th className="py-3 px-4">Title</th>
@@ -302,7 +302,7 @@ export default function AdminDashboard() {
                     <th className="py-3 px-4 text-right">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                <tbody className="divide-y divide-white/10 text-slate-200">
                   {recentComplaints.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-8 text-center text-xs text-slate-400">
@@ -311,24 +311,24 @@ export default function AdminDashboard() {
                     </tr>
                   ) : (
                     recentComplaints.map((c) => (
-                      <tr key={c.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                        <td className="py-3 px-4 font-mono font-bold text-cobalt-600 dark:text-cobalt-400 whitespace-nowrap">
+                      <tr key={c.id} className="hover:bg-white/[0.05] transition-colors">
+                        <td className="py-3 px-4 font-mono font-bold text-sky-300 whitespace-nowrap">
                           {c.id}
                         </td>
                         <td className="py-3 px-4 max-w-xs">
                           <Link
                             to={`/admin/complaints?id=${c.id}`}
-                            className="font-semibold text-slate-900 dark:text-white hover:text-cobalt-600 dark:hover:text-cobalt-400 transition-colors line-clamp-1"
+                            className="font-semibold text-white hover:text-sky-300 transition-colors line-clamp-1"
                           >
                             {c.title}
                           </Link>
                         </td>
-                        <td className="py-3 px-4 font-medium">
+                        <td className="py-3 px-4 font-medium text-slate-300">
                           {c.category}
                         </td>
-                        <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
+                        <td className="py-3 px-4 text-slate-300/80">
                           {c.is_anonymous === 1 ? (
-                            <span className="inline-flex items-center gap-1 font-semibold text-slate-500 dark:text-slate-400">
+                            <span className="inline-flex items-center gap-1 font-semibold text-slate-400">
                               <EyeOff className="w-3 h-3" /> Anonymous
                             </span>
                           ) : (
@@ -341,7 +341,7 @@ export default function AdminDashboard() {
                         <td className="py-3 px-4 text-center">
                           <StatusBadge status={c.status} />
                         </td>
-                        <td className="py-3 px-4 text-right text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right text-slate-400 whitespace-nowrap">
                           {c.date}
                         </td>
                       </tr>
