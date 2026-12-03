@@ -16,7 +16,9 @@ export default function RegisterPage() {
     confirmPassword: '',
     role: initialRole,
     branch: 'Computer Science & Engineering',
-    semester: '1st Semester'
+    semester: '1st Semester',
+    wardenDivision: 'Hostel Affairs',
+    wardenDesignation: 'Hostel Warden'
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -53,6 +55,22 @@ export default function RegisterPage() {
     '8th Semester'
   ];
 
+  const wardenDivisions = [
+    'Hostel Affairs',
+    'Campus Living & Dining',
+    'IT & Network Services',
+    'Infrastructure & Maintenance',
+    'Academic & Examination Affairs'
+  ];
+
+  const wardenDesignations = [
+    'Hostel Warden',
+    'Chief Warden',
+    'Lab In-charge',
+    'HOD',
+    'Maintenance Lead'
+  ];
+
   const handleChange = (e) => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
@@ -83,8 +101,8 @@ export default function RegisterPage() {
         email: formData.email,
         password: formData.password,
         role: formData.role,
-        branch: formData.role === 'staff' ? 'Staff / Support' : formData.branch,
-        semester: formData.role === 'staff' ? 'Staff' : formData.semester
+        branch: formData.role === 'staff' ? formData.wardenDivision : formData.branch,
+        semester: formData.role === 'staff' ? formData.wardenDesignation : formData.semester
       });
 
       showToast('Account created successfully!', 'success');
@@ -163,7 +181,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {formData.role === 'student' && (
+            {formData.role === 'student' ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="liquid-glass-input rounded-full px-5 py-2.5">
                   <label className="block text-[11px] font-medium text-slate-300/70 leading-none mb-1">
@@ -193,6 +211,40 @@ export default function RegisterPage() {
                   >
                     {semesters.map(s => (
                       <option key={s} value={s} className="bg-slate-950 text-white">{s}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="liquid-glass-input rounded-full px-5 py-2.5">
+                  <label className="block text-[11px] font-medium text-slate-300/70 leading-none mb-1">
+                    Division / Block:
+                  </label>
+                  <select
+                    name="wardenDivision"
+                    value={formData.wardenDivision}
+                    onChange={handleChange}
+                    className="w-full bg-transparent text-xs text-white outline-none"
+                  >
+                    {wardenDivisions.map(d => (
+                      <option key={d} value={d} className="bg-slate-950 text-white">{d}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="liquid-glass-input rounded-full px-5 py-2.5">
+                  <label className="block text-[11px] font-medium text-slate-300/70 leading-none mb-1">
+                    Designation:
+                  </label>
+                  <select
+                    name="wardenDesignation"
+                    value={formData.wardenDesignation}
+                    onChange={handleChange}
+                    className="w-full bg-transparent text-xs text-white outline-none"
+                  >
+                    {wardenDesignations.map(r => (
+                      <option key={r} value={r} className="bg-slate-950 text-white">{r}</option>
                     ))}
                   </select>
                 </div>
