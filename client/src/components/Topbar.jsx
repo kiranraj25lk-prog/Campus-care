@@ -104,7 +104,7 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
           >
             <Bell className="w-4 h-4" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-sky-400 text-slate-950 text-[10px] font-bold rounded-full flex items-center justify-center">
+              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-pink-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
@@ -165,7 +165,7 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
 
         {/* User Chip */}
         <div className="flex items-center gap-2.5 pl-3 border-l border-white/10">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-sky-300 to-blue-600 text-slate-950 flex items-center justify-center font-bold text-xs uppercase shadow-[0_0_16px_-4px_rgba(56,189,248,0.6)]">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-pink-400 to-rose-600 text-white flex items-center justify-center font-bold text-xs uppercase shadow-[0_0_16px_-4px_rgba(236,72,153,0.65)]">
             {user?.name ? user.name.slice(0, 2) : 'CC'}
           </div>
           <div className="hidden sm:block text-left">

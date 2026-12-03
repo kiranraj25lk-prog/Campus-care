@@ -60,7 +60,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
       <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
         <div>
           <CampusCareLogo size="md" />
-          <span className="text-[11px] font-medium tracking-wide uppercase text-sky-300/75 block mt-1.5 pl-12">
+          <span className="text-[11px] font-medium tracking-wide uppercase text-pink-300/80 block mt-1.5 pl-12">
             {isStudent ? 'Student Portal' : user?.role === 'staff' ? 'Warden Portal' : 'Admin Console'}
           </span>
         </div>
@@ -86,7 +86,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
               {isStudent ? (user?.branch || 'Student') : (user?.semester || 'Warden / Admin')}
             </p>
           </div>
-          <span className="px-2.5 py-0.5 text-[10px] uppercase font-bold tracking-wider rounded-full bg-sky-400/20 text-sky-200 border border-sky-400/30">
+          <span className="px-2.5 py-0.5 text-[10px] uppercase font-bold tracking-wider rounded-full bg-pink-500/20 text-pink-200 border border-pink-400/35">
             {user?.role === 'staff' ? 'Warden' : (user?.role || 'User')}
           </span>
         </div>
@@ -110,12 +110,12 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
                 const matches = isActive && (!item.path.includes('?') || window.location.search.includes('action=assign'));
                 return `flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium transition-all ${
                   matches
-                    ? 'bg-gradient-to-r from-sky-300/25 to-blue-500/25 text-white border border-sky-400/40 shadow-[0_0_20px_-6px_rgba(56,189,248,0.5)] font-semibold'
+                    ? 'bg-gradient-to-r from-pink-500/25 to-rose-500/25 text-white border border-pink-400/40 shadow-[0_0_20px_-6px_rgba(236,72,153,0.55)] font-semibold'
                     : 'text-slate-300 hover:bg-white/[0.06] hover:text-white border border-transparent'
                 }`;
               }}
             >
-              <Icon className="w-4 h-4 shrink-0 text-sky-300" />
+              <Icon className="w-4 h-4 shrink-0 text-pink-300" />
               <span>{item.name}</span>
             </NavLink>
           );

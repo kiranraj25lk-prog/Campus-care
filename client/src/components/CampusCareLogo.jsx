@@ -7,14 +7,13 @@ export default function CampusCareLogo({ size = 'md' }) {
   return (
     <div className="inline-flex items-center gap-3 select-none">
       <div
-        className={`${iconBox} relative flex items-center justify-center bg-[#0D111D] border border-white/20 shadow-[0_0_24px_-4px_rgba(56,189,248,0.55)] overflow-hidden`}
+        className={`${iconBox} relative flex items-center justify-center bg-[#140710] border border-pink-300/25 shadow-[0_0_24px_-4px_rgba(236,72,153,0.55)] overflow-hidden`}
       >
-        {/* Subtle dual-tone inner sheen */}
         <div
-          className="absolute inset-0 opacity-30 pointer-events-none"
+          className="absolute inset-0 opacity-35 pointer-events-none"
           style={{
             background:
-              'linear-gradient(135deg, rgba(255,120,70,0.45) 0%, transparent 50%, rgba(56,189,248,0.55) 100%)'
+              'linear-gradient(135deg, rgba(255,120,70,0.45) 0%, transparent 50%, rgba(236,72,153,0.6) 100%)'
           }}
         />
         <svg
@@ -28,7 +27,7 @@ export default function CampusCareLogo({ size = 'md' }) {
             <linearGradient id="ccGrad" x1="4" y1="8" x2="36" y2="32" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#FF8A50" />
               <stop offset="50%" stopColor="#FFFFFF" />
-              <stop offset="100%" stopColor="#38BDF8" />
+              <stop offset="100%" stopColor="#F472B6" />
             </linearGradient>
           </defs>
           {/* Outer C */}

@@ -225,7 +225,7 @@ function SignupBoard({
         <button
           type="submit"
           disabled={submitting}
-          className="w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full text-sm font-semibold text-slate-950 bg-gradient-to-r from-sky-200 via-sky-400 to-blue-600 shadow-[0_0_24px_rgba(56,189,248,0.55)] hover:shadow-[0_0_32px_rgba(56,189,248,0.8)] transition-all disabled:opacity-50"
+          className="w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-pink-400 via-pink-500 to-rose-600 shadow-[0_0_24px_rgba(236,72,153,0.55)] hover:shadow-[0_0_32px_rgba(236,72,153,0.85)] transition-all disabled:opacity-50"
         >
           <span>{submitting ? 'Creating Account...' : 'Create Account'}</span>
           <ArrowRight className="w-4 h-4" />
@@ -234,7 +234,7 @@ function SignupBoard({
 
       <div className="mt-6 pt-5 border-t border-white/10 text-center text-xs text-slate-300/75">
         Already registered?{' '}
-        <Link to={loginTo} className="font-semibold text-sky-300 hover:text-sky-200">
+        <Link to={loginTo} className="font-semibold text-pink-300 hover:text-pink-200">
           Sign in
         </Link>
       </div>
