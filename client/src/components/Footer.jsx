@@ -10,8 +10,8 @@ export default function Footer() {
           {/* Brand Info */}
           <div className="md:col-span-1 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-cobalt-600 flex items-center justify-center text-white shadow-[0_0_15px_-3px_rgba(37,99,235,0.4)]">
-                <ShieldCheck className="w-6 h-6" />
+              <div className="w-9 h-9 rounded-lg bg-cobalt-600 flex items-center justify-center text-white">
+                <ShieldCheck className="w-5 h-5" />
               </div>
               <span className="text-xl font-bold tracking-tight text-white">
                 CampusCare

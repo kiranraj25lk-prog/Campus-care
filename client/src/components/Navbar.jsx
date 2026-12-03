@@ -62,7 +62,7 @@ export default function Navbar() {
             {user ? (
               <Link
                 to={user.role === 'admin' || user.role === 'staff' ? '/admin/dashboard' : '/student/dashboard'}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-500 rounded-lg shadow-[0_0_15px_-3px_rgba(37,99,235,0.4)] transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-500 rounded-lg transition-colors"
               >
                 Dashboard
                 <ArrowRight className="w-4 h-4" />
@@ -78,7 +78,7 @@ export default function Navbar() {
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-500 rounded-lg shadow-[0_0_15px_-3px_rgba(37,99,235,0.4)] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-500 rounded-lg transition-colors"
                 >
                   <UserPlus className="w-4 h-4" />
                   Register
