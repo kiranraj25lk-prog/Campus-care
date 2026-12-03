@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -97,6 +97,12 @@ function RoleLoginCard({
 }
 
 export default function LoginPage() {
+  const [searchParams] = useSearchParams();
+  const roleFilter = searchParams.get('role'); // 'student' | 'staff' | 'warden' | null
+  const showStudent = !roleFilter || roleFilter === 'student';
+  const showWarden = !roleFilter || roleFilter === 'staff' || roleFilter === 'warden';
+  const isSingleRole = (showStudent && !showWarden) || (!showStudent && showWarden);
+
   const [studentEmail, setStudentEmail] = useState('');
   const [studentPassword, setStudentPassword] = useState('');
   const [studentSubmitting, setStudentSubmitting] = useState(false);
@@ -161,9 +167,11 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen liquid-bg flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl w-full mx-auto">
+      <div className={`${isSingleRole ? 'max-w-md' : 'max-w-4xl'} w-full mx-auto`}>
         <div className="flex flex-col items-center justify-center mb-10 gap-3">
-          <CampusCareLogo size="lg" />
+          <Link to="/">
+            <CampusCareLogo size="lg" />
+          </Link>
 
           {user && (
             <Link
@@ -176,35 +184,39 @@ export default function LoginPage() {
           )}
         </div>
 
-        {/* Two Columns: Student Login & Sign Up | Warden Options */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-          <RoleLoginCard
-            title="Student Login"
-            subtitle="Sign in to your student account"
-            email={studentEmail}
-            setEmail={setStudentEmail}
-            password={studentPassword}
-            setPassword={setStudentPassword}
-            onSubmit={handleStudentSubmit}
-            submitting={studentSubmitting}
-            error={studentError}
-            signupLabel="Student Sign Up"
-            signupTo="/register"
-          />
+        {/* Show both columns on landing, or only the selected role when ?role= is specified */}
+        <div className={`grid grid-cols-1 ${isSingleRole ? '' : 'md:grid-cols-2'} gap-6 lg:gap-8`}>
+          {showStudent && (
+            <RoleLoginCard
+              title="Student Login"
+              subtitle="Sign in to your student account"
+              email={studentEmail}
+              setEmail={setStudentEmail}
+              password={studentPassword}
+              setPassword={setStudentPassword}
+              onSubmit={handleStudentSubmit}
+              submitting={studentSubmitting}
+              error={studentError}
+              signupLabel="Student Sign Up"
+              signupTo="/register?role=student"
+            />
+          )}
 
-          <RoleLoginCard
-            title="Warden Login"
-            subtitle="Sign in to your warden account"
-            email={wardenEmail}
-            setEmail={setWardenEmail}
-            password={wardenPassword}
-            setPassword={setWardenPassword}
-            onSubmit={handleWardenSubmit}
-            submitting={wardenSubmitting}
-            error={wardenError}
-            signupLabel="Warden Sign Up"
-            signupTo="/register?role=staff"
-          />
+          {showWarden && (
+            <RoleLoginCard
+              title="Warden Login"
+              subtitle="Sign in to your warden account"
+              email={wardenEmail}
+              setEmail={setWardenEmail}
+              password={wardenPassword}
+              setPassword={setWardenPassword}
+              onSubmit={handleWardenSubmit}
+              submitting={wardenSubmitting}
+              error={wardenError}
+              signupLabel="Warden Sign Up"
+              signupTo="/register?role=staff"
+            />
+          )}
         </div>
       </div>
     </div>

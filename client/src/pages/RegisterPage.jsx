@@ -112,10 +112,12 @@ export default function RegisterPage() {
         <div className="liquid-glass-card rounded-[32px] p-8 sm:p-10">
           <div className="text-center mb-7">
             <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              Create Account
+              {formData.role === 'staff' ? 'Warden Sign Up' : 'Student Sign Up'}
             </h1>
             <p className="mt-1.5 text-xs sm:text-sm text-slate-300/75">
-              Sign up to access the grievance portal
+              {formData.role === 'staff'
+                ? 'Create your warden account'
+                : 'Create your student account'}
             </p>
           </div>
 
@@ -127,31 +129,6 @@ export default function RegisterPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 mb-2">
-              <button
-                type="button"
-                onClick={() => setFormData(prev => ({ ...prev, role: 'student' }))}
-                className={`py-2.5 px-3 rounded-full text-xs font-semibold transition-all ${
-                  formData.role === 'student'
-                    ? 'bg-gradient-to-r from-sky-200 via-sky-400 to-blue-600 text-slate-950 shadow-[0_0_20px_-4px_rgba(56,189,248,0.65)]'
-                    : 'liquid-glass-btn text-slate-200'
-                }`}
-              >
-                Student
-              </button>
-              <button
-                type="button"
-                onClick={() => setFormData(prev => ({ ...prev, role: 'staff' }))}
-                className={`py-2.5 px-3 rounded-full text-xs font-semibold transition-all ${
-                  formData.role === 'staff'
-                    ? 'bg-gradient-to-r from-sky-200 via-sky-400 to-blue-600 text-slate-950 shadow-[0_0_20px_-4px_rgba(56,189,248,0.65)]'
-                    : 'liquid-glass-btn text-slate-200'
-                }`}
-              >
-                Warden
-              </button>
-            </div>
-
             <div className="liquid-glass-input rounded-full px-5 py-2.5">
               <label className="block text-[11px] font-medium text-slate-300/70 leading-none mb-1">
                 Full Name:
@@ -268,7 +245,10 @@ export default function RegisterPage() {
 
           <div className="mt-6 pt-5 border-t border-white/10 text-center text-xs text-slate-300/75">
             Already registered?{' '}
-            <Link to="/login" className="font-semibold text-sky-300 hover:text-sky-200">
+            <Link
+              to={formData.role === 'staff' ? '/login?role=staff' : '/login?role=student'}
+              className="font-semibold text-sky-300 hover:text-sky-200"
+            >
               Sign in
             </Link>
           </div>
