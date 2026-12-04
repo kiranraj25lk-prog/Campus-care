@@ -55,12 +55,12 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
   const links = isStudent ? studentLinks : adminLinks;
 
   const NavContent = () => (
-    <div className="flex flex-col h-full bg-white/[0.06] backdrop-blur-2xl text-white select-none border-r border-violet-300/25 shadow-[inset_-1px_0_0_rgba(255,255,255,0.12)]">
+    <div className="flex flex-col h-full bg-white/[0.04] backdrop-blur-2xl text-white select-none border-r border-white/15 shadow-[inset_-1px_0_0_rgba(255,255,255,0.10)]">
       {/* Brand Header */}
       <div className="flex items-center justify-between px-6 py-5 border-b border-white/15">
         <div>
           <CampusCareLogo size="md" />
-          <span className="text-[11px] font-medium tracking-wide uppercase text-violet-300/85 block mt-1.5 pl-12">
+          <span className="text-[11px] font-medium tracking-wide uppercase text-neutral-400 block mt-1.5 pl-12">
             {isStudent ? 'Student Portal' : user?.role === 'staff' ? 'Warden Portal' : 'Admin Console'}
           </span>
         </div>
@@ -86,7 +86,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
               {isStudent ? (user?.branch || 'Student') : (user?.semester || 'Warden / Admin')}
             </p>
           </div>
-          <span className="px-2.5 py-0.5 text-[10px] uppercase font-bold tracking-wider rounded-full bg-violet-500/25 text-violet-200 border border-violet-300/35">
+          <span className="px-2.5 py-0.5 text-[10px] uppercase font-bold tracking-wider rounded-full bg-white/15 text-white border border-white/25">
             {user?.role === 'staff' ? 'Warden' : (user?.role || 'User')}
           </span>
         </div>
@@ -110,12 +110,12 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
                 const matches = isActive && (!item.path.includes('?') || window.location.search.includes('action=assign'));
                 return `flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium transition-all ${
                   matches
-                    ? 'bg-gradient-to-r from-violet-400/35 via-purple-500/25 to-indigo-500/20 text-white border border-violet-300/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_0_24px_-4px_rgba(167,139,250,0.65)] font-semibold'
-                    : 'text-slate-300 hover:bg-white/[0.08] hover:text-white border border-transparent'
+                    ? 'bg-gradient-to-r from-white/20 via-white/12 to-white/5 text-white border border-white/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_0_20px_-6px_rgba(255,255,255,0.3)] font-semibold'
+                    : 'text-neutral-400 hover:bg-white/[0.06] hover:text-white border border-transparent'
                 }`;
               }}
             >
-              <Icon className="w-4 h-4 shrink-0 text-violet-300" />
+              <Icon className="w-4 h-4 shrink-0 text-neutral-200" />
               <span>{item.name}</span>
             </NavLink>
           );

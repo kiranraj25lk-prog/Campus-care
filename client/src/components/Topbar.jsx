@@ -62,7 +62,7 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
   const isStudent = user?.role === 'student';
 
   return (
-    <header className="sticky top-0 z-20 bg-white/[0.05] backdrop-blur-2xl border-b border-violet-300/20 shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)] h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-colors">
+    <header className="sticky top-0 z-20 bg-white/[0.04] backdrop-blur-2xl border-b border-white/15 shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)] h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-colors">
       {/* Left: Mobile Toggle & Page Title */}
       <div className="flex items-center gap-3">
         <button
@@ -104,7 +104,7 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
           >
             <Bell className="w-4 h-4" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-violet-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-white text-black text-[10px] font-bold rounded-full flex items-center justify-center">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
@@ -165,7 +165,7 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
 
         {/* User Chip */}
         <div className="flex items-center gap-2.5 pl-3 border-l border-white/15">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-400 to-purple-600 text-white flex items-center justify-center font-bold text-xs uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_0_16px_-4px_rgba(139,92,246,0.7)]">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-white via-neutral-200 to-neutral-400 text-black flex items-center justify-center font-bold text-xs uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_0_16px_-4px_rgba(255,255,255,0.4)]">
             {user?.name ? user.name.slice(0, 2) : 'CC'}
           </div>
           <div className="hidden sm:block text-left">

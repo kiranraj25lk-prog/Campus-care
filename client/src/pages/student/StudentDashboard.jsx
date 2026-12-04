@@ -82,7 +82,7 @@ export default function StudentDashboard() {
             </div>
             <Link
               to="/student/new-complaint"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-violet-400 via-violet-500 to-purple-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_0_24px_rgba(139,92,246,0.55)] hover:shadow-[0_0_32px_rgba(167,139,250,0.85)] transition-all shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-black bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_0_24px_rgba(255,255,255,0.28)] hover:shadow-[0_0_32px_rgba(255,255,255,0.45)] transition-all shrink-0"
             >
               <PlusCircle className="w-4 h-4" />
               Submit New Complaint
@@ -141,7 +141,7 @@ export default function StudentDashboard() {
               </div>
               <Link
                 to="/student/complaints"
-                className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-violet-200"
+                className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-neutral-200"
               >
                 View all my tickets <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -180,7 +180,7 @@ export default function StudentDashboard() {
                         className="hover:bg-white/[0.05] transition-colors cursor-pointer"
                         onClick={() => handleOpenDetail(c.id)}
                       >
-                        <td className="py-3 px-4 font-mono font-bold text-violet-300 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono font-bold text-neutral-200 whitespace-nowrap">
                           {c.id}
                         </td>
                         <td className="py-3 px-4 max-w-xs">

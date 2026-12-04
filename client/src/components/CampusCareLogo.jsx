@@ -7,13 +7,13 @@ export default function CampusCareLogo({ size = 'md' }) {
   return (
     <div className="inline-flex items-center gap-3 select-none">
       <div
-        className={`${iconBox} relative flex items-center justify-center bg-white/10 backdrop-blur-xl border border-violet-300/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_0_24px_-4px_rgba(139,92,246,0.6)] overflow-hidden`}
+        className={`${iconBox} relative flex items-center justify-center bg-white/[0.08] backdrop-blur-xl border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_20px_-4px_rgba(0,0,0,0.6)] overflow-hidden`}
       >
         <div
-          className="absolute inset-0 opacity-35 pointer-events-none"
+          className="absolute inset-0 opacity-25 pointer-events-none"
           style={{
             background:
-              'linear-gradient(135deg, rgba(167,139,250,0.45) 0%, transparent 50%, rgba(192,132,252,0.55) 100%)'
+              'linear-gradient(135deg, rgba(255,255,255,0.35) 0%, transparent 55%, rgba(212,212,216,0.3) 100%)'
           }}
         />
         <svg
@@ -25,9 +25,9 @@ export default function CampusCareLogo({ size = 'md' }) {
         >
           <defs>
             <linearGradient id="ccGrad" x1="4" y1="8" x2="36" y2="32" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#DDD6FE" />
-              <stop offset="50%" stopColor="#FFFFFF" />
-              <stop offset="100%" stopColor="#A78BFA" />
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="50%" stopColor="#E4E4E7" />
+              <stop offset="100%" stopColor="#A1A1AA" />
             </linearGradient>
           </defs>
           {/* Outer C */}

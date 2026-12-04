@@ -4,63 +4,63 @@
 
 @layer base {
   body {
-    @apply bg-[#080514] text-slate-100 font-sans min-h-screen selection:bg-violet-500 selection:text-white;
+    @apply bg-[#050505] text-neutral-100 font-sans min-h-screen selection:bg-white selection:text-black;
   }
 }
 
-/* Deep Violet-Amethyst Liquid Glass ambient refractive backdrop */
+/* Monochrome Obsidian & Silky Silver-Smoke Backdrop */
 .liquid-bg {
   position: relative;
-  background-color: #080514;
+  background-color: #050505;
   background-image:
-    radial-gradient(circle at 18% 20%, rgba(139, 92, 246, 0.38) 0%, transparent 45%),
-    radial-gradient(circle at 82% 75%, rgba(168, 85, 247, 0.30) 0%, transparent 48%),
-    radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.22) 0%, transparent 55%),
-    linear-gradient(125deg, transparent 20%, rgba(139, 92, 246, 0.14) 38%, transparent 55%);
+    radial-gradient(ellipse 65% 45% at 14% 48%, rgba(255, 255, 255, 0.14) 0%, rgba(161, 161, 170, 0.05) 40%, transparent 72%),
+    radial-gradient(ellipse 55% 50% at 85% 68%, rgba(255, 255, 255, 0.11) 0%, rgba(113, 113, 122, 0.05) 42%, transparent 72%),
+    radial-gradient(ellipse 45% 30% at 50% 0%, rgba(255, 255, 255, 0.07) 0%, transparent 65%),
+    linear-gradient(132deg, transparent 24%, rgba(255, 255, 255, 0.04) 42%, rgba(255, 255, 255, 0.09) 44%, transparent 56%);
 }
 
-/* High-clarity Liquid Glass specular frosted panel */
+/* Monochrome Smoked Liquid Glass Panel */
 .liquid-glass-card {
   position: relative;
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.13) 0%,
-    rgba(139, 92, 246, 0.06) 50%,
-    rgba(255, 255, 255, 0.04) 100%
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.03) 50%,
+    rgba(255, 255, 255, 0.02) 100%
   );
-  border: 1px solid rgba(216, 180, 254, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.52),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.20),
-    inset 0 14px 28px -14px rgba(196, 181, 253, 0.28),
-    0 25px 60px -15px rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.14),
+    inset 0 14px 28px -14px rgba(255, 255, 255, 0.12),
+    0 25px 60px -15px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(28px) saturate(120%);
+  -webkit-backdrop-filter: blur(28px) saturate(120%);
 }
 
-/* Frosted Liquid Glass pill input */
+/* Smoked Liquid Glass pill input */
 .liquid-glass-input {
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.10) 0%,
-    rgba(139, 92, 246, 0.05) 100%
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.02) 100%
   );
-  border: 1px solid rgba(216, 180, 254, 0.26);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .liquid-glass-input:focus-within {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(196, 181, 253, 0.72);
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.55);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
-    0 0 22px -6px rgba(167, 139, 250, 0.55);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
+    0 0 22px -6px rgba(255, 255, 255, 0.28);
 }
 
-/* Rotating dual-tone glow around Email & Password inputs */
+/* Rotating silver-chrome glow around Email & Password inputs */
 @property --glow-angle {
   syntax: '<angle>';
   initial-value: 0deg;
@@ -83,11 +83,11 @@
   padding: 1.5px;
   background: conic-gradient(
     from var(--glow-angle),
-    rgba(255, 122, 69, 0.92) 0deg,
-    rgba(192, 132, 252, 0.95) 90deg,
-    rgba(139, 92, 246, 0.95) 180deg,
-    rgba(30, 22, 58, 0.35) 270deg,
-    rgba(255, 122, 69, 0.92) 360deg
+    rgba(255, 255, 255, 0.92) 0deg,
+    rgba(161, 161, 170, 0.45) 90deg,
+    rgba(255, 255, 255, 0.85) 180deg,
+    rgba(39, 39, 42, 0.35) 270deg,
+    rgba(255, 255, 255, 0.92) 360deg
   );
   animation: rotateGlow 4s linear infinite;
 }
@@ -101,47 +101,47 @@
   pointer-events: none;
   background: inherit;
   filter: blur(14px);
-  opacity: 0.65;
+  opacity: 0.45;
   transition: opacity 0.25s ease, filter 0.25s ease;
 }
 
 .glow-input-wrap:focus-within::before {
-  opacity: 0.95;
+  opacity: 0.78;
   filter: blur(18px);
 }
 
 .glow-input-inner {
   position: relative;
   z-index: 1;
-  background: rgba(16, 11, 34, 0.9);
+  background: rgba(10, 10, 12, 0.94);
   backdrop-filter: blur(16px);
   border-radius: 9999px;
   width: 100%;
 }
 
-/* Liquid Glass pill button */
+/* Monochrome Liquid Glass pill button */
 .liquid-glass-btn {
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(139, 92, 246, 0.10) 100%
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.04) 100%
   );
-  border: 1px solid rgba(216, 180, 254, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
-    0 4px 16px -4px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
+    0 4px 16px -4px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   transition: all 0.2s ease;
 }
 
 .liquid-glass-btn:hover {
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(167, 139, 250, 0.20) 100%
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.09) 100%
   );
-  border-color: rgba(216, 180, 254, 0.65);
+  border-color: rgba(255, 255, 255, 0.5);
 }
 
 /* Crisp scrollbar */
@@ -150,12 +150,12 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #080514;
+  background: #050505;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2e2252;
+  background: #27272a;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #47367d;
+  background: #3f3f46;
 }
