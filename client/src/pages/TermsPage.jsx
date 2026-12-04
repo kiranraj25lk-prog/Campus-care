@@ -6,28 +6,28 @@ import { Link } from 'react-router-dom';
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen flex flex-col liquid-bg text-neutral-100">
+    <div className="min-h-screen flex flex-col portfolite-wave-bg text-white">
       <Navbar />
 
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-12">
         <Link
           to="/"
-          className="liquid-glass-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-neutral-200 mb-6"
+          className="pf-btn-ghost inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Home
         </Link>
 
-        <div className="liquid-glass-card rounded-[28px] p-8 sm:p-12">
-          <div className="flex items-center gap-3 mb-6 pb-6 border-b border-white/10">
-            <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 text-white flex items-center justify-center">
-              <FileCheck className="w-6 h-6 text-neutral-200" />
+        <div className="pf-card p-8 sm:p-12">
+          <div className="flex items-center gap-3 mb-6 pb-6 border-b border-[var(--border-subtle)]">
+            <div className="w-12 h-12 rounded-full bg-white/[0.06] border border-[var(--border-subtle)] text-white flex items-center justify-center">
+              <FileCheck className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white">
+              <h1 className="text-2xl sm:text-3xl font-light text-white tracking-tight">
                 Terms and Conditions of Use
               </h1>
-              <p className="text-xs text-neutral-400">
+              <p className="text-xs text-[var(--text-muted)]">
                 CampusCare Grievance Redressal Portal • Rules of Responsible Conduct
               </p>
             </div>
@@ -62,14 +62,14 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-base font-bold text-slate-900 mb-2">4. Resolution Timelines and Service Level Commitments</h2>
+              <h2 className="text-base font-bold text-white mb-2">4. Resolution Timelines and Service Level Commitments</h2>
               <p>
                 The college administration commits to reviewing submitted issues within published working hours. While every effort is made to adhere to standard resolution intervals (24 hours for emergencies, 2 to 4 days for regular maintenance), resolution timelines may vary depending on procurement, spare part availability, and technical complexity.
               </p>
             </section>
 
             <section>
-              <h2 className="text-base font-bold text-slate-900 mb-2">5. Administrative Decisions</h2>
+              <h2 className="text-base font-bold text-white mb-2">5. Administrative Decisions</h2>
               <p>
                 The Grievance Redressal Committee retains the authority to classify ticket priorities, reassign departments, and record final closure remarks upon verification of field repairs.
               </p>

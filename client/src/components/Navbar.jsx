@@ -1,21 +1,19 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X, ArrowRight, Sun, Moon } from 'lucide-react';
+import { Menu, X, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import CampusCareLogo from './CampusCareLogo';
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
 
   const navLinks = [
-    { name: 'Home', href: '/' },
-    { name: 'Features', href: '/#features' },
-    { name: 'Portals', href: '/#portals' },
-    { name: 'FAQ', href: '/#faq' },
-    { name: 'Privacy', href: '/privacy' }
+    { name: 'Student Login', to: '/login?role=student' },
+    { name: 'Warden Login', to: '/login?role=staff' },
+    { name: 'Sign Up', to: '/register' },
+    { name: 'Privacy', to: '/privacy' },
+    { name: 'Terms', to: '/terms' }
   ];
 
   const dashboardPath = user
@@ -25,113 +23,75 @@ export default function Navbar() {
     : '/login';
 
   return (
-    <header className="sticky top-0 z-40 bg-[#050505]/85 backdrop-blur-2xl border-b border-white/15">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center">
-            <CampusCareLogo size="md" />
-          </Link>
+    <header className="sticky top-0 z-40 px-4 sm:px-6 pt-4 pb-2">
+      <div className="max-w-[1200px] mx-auto rounded-full bg-white/[0.04] backdrop-blur-2xl border border-[var(--border-subtle)] px-4 sm:px-6 h-14 flex items-center justify-between shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
+        <Link to="/" className="flex items-center shrink-0">
+          <CampusCareLogo size="md" />
+        </Link>
 
-          <nav className="hidden md:flex items-center gap-7">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                className="text-sm font-medium text-neutral-300 hover:text-white transition-colors"
-              >
-                {link.name}
-              </a>
-            ))}
-          </nav>
-
-          <div className="hidden md:flex items-center gap-3">
-            {user ? (
-              <Link
-                to={dashboardPath}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm font-semibold text-black bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-all"
-              >
-                <span>Dashboard</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="liquid-glass-btn px-4 py-2 rounded-full text-sm font-medium text-neutral-200"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  to="/register"
-                  className="px-5 py-2 rounded-full text-sm font-semibold text-black bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-all"
-                >
-                  Sign Up
-                </Link>
-              </>
-            )}
-          </div>
-
-          <div className="flex md:hidden items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="p-2 rounded-full border border-white/10 bg-white/5 text-slate-300"
-              aria-label="Toggle Theme"
+        <nav className="hidden md:flex items-center gap-6">
+          {navLinks.map((link) => (
+            <Link
+              key={link.name}
+              to={link.to}
+              className="text-[13px] font-normal text-[var(--text-secondary)] hover:text-white transition-colors duration-200"
             >
-              {isDark ? <Sun className="w-4 h-4 text-sky-300" /> : <Moon className="w-4 h-4" />}
-            </button>
+              {link.name}
+            </Link>
+          ))}
+        </nav>
 
-            <button
-              type="button"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="p-2 rounded-full border border-white/10 bg-white/5 text-slate-200 focus:outline-none"
-              aria-label="Toggle navigation menu"
+        <div className="hidden md:flex items-center gap-2.5">
+          {user ? (
+            <Link
+              to={dashboardPath}
+              className="pf-btn-primary inline-flex items-center gap-2 px-4 py-1.5 text-[13px] font-medium"
             >
-              {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
-          </div>
+              <span>Dashboard</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          ) : (
+            <Link
+              to="/register"
+              className="pf-btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 text-[13px] font-medium"
+            >
+              <span>Get Started</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          )}
         </div>
+
+        <button
+          type="button"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          className="md:hidden pf-btn-ghost p-2"
+          aria-label="Toggle navigation menu"
+        >
+          {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+        </button>
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-b border-sky-500/15 bg-[#030712] px-4 pt-3 pb-6 space-y-2">
+        <div className="md:hidden max-w-[1200px] mx-auto mt-2 pf-card p-4 space-y-2">
           {navLinks.map((link) => (
-            <a
+            <Link
               key={link.name}
-              href={link.href}
+              to={link.to}
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 text-sm font-medium text-slate-300 hover:text-white border-b border-white/5"
+              className="block px-3 py-2 text-[13px] text-[var(--text-secondary)] hover:text-white rounded-full hover:bg-white/[0.04]"
             >
               {link.name}
-            </a>
+            </Link>
           ))}
-          <div className="pt-4 flex flex-col gap-2.5">
-            {user ? (
-              <Link
-                to={dashboardPath}
-                onClick={() => setMobileOpen(false)}
-                className="w-full text-center px-4 py-2.5 rounded-full text-sm font-semibold text-slate-950 bg-gradient-to-r from-sky-400 to-blue-500"
-              >
-                Dashboard
-              </Link>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  onClick={() => setMobileOpen(false)}
-                  className="w-full text-center px-4 py-2.5 rounded-full text-sm font-medium text-slate-200 border border-white/15 bg-white/5"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  to="/register"
-                  onClick={() => setMobileOpen(false)}
-                  className="w-full text-center px-4 py-2.5 rounded-full text-sm font-semibold text-slate-950 bg-gradient-to-r from-sky-400 to-blue-500"
-                >
-                  Sign Up
-                </Link>
-              </>
-            )}
+          <div className="pt-2 border-t border-[var(--border-subtle)]">
+            <Link
+              to={user ? dashboardPath : '/register'}
+              onClick={() => setMobileOpen(false)}
+              className="pf-btn-primary w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-[13px] font-medium"
+            >
+              <span>{user ? 'Dashboard' : 'Get Started'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
       )}

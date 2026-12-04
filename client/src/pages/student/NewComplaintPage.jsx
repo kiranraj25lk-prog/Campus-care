@@ -148,7 +148,7 @@ export default function NewComplaintPage() {
   const currentAssignment = categoryAssignments[category] || categoryAssignments['Other'];
 
   return (
-    <div className="min-h-screen flex liquid-bg text-neutral-100 transition-colors">
+    <div className="min-h-screen flex portfolite-wave-bg text-white transition-colors">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -159,7 +159,7 @@ export default function NewComplaintPage() {
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-4xl w-full mx-auto space-y-6">
           {/* Header */}
-          <div className="liquid-glass-card rounded-[24px] p-6 border border-white/15 ">
+          <div className="pf-card pf-fade-up p-6 border border-white/15 ">
             <h2 className="text-xl font-bold text-white tracking-tight">
               Lodge Institutional Grievance
             </h2>
@@ -176,7 +176,7 @@ export default function NewComplaintPage() {
           )}
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="liquid-glass-card rounded-[24px] border border-white/15  p-6 sm:p-8 space-y-6">
+          <form onSubmit={handleSubmit} className="pf-card pf-fade-up border border-white/15  p-6 sm:p-8 space-y-6">
             {/* Title */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-2">
@@ -190,7 +190,7 @@ export default function NewComplaintPage() {
                   if (fieldErrors.title) setFieldErrors(prev => ({ ...prev, title: '' }));
                 }}
                 placeholder="e.g. Wi-Fi router offline in Hostel Block B 3rd Floor"
-                className={`w-full px-4 py-2.5 rounded-lg border text-sm text-white bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors ${
+                className={`w-full px-4 py-2.5 rounded-full border text-sm text-white bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors ${
                   fieldErrors.title
                     ? 'border-rose-300 dark:border-rose-800 focus:ring-rose-400'
                     : 'border-white/15'
@@ -213,7 +213,7 @@ export default function NewComplaintPage() {
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-lg border border-white/15 text-sm text-white bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors"
+                  className="w-full px-4 py-2.5 rounded-full border border-white/15 text-sm text-white bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors"
                 >
                   {categories.map((cat) => (
                     <option key={cat} value={cat}>
@@ -227,11 +227,11 @@ export default function NewComplaintPage() {
               <div className="p-3.5 rounded-2xl bg-white/[0.06] border border-white/15 flex items-start gap-3">
                 <UserCheck className="w-5 h-5 text-neutral-200 shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <span className="font-semibold text-white dark:text-slate-200 block">
+                  <span className="font-semibold text-white  block">
                     Auto-Assignment Routing
                   </span>
                   <span className="text-neutral-400 mt-0.5 block">
-                    Assigned to: <strong className="text-cobalt-700 dark:text-cobalt-300">{currentAssignment.authority}</strong> ({currentAssignment.department})
+                    Assigned to: <strong className="text-white">{currentAssignment.authority}</strong> ({currentAssignment.department})
                   </span>
                 </div>
               </div>
@@ -252,7 +252,7 @@ export default function NewComplaintPage() {
                       className={`cursor-pointer p-3.5 rounded-xl border transition-all ${
                         selected
                           ? 'border-white/60 bg-white/15 text-white ring-2 ring-white/20'
-                          : 'border-white/15 hover:border-white/15 dark:hover:border-slate-700 bg-white/[0.06]/50'
+                          : 'border-white/15 hover:border-white/15 dark:hover:border-[var(--border-subtle)] bg-white/[0.06]/50'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
@@ -283,7 +283,7 @@ export default function NewComplaintPage() {
                   if (fieldErrors.description) setFieldErrors(prev => ({ ...prev, description: '' }));
                 }}
                 placeholder="Describe the issue, exact campus location (room, floor, building), and when it started..."
-                className={`w-full px-4 py-2.5 rounded-lg border text-sm text-white bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors ${
+                className={`w-full px-4 py-2.5 rounded-full border text-sm text-white bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors ${
                   fieldErrors.description
                     ? 'border-rose-300 dark:border-rose-800 focus:ring-rose-400'
                     : 'border-white/15'
@@ -309,7 +309,7 @@ export default function NewComplaintPage() {
               </div>
 
               {selectedFiles.length < 3 && (
-                <div className="relative border-2 border-dashed border-white/15 rounded-xl p-5 text-center hover:border-cobalt-500 dark:hover:border-cobalt-400 transition-colors">
+                <div className="relative border-2 border-dashed border-white/15 rounded-xl p-5 text-center hover:border-white/40 transition-colors">
                   <input
                     type="file"
                     multiple
@@ -324,7 +324,7 @@ export default function NewComplaintPage() {
                     <span className="text-xs font-semibold text-neutral-300">
                       Click to upload photos or drag & drop
                     </span>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-[var(--text-muted)]">
                       High resolution clear photos speed up technician dispatch
                     </span>
                   </div>
@@ -349,20 +349,20 @@ export default function NewComplaintPage() {
                       <img
                         src={preview.url}
                         alt="Preview"
-                        className="w-12 h-12 rounded-lg object-cover border border-white/15 shrink-0"
+                        className="w-12 h-12 rounded-full object-cover border border-white/15 shrink-0"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-medium text-white truncate">
                           {preview.name}
                         </p>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-[var(--text-muted)]">
                           {preview.size}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => removeFile(index)}
-                        className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-white dark:hover:bg-slate-700 transition-colors"
+                        className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--status-error-text)] hover:bg-white/10 transition-colors"
                         aria-label="Remove image"
                       >
                         <X className="w-4 h-4" />
@@ -399,14 +399,14 @@ export default function NewComplaintPage() {
               <button
                 type="button"
                 onClick={() => navigate('/student/complaints')}
-                className="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-neutral-300 hover:bg-white/[0.08] dark:hover:bg-slate-800 transition-colors"
+                className="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-neutral-300 hover:bg-white/[0.08] dark:hover:bg-white/[0.06] transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-black font-semibold bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold pf-btn-primary shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {submitting ? (
                   <>

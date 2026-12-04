@@ -27,14 +27,14 @@ export default function StarRating({ rating = 0, onChange, readOnly = false, siz
               className={`${starSize} transition-colors ${
                 isFilled
                   ? 'fill-amber-400 text-amber-400'
-                  : 'text-slate-300 dark:text-slate-600'
+                  : 'text-white/20'
               }`}
             />
           </button>
         );
       })}
       {rating > 0 && (
-        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 ml-1.5">
+        <span className="text-xs font-semibold text-[var(--text-secondary)] ml-1.5">
           {rating}.0
         </span>
       )}

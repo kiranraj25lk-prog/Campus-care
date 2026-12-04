@@ -1,34 +1,46 @@
 import React from 'react';
 import { Clock, RefreshCw, CheckCircle2, AlertTriangle } from 'lucide-react';
 
-/**
- * Colour-coded status badges:
- * red = Pending
- * yellow = In Progress
- * green = Resolved
- * orange = Escalated
- */
 export default function StatusBadge({ status, showIcon = true, size = 'sm' }) {
-  let badgeStyle = 'bg-rose-500/15 text-rose-300 border-rose-400/30';
+  let styleObj = {
+    backgroundColor: 'var(--status-error-bg)',
+    color: 'var(--status-error-text)',
+    borderColor: 'var(--status-error-border)'
+  };
   let Icon = Clock;
 
   if (status === 'In Progress') {
-    badgeStyle = 'bg-amber-500/15 text-amber-300 border-amber-400/30';
+    styleObj = {
+      backgroundColor: 'var(--status-warning-bg)',
+      color: 'var(--status-warning-text)',
+      borderColor: 'var(--status-warning-border)'
+    };
     Icon = RefreshCw;
   } else if (status === 'Resolved') {
-    badgeStyle = 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30';
+    styleObj = {
+      backgroundColor: 'var(--status-success-bg)',
+      color: 'var(--status-success-text)',
+      borderColor: 'var(--status-success-border)'
+    };
     Icon = CheckCircle2;
   } else if (status === 'Escalated') {
-    badgeStyle = 'bg-orange-500/15 text-orange-300 border-orange-400/30';
+    styleObj = {
+      backgroundColor: 'var(--status-escalated-bg)',
+      color: 'var(--status-escalated-text)',
+      borderColor: 'var(--status-escalated-border)'
+    };
     Icon = AlertTriangle;
   }
 
   const sizeClasses = size === 'lg'
-    ? 'px-3 py-1.5 text-xs font-semibold'
+    ? 'px-3.5 py-1.5 text-xs font-medium'
     : 'px-2.5 py-1 text-xs font-medium';
 
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border backdrop-blur-md ${badgeStyle} ${sizeClasses}`}>
+    <span
+      style={styleObj}
+      className={`inline-flex items-center gap-1.5 rounded-full border backdrop-blur-md ${sizeClasses}`}
+    >
       {showIcon && (
         <Icon className={`w-3.5 h-3.5 shrink-0 ${status === 'In Progress' ? 'animate-spin' : ''}`} />
       )}

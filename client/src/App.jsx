@@ -30,8 +30,11 @@ function ProtectedRoute({ children, role }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-page dark:bg-slate-950 text-xs font-semibold text-slate-500">
-        Verifying authorization...
+      <div className="min-h-screen flex items-center justify-center portfolite-wave-bg text-xs font-medium text-[var(--text-secondary)]">
+        <div className="pf-badge px-4 py-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+          <span>Verifying authorization...</span>
+        </div>
       </div>
     );
   }

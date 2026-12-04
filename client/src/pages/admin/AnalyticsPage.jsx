@@ -81,7 +81,7 @@ export default function AnalyticsPage() {
   const tooltipBorder = 'rgba(255, 255, 255, 0.18)';
 
   return (
-    <div className="min-h-screen flex liquid-bg text-neutral-100 transition-colors">
+    <div className="min-h-screen flex portfolite-wave-bg text-white transition-colors">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -90,9 +90,9 @@ export default function AnalyticsPage() {
           pageTitle="Institutional Analytics"
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1200px] w-full mx-auto space-y-6">
           {/* Header Card */}
-          <div className="liquid-glass-card rounded-[24px] p-6 border border-white/15  flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="pf-card pf-fade-up p-6 border border-white/15  flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
                 <TrendingUp className="w-6 h-6 text-neutral-200" />
@@ -138,7 +138,7 @@ export default function AnalyticsPage() {
 
           {loading ? (
             <div className="py-24 flex flex-col items-center justify-center text-neutral-400">
-              <div className="w-8 h-8 border-3 border-cobalt-600 border-t-transparent rounded-full animate-spin mb-3" />
+              <div className="w-8 h-8 border-3 border-white border-t-transparent rounded-full animate-spin mb-3" />
               <span className="text-sm">Calculating institutional trends...</span>
             </div>
           ) : (
@@ -146,7 +146,7 @@ export default function AnalyticsPage() {
               {/* Row 1: Complaints per Category (Bar) & Status Breakdown (Pie) */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* 1. Complaints Per Category (Bar Chart) */}
-                <div className="liquid-glass-card rounded-[24px] p-6 border border-white/15 ">
+                <div className="pf-card pf-fade-up p-6 border border-white/15 ">
                   <div className="flex items-center justify-between mb-4">
                     <div>
                       <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -191,7 +191,7 @@ export default function AnalyticsPage() {
                 </div>
 
                 {/* 2. Pending vs Resolved vs In Progress vs Escalated (Pie Chart) */}
-                <div className="liquid-glass-card rounded-[24px] p-6 border border-white/15 ">
+                <div className="pf-card pf-fade-up p-6 border border-white/15 ">
                   <div className="flex items-center justify-between mb-4">
                     <div>
                       <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -244,7 +244,7 @@ export default function AnalyticsPage() {
               </div>
 
               {/* Row 2: Complaints per Month (Line Chart) */}
-              <div className="liquid-glass-card rounded-[24px] p-6 border border-white/15 ">
+              <div className="pf-card pf-fade-up p-6 border border-white/15 ">
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -277,7 +277,7 @@ export default function AnalyticsPage() {
                         type="monotone"
                         dataKey="total"
                         name="Total Inflow"
-                        stroke="#1D63E9"
+                        stroke="#FFFFFF"
                         strokeWidth={2.5}
                         dot={{ r: 4 }}
                         activeDot={{ r: 6 }}
@@ -298,8 +298,8 @@ export default function AnalyticsPage() {
 
               {/* Row 3: SLA Performance & Benchmarks */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="p-5 rounded-[24px] liquid-glass-card border border-white/15  flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0 border border-orange-200 dark:border-orange-900">
+                <div className="p-5 rounded-[24px] pf-card border border-white/15  flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-full bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0 border border-orange-200 dark:border-orange-900">
                     <Flame className="w-5 h-5" />
                   </div>
                   <div>
@@ -315,7 +315,7 @@ export default function AnalyticsPage() {
                   </div>
                 </div>
 
-                <div className="p-5 rounded-[24px] liquid-glass-card border border-white/15  flex items-start gap-4">
+                <div className="p-5 rounded-[24px] pf-card border border-white/15  flex items-start gap-4">
                   <div className="w-10 h-10 rounded-full bg-white/10 text-neutral-200 flex items-center justify-center shrink-0 border border-white/20">
                     <Clock className="w-5 h-5" />
                   </div>
@@ -332,8 +332,8 @@ export default function AnalyticsPage() {
                   </div>
                 </div>
 
-                <div className="p-5 rounded-[24px] liquid-glass-card border border-white/15  flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-200 dark:border-amber-900">
+                <div className="p-5 rounded-[24px] pf-card border border-white/15  flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-200 dark:border-amber-900">
                     <Award className="w-5 h-5" />
                   </div>
                   <div>

@@ -79,7 +79,7 @@ export default function ReportsPage() {
   const resolutionRate = stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0;
 
   return (
-    <div className="min-h-screen flex liquid-bg text-neutral-100">
+    <div className="min-h-screen flex portfolite-wave-bg text-white">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -88,7 +88,7 @@ export default function ReportsPage() {
           pageTitle="Institutional Reports & Audit"
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1200px] w-full mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-xl font-bold text-white tracking-tight">
@@ -100,7 +100,7 @@ export default function ReportsPage() {
             </div>
             <button
               onClick={handleExportCSV}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-black font-semibold bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 shadow-sm transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold pf-btn-primary shadow-sm transition-colors"
             >
               <Download className="w-4 h-4" />
               Export Full Report (CSV)
@@ -109,25 +109,25 @@ export default function ReportsPage() {
 
           {/* Key Metrics Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="liquid-glass-card rounded-[24px] p-5 border border-white/15 ">
+            <div className="pf-card pf-fade-up p-5 border border-white/15 ">
               <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider block mb-1">
                 Resolution Rate
               </span>
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-bold text-emerald-600">{resolutionRate}%</span>
-                <span className="text-xs text-slate-400">target: 75%</span>
+                <span className="text-xs text-[var(--text-muted)]">target: 75%</span>
               </div>
               <p className="text-xs text-neutral-400 mt-2">
                 {stats.resolved} of {stats.total} total tickets closed
               </p>
             </div>
 
-            <div className="liquid-glass-card rounded-[24px] p-5 border border-white/15 ">
+            <div className="pf-card pf-fade-up p-5 border border-white/15 ">
               <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider block mb-1">
                 Average Turnaround
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-bold text-navy-900">38.4</span>
+                <span className="text-3xl font-bold text-white">38.4</span>
                 <span className="text-xs text-neutral-400">hours</span>
               </div>
               <p className="text-xs text-neutral-400 mt-2">
@@ -135,7 +135,7 @@ export default function ReportsPage() {
               </p>
             </div>
 
-            <div className="liquid-glass-card rounded-[24px] p-5 border border-white/15 ">
+            <div className="pf-card pf-fade-up p-5 border border-white/15 ">
               <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider block mb-1">
                 Active Queue
               </span>
@@ -150,7 +150,7 @@ export default function ReportsPage() {
               </p>
             </div>
 
-            <div className="liquid-glass-card rounded-[24px] p-5 border border-white/15 ">
+            <div className="pf-card pf-fade-up p-5 border border-white/15 ">
               <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider block mb-1">
                 SLA Compliance
               </span>
@@ -165,7 +165,7 @@ export default function ReportsPage() {
           </div>
 
           {/* Department Breakdown Table */}
-          <div className="liquid-glass-card rounded-[24px] border border-white/15  overflow-hidden">
+          <div className="pf-card pf-fade-up border border-white/15  overflow-hidden">
             <div className="px-6 py-4 border-b border-white/10">
               <h3 className="text-sm font-bold text-white">
                 Department Performance & Workload Breakdown
@@ -217,7 +217,7 @@ export default function ReportsPage() {
           </div>
 
           {/* System & Domain Governance Card */}
-          <div className="liquid-glass-card rounded-[24px] p-6 border border-white/15 ">
+          <div className="pf-card pf-fade-up p-6 border border-white/15 ">
             <h3 className="text-sm font-bold text-white mb-4 pb-3 border-b border-white/10">
               System Infrastructure & Verification
             </h3>

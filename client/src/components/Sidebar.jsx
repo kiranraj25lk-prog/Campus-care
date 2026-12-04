@@ -55,19 +55,19 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
   const links = isStudent ? studentLinks : adminLinks;
 
   const NavContent = () => (
-    <div className="flex flex-col h-full bg-white/[0.04] backdrop-blur-2xl text-white select-none border-r border-white/15 shadow-[inset_-1px_0_0_rgba(255,255,255,0.10)]">
+    <div className="flex flex-col h-full bg-[#0A0A0A]/85 backdrop-blur-2xl text-white select-none border-r border-[var(--border-subtle)]">
       {/* Brand Header */}
-      <div className="flex items-center justify-between px-6 py-5 border-b border-white/15">
+      <div className="flex items-center justify-between px-6 py-5 border-b border-[var(--border-subtle)]">
         <div>
           <CampusCareLogo size="md" />
-          <span className="text-[11px] font-medium tracking-wide uppercase text-neutral-400 block mt-1.5 pl-12">
+          <span className="text-[11px] font-medium tracking-wide uppercase text-[var(--text-muted)] block mt-1.5 pl-12">
             {isStudent ? 'Student Portal' : user?.role === 'staff' ? 'Warden Portal' : 'Admin Console'}
           </span>
         </div>
         {mobileOpen && (
           <button
             onClick={() => setMobileOpen(false)}
-            className="md:hidden text-slate-300 hover:text-white p-1.5 rounded-full liquid-glass-btn"
+            className="md:hidden pf-btn-ghost p-1.5"
             aria-label="Close sidebar"
           >
             <X className="w-5 h-5" />
@@ -77,16 +77,16 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
 
       {/* Role Pill */}
       <div className="px-5 py-4">
-        <div className="px-3.5 py-2.5 rounded-2xl liquid-glass-input flex items-center justify-between">
+        <div className="px-3.5 py-2.5 rounded-[20px] bg-white/[0.04] border border-[var(--border-subtle)] flex items-center justify-between">
           <div className="truncate">
-            <p className="text-xs font-semibold text-white truncate">
+            <p className="text-xs font-medium text-white truncate">
               {user?.name || 'Authorized User'}
             </p>
-            <p className="text-[11px] text-slate-400 truncate">
+            <p className="text-[11px] text-[var(--text-muted)] truncate">
               {isStudent ? (user?.branch || 'Student') : (user?.semester || 'Warden / Admin')}
             </p>
           </div>
-          <span className="px-2.5 py-0.5 text-[10px] uppercase font-bold tracking-wider rounded-full bg-white/15 text-white border border-white/25">
+          <span className="px-2.5 py-0.5 text-[10px] uppercase font-medium tracking-wider rounded-full bg-white/[0.08] text-white border border-[var(--border-subtle)]">
             {user?.role === 'staff' ? 'Warden' : (user?.role || 'User')}
           </span>
         </div>
@@ -108,14 +108,14 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
               }}
               className={({ isActive }) => {
                 const matches = isActive && (!item.path.includes('?') || window.location.search.includes('action=assign'));
-                return `flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium transition-all ${
+                return `flex items-center gap-3 px-4 py-2.5 rounded-full text-[13px] transition-all duration-200 ${
                   matches
-                    ? 'bg-gradient-to-r from-white/20 via-white/12 to-white/5 text-white border border-white/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_0_20px_-6px_rgba(255,255,255,0.3)] font-semibold'
-                    : 'text-neutral-400 hover:bg-white/[0.06] hover:text-white border border-transparent'
+                    ? 'pf-btn-primary font-medium'
+                    : 'text-[var(--text-secondary)] hover:bg-white/[0.04] hover:text-white border border-transparent'
                 }`;
               }}
             >
-              <Icon className="w-4 h-4 shrink-0 text-neutral-200" />
+              <Icon className="w-4 h-4 shrink-0" />
               <span>{item.name}</span>
             </NavLink>
           );
@@ -123,12 +123,12 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
       </nav>
 
       {/* Bottom Logout */}
-      <div className="p-4 border-t border-white/10">
+      <div className="p-4 border-t border-[var(--border-subtle)]">
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium text-slate-300 hover:bg-rose-500/15 hover:text-rose-200 border border-transparent hover:border-rose-400/30 transition-all"
+          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--status-error-bg)] hover:text-[var(--status-error-text)] border border-transparent hover:border-[var(--status-error-border)] transition-all duration-200"
         >
-          <LogOut className="w-4 h-4 text-rose-400" />
+          <LogOut className="w-4 h-4" />
           <span>Logout</span>
         </button>
       </div>

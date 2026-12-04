@@ -363,7 +363,7 @@ export default function AllComplaintsPage() {
     sortBy !== 'newest';
 
   return (
-    <div className="min-h-screen flex liquid-bg text-neutral-100 transition-colors">
+    <div className="min-h-screen flex portfolite-wave-bg text-white transition-colors">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -372,9 +372,9 @@ export default function AllComplaintsPage() {
           pageTitle="Complaints Management Desk"
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1200px] w-full mx-auto space-y-6">
           {/* Header Row & Quick Actions */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 liquid-glass-card rounded-[24px] p-5 border border-white/15 ">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pf-card pf-fade-up p-5 border border-white/15 ">
             <div>
               <h2 className="text-xl font-bold text-white tracking-tight">
                 Institutional Grievance Repository
@@ -387,7 +387,7 @@ export default function AllComplaintsPage() {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={handleTriggerEscalationCheck}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-orange-700 dark:text-orange-300 bg-orange-50 dark:bg-orange-950/50 border border-orange-200 dark:border-orange-800 hover:bg-orange-100 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-orange-700 dark:text-orange-300 bg-orange-50 dark:bg-orange-950/50 border border-orange-200 dark:border-orange-800 hover:bg-orange-100 transition-colors"
                 title="Audit unresolved tickets and escalate older complaints"
               >
                 <Flame className="w-3.5 h-3.5" />
@@ -396,7 +396,7 @@ export default function AllComplaintsPage() {
 
               <button
                 onClick={exportToExcel}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" />
                 Excel (.xlsx)
@@ -404,7 +404,7 @@ export default function AllComplaintsPage() {
 
               <button
                 onClick={exportToPDF}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 transition-colors"
               >
                 <FileDown className="w-3.5 h-3.5" />
                 PDF Report
@@ -412,7 +412,7 @@ export default function AllComplaintsPage() {
 
               <button
                 onClick={() => setAssignModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-black font-semibold bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 shadow-sm transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold pf-btn-primary shadow-sm transition-colors"
               >
                 <UserCheck className="w-4 h-4" />
                 Quick Assign
@@ -421,16 +421,16 @@ export default function AllComplaintsPage() {
           </div>
 
           {/* Search & Comprehensive Filters Panel */}
-          <div className="liquid-glass-card rounded-[24px] p-5 border border-white/15  space-y-4">
+          <div className="pf-card pf-fade-up p-5 border border-white/15  space-y-4">
             <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by ID (C1005), student name, title, category, authority, or keywords..."
-                  className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-white/15 text-xs sm:text-sm bg-white/[0.06] text-white focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-full border border-white/15 text-xs sm:text-sm bg-white/[0.06] text-white focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors"
                 />
               </div>
 
@@ -438,7 +438,7 @@ export default function AllComplaintsPage() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="px-3 py-2.5 rounded-lg border border-white/15 text-xs sm:text-sm bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
+                  className="px-3 py-2.5 rounded-full border border-white/15 text-xs sm:text-sm bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   <option value="newest">Sort: Newest First</option>
                   <option value="oldest">Sort: Oldest First</option>
@@ -446,7 +446,7 @@ export default function AllComplaintsPage() {
 
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-lg bg-gradient-to-r from-white via-neutral-200 to-neutral-300 text-black font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 font-medium text-xs sm:text-sm transition-colors shrink-0"
+                  className="px-4 py-2.5 rounded-full pf-btn-primary font-medium text-xs sm:text-sm transition-colors shrink-0"
                 >
                   Filter
                 </button>
@@ -463,7 +463,7 @@ export default function AllComplaintsPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
+                  className="w-full px-2.5 py-2 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   {statuses.map(s => (
                     <option key={s} value={s}>{s}</option>
@@ -479,7 +479,7 @@ export default function AllComplaintsPage() {
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
+                  className="w-full px-2.5 py-2 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   {categories.map(c => (
                     <option key={c} value={c}>{c}</option>
@@ -495,7 +495,7 @@ export default function AllComplaintsPage() {
                 <select
                   value={priorityFilter}
                   onChange={(e) => setPriorityFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
+                  className="w-full px-2.5 py-2 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   <option value="All">All Priorities</option>
                   <option value="Low">Low</option>
@@ -512,7 +512,7 @@ export default function AllComplaintsPage() {
                 <select
                   value={deptFilter}
                   onChange={(e) => setDeptFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
+                  className="w-full px-2.5 py-2 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   <option value="All">All Departments</option>
                   {departments.map(d => (
@@ -530,7 +530,7 @@ export default function AllComplaintsPage() {
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
+                  className="w-full px-2.5 py-1.5 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 />
               </div>
 
@@ -543,7 +543,7 @@ export default function AllComplaintsPage() {
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
+                  className="w-full px-2.5 py-1.5 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 />
               </div>
             </div>
@@ -566,15 +566,15 @@ export default function AllComplaintsPage() {
           </div>
 
           {/* Table Container */}
-          <div className="liquid-glass-card rounded-[24px] border border-white/15  overflow-hidden">
+          <div className="pf-card pf-fade-up border border-white/15  overflow-hidden">
             {loading ? (
               <div className="py-20 flex flex-col items-center justify-center text-neutral-400 text-sm">
-                <div className="w-8 h-8 border-3 border-cobalt-600 border-t-transparent rounded-full animate-spin mb-3" />
+                <div className="w-8 h-8 border-3 border-white border-t-transparent rounded-full animate-spin mb-3" />
                 <span>Loading complaints repository...</span>
               </div>
             ) : paginatedComplaints.length === 0 ? (
               <div className="py-20 px-4 text-center">
-                <div className="w-16 h-16 rounded-full bg-white/[0.08] text-slate-400 flex items-center justify-center mx-auto mb-4">
+                <div className="w-16 h-16 rounded-full bg-white/[0.08] text-[var(--text-muted)] flex items-center justify-center mx-auto mb-4">
                   <FileText className="w-8 h-8" />
                 </div>
                 <h3 className="text-base font-bold text-white mb-1">
@@ -585,7 +585,7 @@ export default function AllComplaintsPage() {
                 </p>
                 <button
                   onClick={clearAllFilters}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-white/[0.08] hover:bg-white/[0.14] text-neutral-200 transition-colors"
+                  className="px-4 py-2 rounded-full text-xs font-semibold bg-white/[0.08] hover:bg-white/[0.14] text-neutral-200 transition-colors"
                 >
                   Reset All Filters
                 </button>
@@ -612,7 +612,7 @@ export default function AllComplaintsPage() {
                       {paginatedComplaints.map((c) => (
                         <tr
                           key={c.id}
-                          className="hover:bg-white/[0.04]/80 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
+                          className="hover:bg-white/[0.04]/80 dark:hover:bg-white/[0.06]/40 transition-colors cursor-pointer"
                           onClick={() => handleOpenManage(c.id)}
                         >
                           <td className="py-3 px-4 font-mono font-bold text-neutral-200 whitespace-nowrap">
@@ -626,7 +626,7 @@ export default function AllComplaintsPage() {
                           <td className="py-3 px-4">
                             {c.is_anonymous === 1 ? (
                               <span className="inline-flex items-center gap-1 font-semibold text-neutral-400 bg-white/[0.08] px-2 py-0.5 rounded text-[11px]">
-                                <EyeOff className="w-3 h-3 text-slate-400" />
+                                <EyeOff className="w-3 h-3 text-[var(--text-muted)]" />
                                 Anonymous Student
                               </span>
                             ) : (
@@ -634,7 +634,7 @@ export default function AllComplaintsPage() {
                                 <span className="font-medium text-white block">
                                   {c.student_name || 'Student'}
                                 </span>
-                                <span className="text-[10px] text-slate-400 block truncate max-w-[140px]">
+                                <span className="text-[10px] text-[var(--text-muted)] block truncate max-w-[140px]">
                                   {c.student_email}
                                 </span>
                               </div>
@@ -644,10 +644,10 @@ export default function AllComplaintsPage() {
                             {c.category}
                           </td>
                           <td className="py-3 px-4 text-neutral-400">
-                            <span className="font-medium text-white dark:text-slate-200 block">
+                            <span className="font-medium text-white  block">
                               {c.assigned_to || 'Admin'}
                             </span>
-                            <span className="text-[10px] text-slate-400 block">
+                            <span className="text-[10px] text-[var(--text-muted)] block">
                               {c.department_name || 'General'}
                             </span>
                           </td>
@@ -667,7 +667,7 @@ export default function AllComplaintsPage() {
                                 {c.feedback_rating}.0
                               </span>
                             ) : (
-                              <span className="text-slate-400">—</span>
+                              <span className="text-[var(--text-muted)]">—</span>
                             )}
                           </td>
                           <td className="py-3 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
@@ -680,7 +680,7 @@ export default function AllComplaintsPage() {
                               </button>
                               <button
                                 onClick={() => handleDeleteComplaint(c.id)}
-                                className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                                className="p-1 rounded-md text-[var(--text-muted)] hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
                                 title="Delete ticket"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -725,7 +725,7 @@ export default function AllComplaintsPage() {
                   <StatusBadge status={selectedComplaint.status} />
                   <PriorityBadge priority={selectedComplaint.priority} />
                   {selectedComplaint.is_anonymous === 1 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-200 dark:bg-slate-700 text-neutral-300">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-white/10 text-neutral-300">
                       <EyeOff className="w-3 h-3" /> Anonymous
                     </span>
                   )}
@@ -739,13 +739,13 @@ export default function AllComplaintsPage() {
               </div>
 
               {/* Student info box */}
-              <div className="p-2.5 rounded-lg border border-white/15 bg-white/[0.05] min-w-[200px]">
-                <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+              <div className="p-2.5 rounded-full border border-white/15 bg-white/[0.05] min-w-[200px]">
+                <span className="text-[10px] font-bold uppercase text-[var(--text-muted)] block mb-1">
                   Complainant Identity
                 </span>
                 {selectedComplaint.is_anonymous === 1 ? (
                   <span className="font-semibold text-neutral-300 flex items-center gap-1">
-                    <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+                    <EyeOff className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                     Anonymous Student
                   </span>
                 ) : (
@@ -753,7 +753,7 @@ export default function AllComplaintsPage() {
                     <span className="font-bold text-white block">
                       {selectedComplaint.student_name}
                     </span>
-                    <span className="text-[10px] text-slate-400 block">
+                    <span className="text-[10px] text-[var(--text-muted)] block">
                       {selectedComplaint.student_email}
                     </span>
                     <span className="text-[10px] text-neutral-400 block">
@@ -792,7 +792,7 @@ export default function AllComplaintsPage() {
                         alt={`Attachment ${idx + 1}`}
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1">
+                      <div className="absolute inset-0 bg-[#0F0F0F]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1">
                         <ExternalLink className="w-4 h-4" /> View Full
                       </div>
                     </div>
@@ -811,7 +811,7 @@ export default function AllComplaintsPage() {
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
+                  className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   <option value="Pending">Pending</option>
                   <option value="In Progress">In Progress</option>
@@ -828,7 +828,7 @@ export default function AllComplaintsPage() {
                 <select
                   value={editDeptId}
                   onChange={(e) => setEditDeptId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
+                  className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   <option value="">Select Department...</option>
                   {departments.map((d) => (
@@ -849,7 +849,7 @@ export default function AllComplaintsPage() {
                   value={editAssignedTo}
                   onChange={(e) => setEditAssignedTo(e.target.value)}
                   placeholder="e.g. Warden, Lab In-charge"
-                  className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
+                  className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
                 />
               </div>
             </div>
@@ -864,7 +864,7 @@ export default function AllComplaintsPage() {
                 value={editRemarks}
                 onChange={(e) => setEditRemarks(e.target.value)}
                 placeholder="Enter technician dispatch notes, investigation findings, or resolution explanation..."
-                className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
+                className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
               />
             </div>
 
@@ -897,9 +897,9 @@ export default function AllComplaintsPage() {
                       <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-white/20 ring-4 ring-white dark:ring-slate-900" />
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-white">
-                          {h.action} <span className="text-[10px] font-normal text-slate-400">by {h.actor_name}</span>
+                          {h.action} <span className="text-[10px] font-normal text-[var(--text-muted)]">by {h.actor_name}</span>
                         </span>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-[var(--text-muted)]">
                           {h.created_at}
                         </span>
                       </div>
@@ -917,7 +917,7 @@ export default function AllComplaintsPage() {
               <button
                 type="button"
                 onClick={() => handleDeleteComplaint(selectedComplaint.id)}
-                className="px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors flex items-center gap-1.5"
+                className="px-3 py-2 rounded-full text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors flex items-center gap-1.5"
               >
                 <Trash2 className="w-4 h-4" />
                 Delete Ticket
@@ -927,14 +927,14 @@ export default function AllComplaintsPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold text-neutral-300 hover:bg-white/[0.08] dark:hover:bg-slate-800 transition-colors"
+                  className="px-4 py-2 rounded-full text-xs font-semibold text-neutral-300 hover:bg-white/[0.08] dark:hover:bg-white/[0.06] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg text-xs font-bold text-black font-semibold bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 transition-colors disabled:opacity-60 shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-bold pf-btn-primary transition-colors disabled:opacity-60 shadow-sm"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {saving ? 'Saving...' : 'Save Changes'}
@@ -962,7 +962,7 @@ export default function AllComplaintsPage() {
               value={assignComplaintId}
               onChange={(e) => setAssignComplaintId(e.target.value)}
               placeholder="e.g. C1005"
-              className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white uppercase font-mono focus:outline-none focus:ring-2 focus:ring-white/40"
+              className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white uppercase font-mono focus:outline-none focus:ring-2 focus:ring-white/40"
             />
           </div>
 
@@ -973,7 +973,7 @@ export default function AllComplaintsPage() {
             <select
               value={quickDeptId}
               onChange={(e) => setQuickDeptId(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
+              className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
             >
               <option value="">Select Department...</option>
               {departments.map((d) => (
@@ -993,7 +993,7 @@ export default function AllComplaintsPage() {
               value={quickAssignedTo}
               onChange={(e) => setQuickAssignedTo(e.target.value)}
               placeholder="e.g. Warden, Lab In-charge, Maintenance Lead"
-              className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
+              className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
             />
           </div>
 
@@ -1006,7 +1006,7 @@ export default function AllComplaintsPage() {
               value={quickRemarks}
               onChange={(e) => setQuickRemarks(e.target.value)}
               placeholder="Instructions for the department team..."
-              className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
+              className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
             />
           </div>
 
@@ -1014,13 +1014,13 @@ export default function AllComplaintsPage() {
             <button
               type="button"
               onClick={() => setAssignModalOpen(false)}
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-neutral-300 hover:bg-white/[0.08] dark:hover:bg-slate-800"
+              className="px-4 py-2 rounded-full text-xs font-semibold text-neutral-300 hover:bg-white/[0.08] dark:hover:bg-white/[0.06]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg text-xs font-bold text-black font-semibold bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 shadow-sm"
+              className="px-5 py-2 rounded-full text-xs font-bold pf-btn-primary shadow-sm"
             >
               Reassign Ticket
             </button>
@@ -1031,7 +1031,7 @@ export default function AllComplaintsPage() {
       {/* Full-size Image Preview Lightbox */}
       {enlargedImage && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
           onClick={() => setEnlargedImage(null)}
         >
           <div className="relative max-w-4xl max-h-[90vh] overflow-hidden rounded-xl shadow-2xl">
@@ -1042,7 +1042,7 @@ export default function AllComplaintsPage() {
             />
             <button
               onClick={() => setEnlargedImage(null)}
-              className="absolute top-3 right-3 p-2 rounded-full bg-slate-900/80 text-white hover:bg-slate-900 transition-colors"
+              className="absolute top-3 right-3 p-2 rounded-full bg-[#0F0F0F]/80 text-white hover:bg-[#0F0F0F] transition-colors"
             >
               <X className="w-5 h-5" />
             </button>

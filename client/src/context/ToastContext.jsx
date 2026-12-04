@@ -24,35 +24,32 @@ export function ToastProvider({ children }) {
       {children}
       <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none">
         {toasts.map(toast => {
-          let bg = 'bg-slate-900 text-white border-slate-700';
-          let icon = <Info className="w-5 h-5 text-blue-400 shrink-0" />;
+          let borderTone = 'border-white/15';
+          let icon = <Info className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />;
 
           if (toast.type === 'success') {
-            bg = 'bg-white text-slate-800 border-emerald-200 shadow-lg';
-            icon = <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />;
+            borderTone = 'border-[var(--status-success-border)]';
+            icon = <CheckCircle2 className="w-4 h-4 text-[var(--status-success-text)] shrink-0" />;
           } else if (toast.type === 'error') {
-            bg = 'bg-white text-slate-800 border-rose-200 shadow-lg';
-            icon = <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />;
-          } else if (toast.type === 'info') {
-            bg = 'bg-white text-slate-800 border-blue-200 shadow-lg';
-            icon = <Info className="w-5 h-5 text-blue-600 shrink-0" />;
+            borderTone = 'border-[var(--status-error-border)]';
+            icon = <AlertCircle className="w-4 h-4 text-[var(--status-error-text)] shrink-0" />;
           }
 
           return (
             <div
               key={toast.id}
-              className={`pointer-events-auto flex items-start gap-3 p-4 rounded-xl border ${bg} transition-all`}
+              className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-full bg-[#0F0F0F]/90 backdrop-blur-xl border ${borderTone} text-white shadow-[0_12px_32px_rgba(0,0,0,0.75)] transition-all`}
             >
               {icon}
-              <div className="flex-1 text-sm font-medium leading-snug">
+              <div className="flex-1 text-xs font-medium leading-snug text-white">
                 {toast.message}
               </div>
               <button
                 onClick={() => removeToast(toast.id)}
-                className="text-slate-400 hover:text-slate-600 transition-colors -mr-1 -mt-1 p-1"
+                className="text-[var(--text-muted)] hover:text-white transition-colors p-1 rounded-full"
                 aria-label="Dismiss toast"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
           );

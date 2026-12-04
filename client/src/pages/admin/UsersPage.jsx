@@ -59,7 +59,7 @@ export default function UsersPage() {
   };
 
   return (
-    <div className="min-h-screen flex liquid-bg text-neutral-100">
+    <div className="min-h-screen flex portfolite-wave-bg text-white">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -68,7 +68,7 @@ export default function UsersPage() {
           pageTitle="Campus Users Directory"
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1200px] w-full mx-auto space-y-6">
           <div>
             <h2 className="text-xl font-bold text-white tracking-tight">
               Registered Students & Grievance Staff
@@ -79,17 +79,17 @@ export default function UsersPage() {
           </div>
 
           {/* Search & Filters */}
-          <div className="liquid-glass-card rounded-[24px] p-4 sm:p-5 border border-white/15 ">
+          <div className="pf-card pf-fade-up p-4 sm:p-5 border border-white/15 ">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
               <div className="md:col-span-6">
                 <form onSubmit={handleSearchSubmit} className="relative">
-                  <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                  <Search className="w-4 h-4 absolute left-3 top-2.5 text-[var(--text-muted)]" />
                   <input
                     type="text"
                     placeholder="Search by student name or email..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-white/15 focus:border-white/50 outline-none"
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-full border border-white/15 focus:border-white/50 outline-none"
                   />
                 </form>
               </div>
@@ -98,7 +98,7 @@ export default function UsersPage() {
                 <select
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-white/15 bg-white/[0.06] text-neutral-300 outline-none"
+                  className="w-full px-3 py-2 text-xs rounded-full border border-white/15 bg-white/[0.06] text-neutral-300 outline-none"
                 >
                   <option value="All">All Roles</option>
                   <option value="student">Students</option>
@@ -110,7 +110,7 @@ export default function UsersPage() {
                 <select
                   value={branchFilter}
                   onChange={(e) => setBranchFilter(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-white/15 bg-white/[0.06] text-neutral-300 outline-none"
+                  className="w-full px-3 py-2 text-xs rounded-full border border-white/15 bg-white/[0.06] text-neutral-300 outline-none"
                 >
                   {branches.map(b => (
                     <option key={b} value={b}>{b === 'All' ? 'All Branches' : b}</option>
@@ -121,7 +121,7 @@ export default function UsersPage() {
           </div>
 
           {/* Users Table */}
-          <div className="liquid-glass-card rounded-[24px] border border-white/15  overflow-hidden">
+          <div className="pf-card pf-fade-up border border-white/15  overflow-hidden">
             <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                 Total Registered Users: {users.length}
@@ -183,7 +183,7 @@ export default function UsersPage() {
                         <td className="py-3.5 px-4 sm:px-6 font-semibold text-emerald-700">
                           {u.resolved_complaints || 0}
                         </td>
-                        <td className="py-3.5 px-4 sm:px-6 text-slate-400 text-xs whitespace-nowrap">
+                        <td className="py-3.5 px-4 sm:px-6 text-[var(--text-muted)] text-xs whitespace-nowrap">
                           {u.created_at}
                         </td>
                       </tr>

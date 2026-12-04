@@ -3,7 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import CampusCareLogo from '../components/CampusCareLogo';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 
 const BRANCHES = [
   'Computer Science & Engineering',
@@ -58,26 +59,26 @@ function SignupBoard({
   };
 
   return (
-    <div className="liquid-glass-card rounded-[32px] p-8 sm:p-10">
+    <div className="pf-card pf-fade-up p-8 sm:p-10">
       <div className="text-center mb-7">
-        <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-normal text-white tracking-tight">
           {title}
         </h2>
-        <p className="mt-1.5 text-xs sm:text-sm text-slate-300/75">
+        <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
           {subtitle}
         </p>
       </div>
 
       {error && (
-        <div className="mb-5 p-3.5 rounded-2xl bg-rose-500/15 border border-rose-400/35 flex items-start gap-2.5 text-xs text-rose-200 backdrop-blur-md">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-300" />
+        <div className="mb-5 p-3.5 rounded-[20px] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2.5 text-xs text-[var(--status-error-text)]">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       <form onSubmit={onSubmit} className="space-y-4">
-        <div className="liquid-glass-input rounded-full px-5 py-2.5">
-          <label className="block text-[11px] font-medium text-slate-300/70 leading-none mb-1">
+        <div className="pf-input px-5 py-2.5">
+          <label className="block text-[11px] font-medium text-[var(--text-muted)] leading-none mb-1">
             Full Name:
           </label>
           <input
@@ -87,13 +88,13 @@ function SignupBoard({
             onChange={handleChange}
             placeholder="Enter your full name"
             required
-            className="w-full bg-transparent text-sm text-white placeholder-slate-400/60 outline-none"
+            className="w-full bg-transparent text-sm text-white placeholder-[var(--text-muted)] outline-none"
           />
         </div>
 
         <div className="glow-input-wrap">
           <div className="glow-input-inner px-5 py-2.5">
-            <label className="block text-[11px] font-medium text-slate-400 leading-none mb-1">
+            <label className="block text-[11px] font-medium text-[var(--text-muted)] leading-none mb-1">
               Email:
             </label>
             <input
@@ -103,15 +104,15 @@ function SignupBoard({
               onChange={handleChange}
               placeholder="Enter your email"
               required
-              className="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none"
+              className="w-full bg-transparent text-sm text-white placeholder-[var(--text-muted)] outline-none"
             />
           </div>
         </div>
 
         {role === 'student' ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="liquid-glass-input rounded-full px-5 py-2.5">
-              <label className="block text-[11px] font-medium text-slate-300/70 leading-none mb-1">
+            <div className="pf-input px-5 py-2.5">
+              <label className="block text-[11px] font-medium text-[var(--text-muted)] leading-none mb-1">
                 Branch:
               </label>
               <select
@@ -121,15 +122,15 @@ function SignupBoard({
                 className="w-full bg-transparent text-xs text-white outline-none"
               >
                 {BRANCHES.map((b) => (
-                  <option key={b} value={b} className="bg-slate-950 text-white">
+                  <option key={b} value={b} className="bg-[#0F0F0F] text-white">
                     {b}
                   </option>
                 ))}
               </select>
             </div>
 
-            <div className="liquid-glass-input rounded-full px-5 py-2.5">
-              <label className="block text-[11px] font-medium text-slate-300/70 leading-none mb-1">
+            <div className="pf-input px-5 py-2.5">
+              <label className="block text-[11px] font-medium text-[var(--text-muted)] leading-none mb-1">
                 Semester:
               </label>
               <select
@@ -139,7 +140,7 @@ function SignupBoard({
                 className="w-full bg-transparent text-xs text-white outline-none"
               >
                 {SEMESTERS.map((s) => (
-                  <option key={s} value={s} className="bg-slate-950 text-white">
+                  <option key={s} value={s} className="bg-[#0F0F0F] text-white">
                     {s}
                   </option>
                 ))}
@@ -148,8 +149,8 @@ function SignupBoard({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="liquid-glass-input rounded-full px-5 py-2.5">
-              <label className="block text-[11px] font-medium text-slate-300/70 leading-none mb-1">
+            <div className="pf-input px-5 py-2.5">
+              <label className="block text-[11px] font-medium text-[var(--text-muted)] leading-none mb-1">
                 Division / Block:
               </label>
               <select
@@ -159,15 +160,15 @@ function SignupBoard({
                 className="w-full bg-transparent text-xs text-white outline-none"
               >
                 {WARDEN_DIVISIONS.map((d) => (
-                  <option key={d} value={d} className="bg-slate-950 text-white">
+                  <option key={d} value={d} className="bg-[#0F0F0F] text-white">
                     {d}
                   </option>
                 ))}
               </select>
             </div>
 
-            <div className="liquid-glass-input rounded-full px-5 py-2.5">
-              <label className="block text-[11px] font-medium text-slate-300/70 leading-none mb-1">
+            <div className="pf-input px-5 py-2.5">
+              <label className="block text-[11px] font-medium text-[var(--text-muted)] leading-none mb-1">
                 Designation:
               </label>
               <select
@@ -177,7 +178,7 @@ function SignupBoard({
                 className="w-full bg-transparent text-xs text-white outline-none"
               >
                 {WARDEN_DESIGNATIONS.map((r) => (
-                  <option key={r} value={r} className="bg-slate-950 text-white">
+                  <option key={r} value={r} className="bg-[#0F0F0F] text-white">
                     {r}
                   </option>
                 ))}
@@ -189,7 +190,7 @@ function SignupBoard({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="glow-input-wrap">
             <div className="glow-input-inner px-5 py-2.5">
-              <label className="block text-[11px] font-medium text-slate-400 leading-none mb-1">
+              <label className="block text-[11px] font-medium text-[var(--text-muted)] leading-none mb-1">
                 Password:
               </label>
               <input
@@ -199,14 +200,14 @@ function SignupBoard({
                 onChange={handleChange}
                 placeholder="••••••••"
                 required
-                className="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none"
+                className="w-full bg-transparent text-sm text-white placeholder-[var(--text-muted)] outline-none"
               />
             </div>
           </div>
 
           <div className="glow-input-wrap">
             <div className="glow-input-inner px-5 py-2.5">
-              <label className="block text-[11px] font-medium text-slate-400 leading-none mb-1">
+              <label className="block text-[11px] font-medium text-[var(--text-muted)] leading-none mb-1">
                 Confirm Password:
               </label>
               <input
@@ -216,7 +217,7 @@ function SignupBoard({
                 onChange={handleChange}
                 placeholder="••••••••"
                 required
-                className="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none"
+                className="w-full bg-transparent text-sm text-white placeholder-[var(--text-muted)] outline-none"
               />
             </div>
           </div>
@@ -225,16 +226,16 @@ function SignupBoard({
         <button
           type="submit"
           disabled={submitting}
-          className="w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full text-sm font-semibold text-black bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_0_24px_rgba(255,255,255,0.28)] hover:shadow-[0_0_32px_rgba(255,255,255,0.45)] transition-all disabled:opacity-50"
+          className="pf-btn-primary w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-6 text-sm font-medium disabled:opacity-50"
         >
           <span>{submitting ? 'Creating Account...' : 'Create Account'}</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </form>
 
-      <div className="mt-6 pt-5 border-t border-white/15 text-center text-xs text-neutral-400">
+      <div className="mt-6 pt-5 border-t border-[var(--border-subtle)] text-center text-xs text-[var(--text-muted)]">
         Already registered?{' '}
-        <Link to={loginTo} className="font-semibold text-white hover:text-neutral-200">
+        <Link to={loginTo} className="font-medium text-white hover:underline">
           Sign in
         </Link>
       </div>
@@ -309,14 +310,10 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen liquid-bg flex flex-col py-6 px-4 sm:px-8">
-      <div className="w-full flex items-center justify-between mb-8">
-        <Link to="/" className="inline-flex items-center">
-          <CampusCareLogo size="md" />
-        </Link>
-      </div>
+    <div className="min-h-screen portfolite-wave-bg flex flex-col">
+      <Navbar />
 
-      <div className="flex-1 flex flex-col justify-center">
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col justify-center">
         <div className="max-w-lg w-full mx-auto flex flex-col gap-6">
           {showStudent && (
             <SignupBoard
@@ -362,7 +359,9 @@ export default function RegisterPage() {
             />
           )}
         </div>
-      </div>
+      </main>
+
+      <Footer />
     </div>
   );
 }

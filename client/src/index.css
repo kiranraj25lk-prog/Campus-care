@@ -2,65 +2,178 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-primary: #050505;
+  --bg-elevated: #0A0A0A;
+  --surface-card: #0F0F0F;
+  --surface-card-hover: #141414;
+  --surface-glass: rgba(255, 255, 255, 0.04);
+  --surface-glass-hover: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-glow: rgba(255, 255, 255, 0.28);
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(255, 255, 255, 0.6);
+  --text-muted: rgba(255, 255, 255, 0.4);
+  --radius-card: 24px;
+  --radius-textarea: 20px;
+  --radius-pill: 9999px;
+  --transition-base: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-glow: 0 0 24px -4px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+
+  /* Soft desaturated status tokens */
+  --status-success-bg: rgba(134, 239, 172, 0.08);
+  --status-success-text: #a7f3d0;
+  --status-success-border: rgba(134, 239, 172, 0.22);
+
+  --status-warning-bg: rgba(253, 224, 71, 0.08);
+  --status-warning-text: #fde68a;
+  --status-warning-border: rgba(253, 224, 71, 0.22);
+
+  --status-error-bg: rgba(252, 165, 165, 0.08);
+  --status-error-text: #fecaca;
+  --status-error-border: rgba(252, 165, 165, 0.22);
+
+  --status-escalated-bg: rgba(253, 186, 116, 0.08);
+  --status-escalated-text: #fed7aa;
+  --status-escalated-border: rgba(253, 186, 116, 0.22);
+}
+
 @layer base {
+  html,
+  body,
+  #root {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+
   body {
-    @apply bg-[#050505] text-neutral-100 font-sans min-h-screen selection:bg-white selection:text-black;
+    @apply antialiased selection:bg-white selection:text-black;
   }
 }
 
-/* Monochrome Obsidian & Silky Silver-Smoke Backdrop */
-.liquid-bg {
+/* Silky grayscale 3D wave / fluid gradient backdrop */
+@keyframes waveDrift {
+  0%, 100% {
+    background-position: 0% 50%, 100% 50%, 50% 0%;
+  }
+  50% {
+    background-position: 12% 44%, 88% 58%, 52% 6%;
+  }
+}
+
+.portfolite-wave-bg {
   position: relative;
-  background-color: #050505;
+  background-color: var(--bg-primary);
   background-image:
-    radial-gradient(ellipse 65% 45% at 14% 48%, rgba(255, 255, 255, 0.14) 0%, rgba(161, 161, 170, 0.05) 40%, transparent 72%),
-    radial-gradient(ellipse 55% 50% at 85% 68%, rgba(255, 255, 255, 0.11) 0%, rgba(113, 113, 122, 0.05) 42%, transparent 72%),
-    radial-gradient(ellipse 45% 30% at 50% 0%, rgba(255, 255, 255, 0.07) 0%, transparent 65%),
-    linear-gradient(132deg, transparent 24%, rgba(255, 255, 255, 0.04) 42%, rgba(255, 255, 255, 0.09) 44%, transparent 56%);
+    radial-gradient(ellipse 68% 48% at 15% 48%, rgba(255, 255, 255, 0.12) 0%, rgba(180, 180, 188, 0.04) 42%, transparent 72%),
+    radial-gradient(ellipse 58% 46% at 85% 68%, rgba(255, 255, 255, 0.10) 0%, rgba(140, 140, 150, 0.04) 44%, transparent 74%),
+    radial-gradient(ellipse 50% 30% at 50% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 65%),
+    linear-gradient(134deg, transparent 26%, rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0.07) 44%, transparent 56%);
+  background-size: 110% 110%;
+  animation: waveDrift 18s ease-in-out infinite;
 }
 
-/* Monochrome Smoked Liquid Glass Panel */
-.liquid-glass-card {
-  position: relative;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.08) 0%,
-    rgba(255, 255, 255, 0.03) 50%,
-    rgba(255, 255, 255, 0.02) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.14),
-    inset 0 14px 28px -14px rgba(255, 255, 255, 0.12),
-    0 25px 60px -15px rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(28px) saturate(120%);
-  -webkit-backdrop-filter: blur(28px) saturate(120%);
+/* Global Glass Card */
+.pf-card {
+  background: var(--surface-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  transition: border-color var(--transition-base), background-color var(--transition-base), box-shadow var(--transition-base);
 }
 
-/* Smoked Liquid Glass pill input */
-.liquid-glass-input {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.07) 0%,
-    rgba(255, 255, 255, 0.02) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+.pf-card:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.pf-surface {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+/* Pill Buttons */
+.pf-btn-primary {
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-glow);
+  color: var(--text-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: all var(--transition-base);
+}
+
+.pf-btn-primary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: var(--shadow-glow);
+}
+
+.pf-btn-ghost {
+  border-radius: var(--radius-pill);
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  transition: all var(--transition-base);
+}
+
+.pf-btn-ghost:hover:not(:disabled) {
+  background: var(--surface-glass);
+  border-color: var(--border-glow);
+  color: var(--text-primary);
+}
+
+/* Pill Inputs & Textareas */
+.pf-input {
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color var(--transition-base), background-color var(--transition-base), box-shadow var(--transition-base);
 }
 
-.liquid-glass-input:focus-within {
-  background: rgba(255, 255, 255, 0.10);
-  border-color: rgba(255, 255, 255, 0.55);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
-    0 0 22px -6px rgba(255, 255, 255, 0.28);
+.pf-input:focus,
+.pf-input:focus-within {
+  outline: none;
+  background: var(--surface-glass-hover);
+  border-color: var(--border-glow);
+  box-shadow: 0 0 20px -6px rgba(255, 255, 255, 0.24);
 }
 
-/* Rotating silver-chrome glow around Email & Password inputs */
+.pf-textarea {
+  border-radius: var(--radius-textarea);
+  background: var(--surface-glass);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: border-color var(--transition-base), background-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.pf-textarea:focus {
+  outline: none;
+  background: var(--surface-glass-hover);
+  border-color: var(--border-glow);
+  box-shadow: 0 0 20px -6px rgba(255, 255, 255, 0.24);
+}
+
+/* Small Pill Badge */
+.pf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  backdrop-filter: blur(16px);
+}
+
+/* Rotating silver-chrome glow for Auth Email & Password */
 @property --glow-angle {
   syntax: '<angle>';
   initial-value: 0deg;
@@ -79,15 +192,15 @@
 .glow-input-wrap {
   position: relative;
   z-index: 0;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   padding: 1.5px;
   background: conic-gradient(
     from var(--glow-angle),
-    rgba(255, 255, 255, 0.92) 0deg,
-    rgba(161, 161, 170, 0.45) 90deg,
+    rgba(255, 255, 255, 0.9) 0deg,
+    rgba(161, 161, 170, 0.4) 90deg,
     rgba(255, 255, 255, 0.85) 180deg,
     rgba(39, 39, 42, 0.35) 270deg,
-    rgba(255, 255, 255, 0.92) 360deg
+    rgba(255, 255, 255, 0.9) 360deg
   );
   animation: rotateGlow 4s linear infinite;
 }
@@ -96,66 +209,67 @@
   content: '';
   position: absolute;
   inset: -3px;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   z-index: -1;
   pointer-events: none;
   background: inherit;
   filter: blur(14px);
-  opacity: 0.45;
-  transition: opacity 0.25s ease, filter 0.25s ease;
+  opacity: 0.4;
+  transition: opacity var(--transition-base), filter var(--transition-base);
 }
 
 .glow-input-wrap:focus-within::before {
-  opacity: 0.78;
+  opacity: 0.72;
   filter: blur(18px);
 }
 
 .glow-input-inner {
   position: relative;
   z-index: 1;
-  background: rgba(10, 10, 12, 0.94);
-  backdrop-filter: blur(16px);
-  border-radius: 9999px;
+  background: #0a0a0c;
+  border-radius: var(--radius-pill);
   width: 100%;
 }
 
-/* Monochrome Liquid Glass pill button */
-.liquid-glass-btn {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.13) 0%,
-    rgba(255, 255, 255, 0.04) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
-    0 4px 16px -4px rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  transition: all 0.2s ease;
+/* Subtle fade/slide-up motion */
+@keyframes pfFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.liquid-glass-btn:hover {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.09) 100%
-  );
-  border-color: rgba(255, 255, 255, 0.5);
+.pf-fade-up {
+  animation: pfFadeUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Crisp scrollbar */
+@media (prefers-reduced-motion: reduce) {
+  .portfolite-wave-bg,
+  .glow-input-wrap,
+  .pf-fade-up {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Minimal monochrome scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #050505;
+  background: var(--bg-primary);
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: rgba(255, 255, 255, 0.28);
 }

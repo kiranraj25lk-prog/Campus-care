@@ -62,44 +62,30 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
   const isStudent = user?.role === 'student';
 
   return (
-    <header className="sticky top-0 z-20 bg-white/[0.04] backdrop-blur-2xl border-b border-white/15 shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)] h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-colors">
+    <header className="sticky top-0 z-20 bg-[#0A0A0A]/80 backdrop-blur-2xl border-b border-[var(--border-subtle)] h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
       {/* Left: Mobile Toggle & Page Title */}
       <div className="flex items-center gap-3">
         <button
           onClick={onToggleMobileSidebar}
-          className="md:hidden p-2 rounded-full liquid-glass-btn text-slate-200 focus:outline-none"
+          className="md:hidden pf-btn-ghost p-2"
           aria-label="Toggle navigation drawer"
         >
           <Menu className="w-5 h-5" />
         </button>
         <div>
-          <h1 className="text-lg font-bold text-white tracking-tight">
+          <h1 className="text-base sm:text-lg font-medium text-white tracking-tight">
             {pageTitle}
           </h1>
         </div>
       </div>
 
-      {/* Right: Theme Toggle, Notifications & User Chip */}
-      <div className="flex items-center gap-2.5 sm:gap-4">
-        {/* Dark/Light Mode Toggle */}
-        <button
-          onClick={toggleTheme}
-          className="p-2 rounded-full liquid-glass-btn text-slate-200 focus:outline-none"
-          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-        >
-          {isDark ? (
-            <Sun className="w-4 h-4 text-sky-300" />
-          ) : (
-            <Moon className="w-4 h-4 text-slate-200" />
-          )}
-        </button>
-
+      {/* Right: Notifications & User Chip */}
+      <div className="flex items-center gap-3">
         {/* Notification Bell */}
         <div className="relative" ref={notifRef}>
           <button
             onClick={() => setNotifOpen(!notifOpen)}
-            className="relative p-2 rounded-full liquid-glass-btn text-slate-200 focus:outline-none"
+            className="relative pf-btn-ghost p-2 text-white"
             aria-label="View notifications"
           >
             <Bell className="w-4 h-4" />
@@ -112,15 +98,15 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
 
           {/* Notifications Dropdown */}
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 liquid-glass-card rounded-2xl py-2 z-50">
-              <div className="flex items-center justify-between px-4 py-2 border-b border-white/10">
-                <span className="text-sm font-semibold text-white">
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 pf-card bg-[#0F0F0F]/95 py-2 z-50 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
+              <div className="flex items-center justify-between px-4 py-2 border-b border-[var(--border-subtle)]">
+                <span className="text-xs font-medium uppercase tracking-wider text-white">
                   Notifications
                 </span>
                 {unreadCount > 0 && (
                   <button
                     onClick={handleMarkAllRead}
-                    className="text-xs font-medium text-sky-300 hover:text-sky-200 flex items-center gap-1"
+                    className="text-xs font-medium text-[var(--text-secondary)] hover:text-white flex items-center gap-1"
                   >
                     <Check className="w-3.5 h-3.5" />
                     Mark all read
@@ -128,9 +114,9 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
                 )}
               </div>
 
-              <div className="max-h-72 overflow-y-auto divide-y divide-white/10">
+              <div className="max-h-72 overflow-y-auto divide-y divide-[var(--border-subtle)]">
                 {notifications.length === 0 ? (
-                  <div className="py-6 text-center text-xs text-slate-400">
+                  <div className="py-6 text-center text-xs text-[var(--text-muted)]">
                     No notifications yet.
                   </div>
                 ) : (
@@ -140,19 +126,19 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
                       onClick={() => !item.is_read && handleMarkOneRead(item.id)}
                       className={`px-4 py-3 text-xs cursor-pointer transition-colors ${
                         item.is_read === 0
-                          ? 'bg-sky-500/10 hover:bg-sky-500/15'
-                          : 'hover:bg-white/5 text-slate-400'
+                          ? 'bg-white/[0.06] hover:bg-white/[0.09]'
+                          : 'hover:bg-white/[0.03] text-[var(--text-muted)]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <p className={`font-medium ${item.is_read === 0 ? 'text-white font-semibold' : 'text-slate-300'}`}>
+                        <p className={`font-medium ${item.is_read === 0 ? 'text-white' : 'text-[var(--text-secondary)]'}`}>
                           {item.message}
                         </p>
                         {item.is_read === 0 && (
-                          <span className="w-2 h-2 rounded-full bg-sky-400 shrink-0 mt-1" />
+                          <span className="w-2 h-2 rounded-full bg-white shrink-0 mt-1" />
                         )}
                       </div>
-                      <span className="text-[11px] text-slate-400 mt-1 block">
+                      <span className="text-[11px] text-[var(--text-muted)] mt-1 block">
                         {item.created_at}
                       </span>
                     </div>
@@ -164,15 +150,15 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
         </div>
 
         {/* User Chip */}
-        <div className="flex items-center gap-2.5 pl-3 border-l border-white/15">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-white via-neutral-200 to-neutral-400 text-black flex items-center justify-center font-bold text-xs uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_0_16px_-4px_rgba(255,255,255,0.4)]">
+        <div className="flex items-center gap-2.5 pl-3 border-l border-[var(--border-subtle)]">
+          <div className="w-9 h-9 rounded-full bg-white/[0.10] border border-[var(--border-glow)] text-white flex items-center justify-center font-medium text-xs uppercase">
             {user?.name ? user.name.slice(0, 2) : 'CC'}
           </div>
           <div className="hidden sm:block text-left">
-            <p className="text-xs font-bold text-white leading-tight">
+            <p className="text-xs font-medium text-white leading-tight">
               {user?.name || 'Authorized User'}
             </p>
-            <p className="text-[11px] text-slate-400 leading-tight">
+            <p className="text-[11px] text-[var(--text-muted)] leading-tight">
               {isStudent ? (
                 `${user?.branch || 'General'} • ${user?.semester || 'Semester'}`
               ) : (
