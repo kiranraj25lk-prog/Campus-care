@@ -59,7 +59,7 @@ export default function UsersPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-page">
+    <div className="min-h-screen flex liquid-bg text-neutral-100">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -70,16 +70,16 @@ export default function UsersPage() {
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           <div>
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-xl font-bold text-white tracking-tight">
               Registered Students & Grievance Staff
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-neutral-400 mt-0.5">
               Verified campus identities, departmental affiliations, and grievance activity records
             </p>
           </div>
 
           {/* Search & Filters */}
-          <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-soft">
+          <div className="liquid-glass-card rounded-[24px] p-4 sm:p-5 border border-white/15 ">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
               <div className="md:col-span-6">
                 <form onSubmit={handleSearchSubmit} className="relative">
@@ -89,7 +89,7 @@ export default function UsersPage() {
                     placeholder="Search by student name or email..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:border-cobalt-600 outline-none"
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-white/15 focus:border-white/50 outline-none"
                   />
                 </form>
               </div>
@@ -98,7 +98,7 @@ export default function UsersPage() {
                 <select
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 outline-none"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-white/15 bg-white/[0.06] text-neutral-300 outline-none"
                 >
                   <option value="All">All Roles</option>
                   <option value="student">Students</option>
@@ -110,7 +110,7 @@ export default function UsersPage() {
                 <select
                   value={branchFilter}
                   onChange={(e) => setBranchFilter(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 outline-none"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-white/15 bg-white/[0.06] text-neutral-300 outline-none"
                 >
                   {branches.map(b => (
                     <option key={b} value={b}>{b === 'All' ? 'All Branches' : b}</option>
@@ -121,25 +121,25 @@ export default function UsersPage() {
           </div>
 
           {/* Users Table */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-soft overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="liquid-glass-card rounded-[24px] border border-white/15  overflow-hidden">
+            <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                 Total Registered Users: {users.length}
               </span>
             </div>
 
             {loading ? (
-              <div className="p-12 text-center text-xs text-slate-500">
+              <div className="p-12 text-center text-xs text-neutral-400">
                 Loading user accounts...
               </div>
             ) : users.length === 0 ? (
-              <div className="p-12 text-center text-xs text-slate-500">
+              <div className="p-12 text-center text-xs text-neutral-400">
                 No users found matching query.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
+                  <thead className="bg-white/[0.04] border-b border-white/10 text-neutral-400 font-semibold uppercase tracking-wider text-[11px]">
                     <tr>
                       <th className="py-3 px-4 sm:px-6">Name</th>
                       <th className="py-3 px-4 sm:px-6">Institutional Email</th>
@@ -151,33 +151,33 @@ export default function UsersPage() {
                       <th className="py-3 px-4 sm:px-6">Joined Date</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                  <tbody className="divide-y divide-white/10 text-neutral-300">
                     {users.map((u) => (
-                      <tr key={u.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-3.5 px-4 sm:px-6 font-bold text-slate-900 whitespace-nowrap">
+                      <tr key={u.id} className="hover:bg-white/[0.04]/70 transition-colors">
+                        <td className="py-3.5 px-4 sm:px-6 font-bold text-white whitespace-nowrap">
                           {u.name}
                         </td>
-                        <td className="py-3.5 px-4 sm:px-6 font-mono text-xs text-slate-600">
+                        <td className="py-3.5 px-4 sm:px-6 font-mono text-xs text-neutral-400">
                           {u.email}
                         </td>
                         <td className="py-3.5 px-4 sm:px-6">
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider ${
                               u.role === 'admin'
-                                ? 'bg-navy-900 text-white'
-                                : 'bg-blue-50 text-cobalt-700 border border-blue-200'
+                                ? 'bg-white/10 border border-white/20 text-white'
+                                : 'bg-white/10 text-neutral-200 border border-white/20'
                             }`}
                           >
                             {u.role}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 sm:px-6 text-xs text-slate-700 whitespace-nowrap">
+                        <td className="py-3.5 px-4 sm:px-6 text-xs text-neutral-300 whitespace-nowrap">
                           {u.branch || 'General'}
                         </td>
-                        <td className="py-3.5 px-4 sm:px-6 text-xs text-slate-500">
+                        <td className="py-3.5 px-4 sm:px-6 text-xs text-neutral-400">
                           {u.semester || 'N/A'}
                         </td>
-                        <td className="py-3.5 px-4 sm:px-6 font-semibold text-slate-900">
+                        <td className="py-3.5 px-4 sm:px-6 font-semibold text-white">
                           {u.total_complaints || 0}
                         </td>
                         <td className="py-3.5 px-4 sm:px-6 font-semibold text-emerald-700">

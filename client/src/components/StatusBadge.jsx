@@ -9,17 +9,17 @@ import { Clock, RefreshCw, CheckCircle2, AlertTriangle } from 'lucide-react';
  * orange = Escalated
  */
 export default function StatusBadge({ status, showIcon = true, size = 'sm' }) {
-  let badgeStyle = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-900';
+  let badgeStyle = 'bg-rose-500/15 text-rose-300 border-rose-400/30';
   let Icon = Clock;
 
   if (status === 'In Progress') {
-    badgeStyle = 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900';
+    badgeStyle = 'bg-amber-500/15 text-amber-300 border-amber-400/30';
     Icon = RefreshCw;
   } else if (status === 'Resolved') {
-    badgeStyle = 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900';
+    badgeStyle = 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30';
     Icon = CheckCircle2;
   } else if (status === 'Escalated') {
-    badgeStyle = 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-900';
+    badgeStyle = 'bg-orange-500/15 text-orange-300 border-orange-400/30';
     Icon = AlertTriangle;
   }
 
@@ -28,7 +28,7 @@ export default function StatusBadge({ status, showIcon = true, size = 'sm' }) {
     : 'px-2.5 py-1 text-xs font-medium';
 
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-md border ${badgeStyle} ${sizeClasses}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full border backdrop-blur-md ${badgeStyle} ${sizeClasses}`}>
       {showIcon && (
         <Icon className={`w-3.5 h-3.5 shrink-0 ${status === 'In Progress' ? 'animate-spin' : ''}`} />
       )}

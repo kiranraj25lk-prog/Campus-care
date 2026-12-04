@@ -75,13 +75,13 @@ export default function AnalyticsPage() {
     : 0;
 
   // Recharts theme colors
-  const tickColor = isDark ? '#94A3B8' : '#64748B';
-  const gridColor = isDark ? '#334155' : '#E2E8F0';
-  const tooltipBg = isDark ? '#0F172A' : '#FFFFFF';
-  const tooltipBorder = isDark ? '#1E293B' : '#E2E8F0';
+  const tickColor = '#A3A3A3';
+  const gridColor = 'rgba(255, 255, 255, 0.08)';
+  const tooltipBg = '#0A0A0C';
+  const tooltipBorder = 'rgba(255, 255, 255, 0.18)';
 
   return (
-    <div className="min-h-screen flex bg-page dark:bg-slate-950 transition-colors">
+    <div className="min-h-screen flex liquid-bg text-neutral-100 transition-colors">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -92,13 +92,13 @@ export default function AnalyticsPage() {
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           {/* Header Card */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="liquid-glass-card rounded-[24px] p-6 border border-white/15  flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                <TrendingUp className="w-6 h-6 text-cobalt-600 dark:text-cobalt-400" />
+              <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                <TrendingUp className="w-6 h-6 text-neutral-200" />
                 Grievance Redressal Analytics & Insights
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs sm:text-sm text-neutral-400 mt-1">
                 Deep-dive institutional KPI analysis: volume by category, clearance rate, resolution timeline, and student ratings.
               </p>
             </div>
@@ -137,7 +137,7 @@ export default function AnalyticsPage() {
           </div>
 
           {loading ? (
-            <div className="py-24 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400">
+            <div className="py-24 flex flex-col items-center justify-center text-neutral-400">
               <div className="w-8 h-8 border-3 border-cobalt-600 border-t-transparent rounded-full animate-spin mb-3" />
               <span className="text-sm">Calculating institutional trends...</span>
             </div>
@@ -146,14 +146,14 @@ export default function AnalyticsPage() {
               {/* Row 1: Complaints per Category (Bar) & Status Breakdown (Pie) */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* 1. Complaints Per Category (Bar Chart) */}
-                <div className="bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft">
+                <div className="liquid-glass-card rounded-[24px] p-6 border border-white/15 ">
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <Layers className="w-4 h-4 text-cobalt-600 dark:text-cobalt-400" />
+                      <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                        <Layers className="w-4 h-4 text-neutral-200" />
                         Complaints per Category
                       </h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-xs text-neutral-400 mt-0.5">
                         Distribution across academic and facility categories
                       </p>
                     </div>
@@ -191,14 +191,14 @@ export default function AnalyticsPage() {
                 </div>
 
                 {/* 2. Pending vs Resolved vs In Progress vs Escalated (Pie Chart) */}
-                <div className="bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft">
+                <div className="liquid-glass-card rounded-[24px] p-6 border border-white/15 ">
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      <h3 className="text-sm font-bold text-white flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         Complaint Status Breakdown
                       </h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-xs text-neutral-400 mt-0.5">
                         Pending (Red), In Progress (Yellow), Resolved (Green), Escalated (Orange)
                       </p>
                     </div>
@@ -244,14 +244,14 @@ export default function AnalyticsPage() {
               </div>
 
               {/* Row 2: Complaints per Month (Line Chart) */}
-              <div className="bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft">
+              <div className="liquid-glass-card rounded-[24px] p-6 border border-white/15 ">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-cobalt-600 dark:text-cobalt-400" />
+                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-neutral-200" />
                       Monthly Grievance Inflow & Resolution Trend
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-neutral-400 mt-0.5">
                       Chronological progression of total grievances logged vs resolved per month
                     </p>
                   </div>
@@ -298,52 +298,52 @@ export default function AnalyticsPage() {
 
               {/* Row 3: SLA Performance & Benchmarks */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft flex items-start gap-4">
+                <div className="p-5 rounded-[24px] liquid-glass-card border border-white/15  flex items-start gap-4">
                   <div className="w-10 h-10 rounded-lg bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0 border border-orange-200 dark:border-orange-900">
                     <Flame className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
+                    <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block mb-1">
                       SLA Escalation Alert
                     </span>
-                    <span className="text-2xl font-bold text-slate-900 dark:text-white block">
+                    <span className="text-2xl font-bold text-white block">
                       {stats.escalated} Escalated
                     </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 block">
+                    <span className="text-[11px] text-neutral-400 mt-1 block">
                       Complaints exceeding default 3-day turnaround time
                     </span>
                   </div>
                 </div>
 
-                <div className="p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-cobalt-600 dark:text-cobalt-400 flex items-center justify-center shrink-0 border border-blue-200 dark:border-blue-900">
+                <div className="p-5 rounded-[24px] liquid-glass-card border border-white/15  flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-full bg-white/10 text-neutral-200 flex items-center justify-center shrink-0 border border-white/20">
                     <Clock className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
+                    <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block mb-1">
                       Resolution Velocity
                     </span>
-                    <span className="text-2xl font-bold text-slate-900 dark:text-white block">
+                    <span className="text-2xl font-bold text-white block">
                       {stats.avgResolutionDays} Days
                     </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 block">
+                    <span className="text-[11px] text-neutral-400 mt-1 block">
                       Mean duration from submission to closure
                     </span>
                   </div>
                 </div>
 
-                <div className="p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft flex items-start gap-4">
+                <div className="p-5 rounded-[24px] liquid-glass-card border border-white/15  flex items-start gap-4">
                   <div className="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-200 dark:border-amber-900">
                     <Award className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
+                    <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block mb-1">
                       Student Satisfaction
                     </span>
-                    <span className="text-2xl font-bold text-slate-900 dark:text-white block">
+                    <span className="text-2xl font-bold text-white block">
                       {stats.avgRating > 0 ? `${stats.avgRating} / 5.0` : 'No reviews'}
                     </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 block">
+                    <span className="text-[11px] text-neutral-400 mt-1 block">
                       Based on verified post-resolution ratings
                     </span>
                   </div>

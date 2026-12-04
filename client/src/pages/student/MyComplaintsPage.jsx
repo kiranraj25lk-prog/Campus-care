@@ -199,7 +199,7 @@ export default function MyComplaintsPage() {
     sortBy !== 'newest';
 
   return (
-    <div className="min-h-screen flex bg-page dark:bg-slate-950 transition-colors">
+    <div className="min-h-screen flex liquid-bg text-neutral-100 transition-colors">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -212,16 +212,16 @@ export default function MyComplaintsPage() {
           {/* Header Row */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-xl font-bold text-white tracking-tight">
                 My Grievance History
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-neutral-400 mt-0.5">
                 Review, track, and rate grievances submitted by your account
               </p>
             </div>
             <Link
               to="/student/new-complaint"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-700 shadow-sm transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-black font-semibold bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 shadow-sm transition-colors"
             >
               <PlusCircle className="w-4 h-4" />
               New Complaint
@@ -229,7 +229,7 @@ export default function MyComplaintsPage() {
           </div>
 
           {/* Search & Comprehensive Filters Panel */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-soft space-y-4">
+          <div className="liquid-glass-card rounded-[24px] p-5 border border-white/15  space-y-4">
             {/* Top row: Search input & Sort */}
             <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
@@ -239,7 +239,7 @@ export default function MyComplaintsPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by keyword, title, or Complaint ID (e.g. C1005)..."
-                  className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs sm:text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cobalt-500 transition-colors"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-white/15 text-xs sm:text-sm bg-white/[0.06] text-white focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors"
                 />
               </div>
 
@@ -247,7 +247,7 @@ export default function MyComplaintsPage() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs sm:text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="px-3 py-2.5 rounded-lg border border-white/15 text-xs sm:text-sm bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   <option value="newest">Sort: Newest First</option>
                   <option value="oldest">Sort: Oldest First</option>
@@ -255,7 +255,7 @@ export default function MyComplaintsPage() {
 
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-lg bg-cobalt-600 hover:bg-cobalt-700 text-white font-medium text-xs sm:text-sm transition-colors shrink-0"
+                  className="px-4 py-2.5 rounded-lg bg-gradient-to-r from-white via-neutral-200 to-neutral-300 text-black font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 font-medium text-xs sm:text-sm transition-colors shrink-0"
                 >
                   Search
                 </button>
@@ -263,16 +263,16 @@ export default function MyComplaintsPage() {
             </form>
 
             {/* Bottom row: Status, Category, Department, Date Range filters */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-3 border-t border-white/10 text-xs">
               {/* Status */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
                   Status
                 </label>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-2.5 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   {statuses.map(s => (
                     <option key={s} value={s}>{s}</option>
@@ -282,13 +282,13 @@ export default function MyComplaintsPage() {
 
               {/* Category */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
                   Category
                 </label>
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-2.5 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   {categories.map(c => (
                     <option key={c} value={c}>{c}</option>
@@ -298,13 +298,13 @@ export default function MyComplaintsPage() {
 
               {/* Department */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
                   Department
                 </label>
                 <select
                   value={deptFilter}
                   onChange={(e) => setDeptFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-2.5 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   <option value="All">All Departments</option>
                   {departments.map(d => (
@@ -315,34 +315,34 @@ export default function MyComplaintsPage() {
 
               {/* Start Date */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
                   From Date
                 </label>
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 />
               </div>
 
               {/* End Date */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
                   To Date
                 </label>
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 />
               </div>
             </div>
 
             {hasActiveFilters && (
               <div className="flex items-center justify-between pt-2">
-                <span className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="text-xs text-neutral-400">
                   Active filters applied ({complaints.length} results)
                 </span>
                 <button
@@ -358,21 +358,21 @@ export default function MyComplaintsPage() {
           </div>
 
           {/* Table Container */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft overflow-hidden">
+          <div className="liquid-glass-card rounded-[24px] border border-white/15  overflow-hidden">
             {loading ? (
-              <div className="py-20 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-sm">
+              <div className="py-20 flex flex-col items-center justify-center text-neutral-400 text-sm">
                 <div className="w-8 h-8 border-3 border-cobalt-600 border-t-transparent rounded-full animate-spin mb-3" />
                 <span>Loading your grievances...</span>
               </div>
             ) : paginatedComplaints.length === 0 ? (
               <div className="py-20 px-4 text-center">
-                <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                <div className="w-16 h-16 rounded-full bg-white/[0.08] text-slate-400 flex items-center justify-center mx-auto mb-4">
                   <FileText className="w-8 h-8" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
+                <h3 className="text-base font-bold text-white mb-1">
                   No Complaints Found
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-5">
+                <p className="text-xs text-neutral-400 max-w-sm mx-auto mb-5">
                   {hasActiveFilters
                     ? 'No complaints match your active filter criteria. Try clearing some filters or searching with a different term.'
                     : 'You have not submitted any complaints yet. Use the button below to lodge your first grievance.'}
@@ -380,14 +380,14 @@ export default function MyComplaintsPage() {
                 {hasActiveFilters ? (
                   <button
                     onClick={clearAllFilters}
-                    className="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+                    className="px-4 py-2 rounded-lg text-xs font-semibold bg-white/[0.08] hover:bg-white/[0.14] text-neutral-200 transition-colors"
                   >
                     Reset Filters
                   </button>
                 ) : (
                   <Link
                     to="/student/new-complaint"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-cobalt-600 hover:bg-cobalt-700 transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-black font-semibold bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 transition-colors"
                   >
                     <PlusCircle className="w-4 h-4" />
                     Lodge First Grievance
@@ -398,7 +398,7 @@ export default function MyComplaintsPage() {
               <>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider border-b border-slate-200 dark:border-slate-800 select-none">
+                    <thead className="bg-white/[0.04] text-neutral-300 font-bold uppercase tracking-wider border-b border-white/15 select-none">
                       <tr>
                         <th className="py-3 px-4">Ticket ID</th>
                         <th className="py-3 px-4">Complaint Title</th>
@@ -411,31 +411,31 @@ export default function MyComplaintsPage() {
                         <th className="py-3 px-4 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
+                    <tbody className="divide-y divide-white/10/60 text-neutral-300">
                       {paginatedComplaints.map((c) => (
                         <tr
                           key={c.id}
-                          className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
+                          className="hover:bg-white/[0.04]/80 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
                           onClick={() => handleOpenDetail(c.id)}
                         >
-                          <td className="py-3 px-4 font-mono font-bold text-cobalt-600 dark:text-cobalt-400">
+                          <td className="py-3 px-4 font-mono font-bold text-neutral-200">
                             {c.id}
                             {c.is_anonymous === 1 && (
-                              <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] rounded font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700" title="Submitted Anonymously">
+                              <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] rounded font-medium bg-white/[0.08] text-neutral-400 border border-white/15" title="Submitted Anonymously">
                                 <EyeOff className="w-2.5 h-2.5" />
                                 Anon
                               </span>
                             )}
                           </td>
                           <td className="py-3 px-4 max-w-xs">
-                            <span className="font-semibold text-slate-900 dark:text-white line-clamp-1">
+                            <span className="font-semibold text-white line-clamp-1">
                               {c.title}
                             </span>
                           </td>
                           <td className="py-3 px-4 font-medium">
                             {c.category}
                           </td>
-                          <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
+                          <td className="py-3 px-4 text-neutral-400">
                             {c.assigned_to || c.department_name || 'Admin'}
                           </td>
                           <td className="py-3 px-4 text-center">
@@ -444,7 +444,7 @@ export default function MyComplaintsPage() {
                           <td className="py-3 px-4 text-center">
                             <StatusBadge status={c.status} />
                           </td>
-                          <td className="py-3 px-4 text-center text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                          <td className="py-3 px-4 text-center text-neutral-400 whitespace-nowrap">
                             {c.created_at}
                           </td>
                           <td className="py-3 px-4 text-center">
@@ -454,7 +454,7 @@ export default function MyComplaintsPage() {
                                 {c.feedback_rating}.0
                               </span>
                             ) : c.status === 'Resolved' ? (
-                              <span className="text-[11px] text-cobalt-600 dark:text-cobalt-400 font-semibold underline">
+                              <span className="text-[11px] text-neutral-200 font-semibold underline">
                                 Rate
                               </span>
                             ) : (
@@ -465,7 +465,7 @@ export default function MyComplaintsPage() {
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 onClick={() => handleOpenDetail(c.id)}
-                                className="p-1.5 rounded-lg text-slate-500 hover:text-cobalt-600 dark:hover:text-cobalt-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.08] dark:hover:bg-slate-800 transition-colors"
                                 title="View details"
                               >
                                 <Eye className="w-4 h-4" />
@@ -509,27 +509,27 @@ export default function MyComplaintsPage() {
           title={`Ticket ${selectedComplaint.id} Details`}
           maxWidth="max-w-3xl"
         >
-          <div className="space-y-6 text-xs text-slate-700 dark:text-slate-300">
+          <div className="space-y-6 text-xs text-neutral-300">
             {/* Header Card */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="p-4 rounded-xl bg-white/[0.04] border border-white/15/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="font-mono font-bold text-sm text-cobalt-600 dark:text-cobalt-400">
+                  <span className="font-mono font-bold text-sm text-neutral-200">
                     {selectedComplaint.id}
                   </span>
                   <StatusBadge status={selectedComplaint.status} />
                   <PriorityBadge priority={selectedComplaint.priority} />
                   {selectedComplaint.is_anonymous === 1 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-200 dark:bg-slate-700 text-neutral-300">
                       <EyeOff className="w-3 h-3" /> Anonymous
                     </span>
                   )}
                 </div>
-                <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                <h4 className="text-base font-bold text-white">
                   {selectedComplaint.title}
                 </h4>
               </div>
-              <div className="text-right text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="text-right text-[11px] text-neutral-400">
                 <span>Logged on: {selectedComplaint.created_at}</span>
                 {selectedComplaint.updated_at && selectedComplaint.updated_at !== selectedComplaint.created_at && (
                   <span className="block text-[10px] text-slate-400">Updated: {selectedComplaint.updated_at}</span>
@@ -539,21 +539,21 @@ export default function MyComplaintsPage() {
 
             {/* Department & Assigned Authority */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="p-3 rounded-lg border border-white/15 bg-white/[0.05]">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
                   Assigned Authority
                 </span>
-                <span className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <UserCheck className="w-4 h-4 text-cobalt-600 dark:text-cobalt-400" />
+                <span className="text-sm font-semibold text-white flex items-center gap-1.5">
+                  <UserCheck className="w-4 h-4 text-neutral-200" />
                   {selectedComplaint.assigned_to || 'Administrative Officer'}
                 </span>
               </div>
-              <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="p-3 rounded-lg border border-white/15 bg-white/[0.05]">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
                   Responsible Department
                 </span>
-                <span className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <Building2 className="w-4 h-4 text-cobalt-600 dark:text-cobalt-400" />
+                <span className="text-sm font-semibold text-white flex items-center gap-1.5">
+                  <Building2 className="w-4 h-4 text-neutral-200" />
                   {selectedComplaint.department_name || 'General Administration'}
                 </span>
               </div>
@@ -561,10 +561,10 @@ export default function MyComplaintsPage() {
 
             {/* Description */}
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-1.5">
                 Description & Impact
               </span>
-              <p className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
+              <p className="p-4 rounded-xl bg-white/[0.04]/50 border border-white/15 text-neutral-200 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
                 {selectedComplaint.description}
               </p>
             </div>
@@ -572,7 +572,7 @@ export default function MyComplaintsPage() {
             {/* Image Attachments (Up to 3 thumbnails) */}
             {selectedComplaint.attachments && selectedComplaint.attachments.length > 0 && (
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-2">
                   Photographic Evidence ({selectedComplaint.attachments.length} attachment{selectedComplaint.attachments.length > 1 ? 's' : ''})
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -580,7 +580,7 @@ export default function MyComplaintsPage() {
                     <div
                       key={att.id || idx}
                       onClick={() => setEnlargedImage(att.file_path)}
-                      className="group relative cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-slate-800 aspect-video flex items-center justify-center hover:opacity-90 transition-opacity"
+                      className="group relative cursor-pointer rounded-xl border border-white/15 overflow-hidden bg-white/[0.08] aspect-video flex items-center justify-center hover:opacity-90 transition-opacity"
                     >
                       <img
                         src={att.file_path}
@@ -612,22 +612,22 @@ export default function MyComplaintsPage() {
             {/* Timeline Audit History */}
             {selectedComplaint.history && selectedComplaint.history.length > 0 && (
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-2.5">
                   Resolution History Timeline
                 </span>
-                <div className="space-y-2 border-l-2 border-slate-200 dark:border-slate-800 ml-2 pl-4">
+                <div className="space-y-2 border-l-2 border-white/15 ml-2 pl-4">
                   {selectedComplaint.history.map((h) => (
                     <div key={h.id} className="relative pb-2">
-                      <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-cobalt-600 ring-4 ring-white dark:ring-slate-900" />
+                      <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-white/20 ring-4 ring-white dark:ring-slate-900" />
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-slate-900 dark:text-white">
+                        <span className="font-bold text-white">
                           {h.action}
                         </span>
                         <span className="text-[10px] text-slate-400">
                           {h.created_at}
                         </span>
                       </div>
-                      <p className="text-slate-600 dark:text-slate-400 text-[11px] mt-0.5">
+                      <p className="text-neutral-400 text-[11px] mt-0.5">
                         {h.remarks}
                       </p>
                     </div>
@@ -638,8 +638,8 @@ export default function MyComplaintsPage() {
 
             {/* Student Feedback Section (When Resolved) */}
             {selectedComplaint.status === 'Resolved' && (
-              <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white block mb-2">
+              <div className="pt-4 border-t border-white/15">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-white block mb-2">
                   Resolution Feedback & Student Rating
                 </span>
 
@@ -658,12 +658,12 @@ export default function MyComplaintsPage() {
                     )}
                   </div>
                 ) : (
-                  <form onSubmit={handleFeedbackSubmit} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-3">
-                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                  <form onSubmit={handleFeedbackSubmit} className="p-4 rounded-xl bg-white/[0.04] border border-white/15 space-y-3">
+                    <p className="text-xs text-neutral-400">
                       Your complaint has been marked as Resolved. How satisfied are you with the redressal?
                     </p>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
                         Select Rating (1 to 5 Stars):
                       </label>
                       <StarRating rating={feedbackRating} onChange={setFeedbackRating} size="lg" />
@@ -674,13 +674,13 @@ export default function MyComplaintsPage() {
                         value={feedbackComment}
                         onChange={(e) => setFeedbackComment(e.target.value)}
                         placeholder="Write a brief comment regarding the solution provided (optional)..."
-                        className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                        className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.05] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={submittingFeedback}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold text-white bg-cobalt-600 hover:bg-cobalt-700 transition-colors disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold text-black font-semibold bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 transition-colors disabled:opacity-60"
                     >
                       <Send className="w-3.5 h-3.5" />
                       {submittingFeedback ? 'Submitting...' : 'Submit Rating'}

@@ -148,7 +148,7 @@ export default function NewComplaintPage() {
   const currentAssignment = categoryAssignments[category] || categoryAssignments['Other'];
 
   return (
-    <div className="min-h-screen flex bg-page dark:bg-slate-950 transition-colors">
+    <div className="min-h-screen flex liquid-bg text-neutral-100 transition-colors">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -159,11 +159,11 @@ export default function NewComplaintPage() {
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-4xl w-full mx-auto space-y-6">
           {/* Header */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+          <div className="liquid-glass-card rounded-[24px] p-6 border border-white/15 ">
+            <h2 className="text-xl font-bold text-white tracking-tight">
               Lodge Institutional Grievance
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs sm:text-sm text-neutral-400 mt-1">
               Submit your concern to campus authorities. Your ticket will be automatically routed based on category.
             </p>
           </div>
@@ -176,10 +176,10 @@ export default function NewComplaintPage() {
           )}
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft p-6 sm:p-8 space-y-6">
+          <form onSubmit={handleSubmit} className="liquid-glass-card rounded-[24px] border border-white/15  p-6 sm:p-8 space-y-6">
             {/* Title */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-2">
                 Complaint Title <span className="text-rose-500">*</span>
               </label>
               <input
@@ -190,10 +190,10 @@ export default function NewComplaintPage() {
                   if (fieldErrors.title) setFieldErrors(prev => ({ ...prev, title: '' }));
                 }}
                 placeholder="e.g. Wi-Fi router offline in Hostel Block B 3rd Floor"
-                className={`w-full px-4 py-2.5 rounded-lg border text-sm text-slate-900 dark:text-white bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cobalt-500 transition-colors ${
+                className={`w-full px-4 py-2.5 rounded-lg border text-sm text-white bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors ${
                   fieldErrors.title
                     ? 'border-rose-300 dark:border-rose-800 focus:ring-rose-400'
-                    : 'border-slate-300 dark:border-slate-700'
+                    : 'border-white/15'
                 }`}
               />
               {fieldErrors.title && (
@@ -207,13 +207,13 @@ export default function NewComplaintPage() {
             {/* Category & Auto-assign Notice */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-2">
                   Category <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cobalt-500 transition-colors"
+                  className="w-full px-4 py-2.5 rounded-lg border border-white/15 text-sm text-white bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors"
                 >
                   {categories.map((cat) => (
                     <option key={cat} value={cat}>
@@ -224,13 +224,13 @@ export default function NewComplaintPage() {
               </div>
 
               {/* Auto-Assignment Preview Box */}
-              <div className="p-3.5 rounded-xl bg-cobalt-50/70 dark:bg-slate-800/80 border border-cobalt-200/80 dark:border-slate-700 flex items-start gap-3">
-                <UserCheck className="w-5 h-5 text-cobalt-600 dark:text-cobalt-400 shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-2xl bg-white/[0.06] border border-white/15 flex items-start gap-3">
+                <UserCheck className="w-5 h-5 text-neutral-200 shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <span className="font-semibold text-slate-900 dark:text-slate-200 block">
+                  <span className="font-semibold text-white dark:text-slate-200 block">
                     Auto-Assignment Routing
                   </span>
-                  <span className="text-slate-600 dark:text-slate-400 mt-0.5 block">
+                  <span className="text-neutral-400 mt-0.5 block">
                     Assigned to: <strong className="text-cobalt-700 dark:text-cobalt-300">{currentAssignment.authority}</strong> ({currentAssignment.department})
                   </span>
                 </div>
@@ -239,7 +239,7 @@ export default function NewComplaintPage() {
 
             {/* Priority Selection */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-2">
                 Priority Level
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -251,17 +251,17 @@ export default function NewComplaintPage() {
                       onClick={() => setPriority(item.label)}
                       className={`cursor-pointer p-3.5 rounded-xl border transition-all ${
                         selected
-                          ? 'border-cobalt-500 bg-cobalt-50/60 dark:bg-cobalt-950/40 text-cobalt-900 dark:text-cobalt-200 ring-2 ring-cobalt-500/20'
-                          : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-800/50'
+                          ? 'border-white/60 bg-white/15 text-white ring-2 ring-white/20'
+                          : 'border-white/15 hover:border-white/15 dark:hover:border-slate-700 bg-white/[0.06]/50'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-bold uppercase tracking-wider">
                           {item.label}
                         </span>
-                        {selected && <CheckCircle2 className="w-4 h-4 text-cobalt-600 dark:text-cobalt-400" />}
+                        {selected && <CheckCircle2 className="w-4 h-4 text-neutral-200" />}
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+                      <p className="text-[11px] text-neutral-400 leading-tight">
                         {item.desc}
                       </p>
                     </div>
@@ -272,7 +272,7 @@ export default function NewComplaintPage() {
 
             {/* Description */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-2">
                 Detailed Description <span className="text-rose-500">*</span>
               </label>
               <textarea
@@ -283,10 +283,10 @@ export default function NewComplaintPage() {
                   if (fieldErrors.description) setFieldErrors(prev => ({ ...prev, description: '' }));
                 }}
                 placeholder="Describe the issue, exact campus location (room, floor, building), and when it started..."
-                className={`w-full px-4 py-2.5 rounded-lg border text-sm text-slate-900 dark:text-white bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cobalt-500 transition-colors ${
+                className={`w-full px-4 py-2.5 rounded-lg border text-sm text-white bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors ${
                   fieldErrors.description
                     ? 'border-rose-300 dark:border-rose-800 focus:ring-rose-400'
-                    : 'border-slate-300 dark:border-slate-700'
+                    : 'border-white/15'
                 }`}
               />
               {fieldErrors.description && (
@@ -300,16 +300,16 @@ export default function NewComplaintPage() {
             {/* Attachments (Up to 3 images: JPG / PNG, Max 5MB) */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-300">
                   Image Attachments (Max 3 files, JPG/PNG, 5 MB each)
                 </label>
-                <span className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="text-xs text-neutral-400">
                   {selectedFiles.length} / 3 selected
                 </span>
               </div>
 
               {selectedFiles.length < 3 && (
-                <div className="relative border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-5 text-center hover:border-cobalt-500 dark:hover:border-cobalt-400 transition-colors">
+                <div className="relative border-2 border-dashed border-white/15 rounded-xl p-5 text-center hover:border-cobalt-500 dark:hover:border-cobalt-400 transition-colors">
                   <input
                     type="file"
                     multiple
@@ -318,10 +318,10 @@ export default function NewComplaintPage() {
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                   />
                   <div className="flex flex-col items-center justify-center gap-2 pointer-events-none">
-                    <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400">
+                    <div className="w-10 h-10 rounded-full bg-white/[0.08] flex items-center justify-center text-neutral-400">
                       <Upload className="w-5 h-5" />
                     </div>
-                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="text-xs font-semibold text-neutral-300">
                       Click to upload photos or drag & drop
                     </span>
                     <span className="text-[11px] text-slate-400">
@@ -344,15 +344,15 @@ export default function NewComplaintPage() {
                   {filePreviews.map((preview, index) => (
                     <div
                       key={index}
-                      className="relative flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                      className="relative flex items-center gap-3 p-2.5 rounded-xl border border-white/15 bg-white/[0.04]"
                     >
                       <img
                         src={preview.url}
                         alt="Preview"
-                        className="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                        className="w-12 h-12 rounded-lg object-cover border border-white/15 shrink-0"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-medium text-slate-900 dark:text-white truncate">
+                        <p className="text-xs font-medium text-white truncate">
                           {preview.name}
                         </p>
                         <p className="text-[11px] text-slate-400">
@@ -374,20 +374,20 @@ export default function NewComplaintPage() {
             </div>
 
             {/* Anonymous Submission Checkbox */}
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+            <div className="p-4 rounded-xl border border-white/15 bg-white/[0.04]/50">
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isAnonymous}
                   onChange={(e) => setIsAnonymous(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded text-cobalt-600 focus:ring-cobalt-500 border-slate-300 dark:border-slate-700 cursor-pointer"
+                  className="mt-0.5 w-4 h-4 rounded text-neutral-200 focus:ring-white/40 border-white/15 cursor-pointer"
                 />
                 <div>
-                  <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <EyeOff className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <EyeOff className="w-4 h-4 text-neutral-400" />
                     Submit Anonymously
                   </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block leading-relaxed">
+                  <span className="text-[11px] text-neutral-400 mt-0.5 block leading-relaxed">
                     Check this option to hide your student name, email, and academic details from college staff and department heads. Your complaint will be labeled as "Anonymous Student".
                   </span>
                 </div>
@@ -395,18 +395,18 @@ export default function NewComplaintPage() {
             </div>
 
             {/* Submit Action */}
-            <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-100 dark:border-slate-800">
+            <div className="pt-2 flex items-center justify-end gap-3 border-t border-white/10">
               <button
                 type="button"
                 onClick={() => navigate('/student/complaints')}
-                className="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-neutral-300 hover:bg-white/[0.08] dark:hover:bg-slate-800 transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-cobalt-600 hover:bg-cobalt-700 shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-black font-semibold bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {submitting ? (
                   <>

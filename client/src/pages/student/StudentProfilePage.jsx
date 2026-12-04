@@ -61,7 +61,7 @@ export default function StudentProfilePage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-page">
+    <div className="min-h-screen flex liquid-bg text-neutral-100">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -71,16 +71,16 @@ export default function StudentProfilePage() {
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-4xl w-full mx-auto space-y-6">
-          <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200 shadow-soft">
-            <div className="flex items-center gap-4 pb-6 border-b border-slate-100">
-              <div className="w-16 h-16 rounded-xl bg-navy-900 text-white flex items-center justify-center font-bold text-xl uppercase shadow-soft">
+          <div className="liquid-glass-card rounded-[24px] p-6 sm:p-8 border border-white/15 ">
+            <div className="flex items-center gap-4 pb-6 border-b border-white/10">
+              <div className="w-16 h-16 rounded-xl bg-white/10 border border-white/20 text-white flex items-center justify-center font-bold text-xl uppercase ">
                 {user?.name ? user.name.slice(0, 2) : 'ST'}
               </div>
               <div>
-                <h2 className="text-xl font-bold text-slate-900">
+                <h2 className="text-xl font-bold text-white">
                   {user?.name || 'Student Name'}
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-neutral-400 mt-0.5">
                   {user?.email} • {user?.branch}
                 </p>
               </div>
@@ -88,8 +88,8 @@ export default function StudentProfilePage() {
 
             {/* Profile Statistics */}
             <div className="grid grid-cols-3 gap-4 my-6 text-center">
-              <div className="p-4 rounded-lg bg-slate-50 border border-slate-100">
-                <span className="text-xs text-slate-500 font-medium block">Total Filed</span>
+              <div className="p-4 rounded-lg bg-white/[0.04] border border-white/10">
+                <span className="text-xs text-neutral-400 font-medium block">Total Filed</span>
                 <span className="text-xl font-bold text-navy-900 mt-1 block">
                   {userStats?.total_complaints || 0}
                 </span>
@@ -109,13 +109,13 @@ export default function StudentProfilePage() {
             </div>
 
             {/* Edit Profile Form */}
-            <form onSubmit={handleSubmit} className="space-y-4 pt-4 border-t border-slate-100">
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+            <form onSubmit={handleSubmit} className="space-y-4 pt-4 border-t border-white/10">
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider">
                 Academic & Contact Details
               </h3>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
                   Full Name
                 </label>
                 <input
@@ -123,31 +123,31 @@ export default function StudentProfilePage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 focus:border-cobalt-600 focus:ring-1 focus:ring-cobalt-600 outline-none"
+                  className="w-full px-3.5 py-2 text-sm rounded-lg border border-white/15 focus:border-white/50 focus:ring-1 focus:ring-cobalt-600 outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
                   College Email (Read Only)
                 </label>
                 <input
                   type="email"
                   value={user?.email || ''}
                   disabled
-                  className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-200 bg-slate-100 text-slate-500 cursor-not-allowed"
+                  className="w-full px-3.5 py-2 text-sm rounded-lg border border-white/15 bg-slate-100 text-neutral-400 cursor-not-allowed"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
                     Branch
                   </label>
                   <select
                     value={branch}
                     onChange={(e) => setBranch(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 focus:border-cobalt-600 focus:ring-1 focus:ring-cobalt-600 outline-none bg-white"
+                    className="w-full px-3.5 py-2 text-sm rounded-lg border border-white/15 focus:border-white/50 focus:ring-1 focus:ring-cobalt-600 outline-none bg-white"
                   >
                     {branches.map(b => (
                       <option key={b} value={b}>{b}</option>
@@ -156,13 +156,13 @@ export default function StudentProfilePage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
                     Current Semester
                   </label>
                   <select
                     value={semester}
                     onChange={(e) => setSemester(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 focus:border-cobalt-600 focus:ring-1 focus:ring-cobalt-600 outline-none bg-white"
+                    className="w-full px-3.5 py-2 text-sm rounded-lg border border-white/15 focus:border-white/50 focus:ring-1 focus:ring-cobalt-600 outline-none bg-white"
                   >
                     {semesters.map(s => (
                       <option key={s} value={s}>{s}</option>
@@ -175,7 +175,7 @@ export default function StudentProfilePage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-cobalt-600 hover:bg-cobalt-700 transition-colors shadow-sm disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-black font-semibold bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 transition-colors shadow-sm disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />
                   {saving ? 'Saving...' : 'Update Details'}

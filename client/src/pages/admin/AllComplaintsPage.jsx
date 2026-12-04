@@ -363,7 +363,7 @@ export default function AllComplaintsPage() {
     sortBy !== 'newest';
 
   return (
-    <div className="min-h-screen flex bg-page dark:bg-slate-950 transition-colors">
+    <div className="min-h-screen flex liquid-bg text-neutral-100 transition-colors">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -374,12 +374,12 @@ export default function AllComplaintsPage() {
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           {/* Header Row & Quick Actions */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-soft">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 liquid-glass-card rounded-[24px] p-5 border border-white/15 ">
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-xl font-bold text-white tracking-tight">
                 Institutional Grievance Repository
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-neutral-400 mt-0.5">
                 Monitor tickets, reassign departments, provide audit remarks, and export records
               </p>
             </div>
@@ -412,7 +412,7 @@ export default function AllComplaintsPage() {
 
               <button
                 onClick={() => setAssignModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-cobalt-600 hover:bg-cobalt-700 shadow-sm transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-black font-semibold bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 shadow-sm transition-colors"
               >
                 <UserCheck className="w-4 h-4" />
                 Quick Assign
@@ -421,7 +421,7 @@ export default function AllComplaintsPage() {
           </div>
 
           {/* Search & Comprehensive Filters Panel */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-soft space-y-4">
+          <div className="liquid-glass-card rounded-[24px] p-5 border border-white/15  space-y-4">
             <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -430,7 +430,7 @@ export default function AllComplaintsPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by ID (C1005), student name, title, category, authority, or keywords..."
-                  className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs sm:text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cobalt-500 transition-colors"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-white/15 text-xs sm:text-sm bg-white/[0.06] text-white focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors"
                 />
               </div>
 
@@ -438,7 +438,7 @@ export default function AllComplaintsPage() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs sm:text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="px-3 py-2.5 rounded-lg border border-white/15 text-xs sm:text-sm bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   <option value="newest">Sort: Newest First</option>
                   <option value="oldest">Sort: Oldest First</option>
@@ -446,7 +446,7 @@ export default function AllComplaintsPage() {
 
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-lg bg-cobalt-600 hover:bg-cobalt-700 text-white font-medium text-xs sm:text-sm transition-colors shrink-0"
+                  className="px-4 py-2.5 rounded-lg bg-gradient-to-r from-white via-neutral-200 to-neutral-300 text-black font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 font-medium text-xs sm:text-sm transition-colors shrink-0"
                 >
                   Filter
                 </button>
@@ -454,16 +454,16 @@ export default function AllComplaintsPage() {
             </form>
 
             {/* Filter Dropdowns Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-3 border-t border-white/10 text-xs">
               {/* Status */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
                   Status
                 </label>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-2.5 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   {statuses.map(s => (
                     <option key={s} value={s}>{s}</option>
@@ -473,13 +473,13 @@ export default function AllComplaintsPage() {
 
               {/* Category */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
                   Category
                 </label>
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-2.5 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   {categories.map(c => (
                     <option key={c} value={c}>{c}</option>
@@ -489,13 +489,13 @@ export default function AllComplaintsPage() {
 
               {/* Priority */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
                   Priority
                 </label>
                 <select
                   value={priorityFilter}
                   onChange={(e) => setPriorityFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-2.5 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   <option value="All">All Priorities</option>
                   <option value="Low">Low</option>
@@ -506,13 +506,13 @@ export default function AllComplaintsPage() {
 
               {/* Department */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
                   Department
                 </label>
                 <select
                   value={deptFilter}
                   onChange={(e) => setDeptFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-2.5 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   <option value="All">All Departments</option>
                   {departments.map(d => (
@@ -523,34 +523,34 @@ export default function AllComplaintsPage() {
 
               {/* Start Date */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
                   From Date
                 </label>
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 />
               </div>
 
               {/* End Date */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
                   To Date
                 </label>
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 />
               </div>
             </div>
 
             {hasActiveFilters && (
               <div className="flex items-center justify-between pt-2">
-                <span className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="text-xs text-neutral-400">
                   Filtered to <strong>{complaints.length}</strong> complaints
                 </span>
                 <button
@@ -566,26 +566,26 @@ export default function AllComplaintsPage() {
           </div>
 
           {/* Table Container */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft overflow-hidden">
+          <div className="liquid-glass-card rounded-[24px] border border-white/15  overflow-hidden">
             {loading ? (
-              <div className="py-20 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-sm">
+              <div className="py-20 flex flex-col items-center justify-center text-neutral-400 text-sm">
                 <div className="w-8 h-8 border-3 border-cobalt-600 border-t-transparent rounded-full animate-spin mb-3" />
                 <span>Loading complaints repository...</span>
               </div>
             ) : paginatedComplaints.length === 0 ? (
               <div className="py-20 px-4 text-center">
-                <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                <div className="w-16 h-16 rounded-full bg-white/[0.08] text-slate-400 flex items-center justify-center mx-auto mb-4">
                   <FileText className="w-8 h-8" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
+                <h3 className="text-base font-bold text-white mb-1">
                   No Complaints Found
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-5">
+                <p className="text-xs text-neutral-400 max-w-sm mx-auto mb-5">
                   No grievances match your search and filter parameters. Try clearing some criteria.
                 </p>
                 <button
                   onClick={clearAllFilters}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-white/[0.08] hover:bg-white/[0.14] text-neutral-200 transition-colors"
                 >
                   Reset All Filters
                 </button>
@@ -594,7 +594,7 @@ export default function AllComplaintsPage() {
               <>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider border-b border-slate-200 dark:border-slate-800 select-none">
+                    <thead className="bg-white/[0.04] text-neutral-300 font-bold uppercase tracking-wider border-b border-white/15 select-none">
                       <tr>
                         <th className="py-3 px-4">Ticket</th>
                         <th className="py-3 px-4">Title</th>
@@ -608,30 +608,30 @@ export default function AllComplaintsPage() {
                         <th className="py-3 px-4 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
+                    <tbody className="divide-y divide-white/10/60 text-neutral-300">
                       {paginatedComplaints.map((c) => (
                         <tr
                           key={c.id}
-                          className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
+                          className="hover:bg-white/[0.04]/80 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
                           onClick={() => handleOpenManage(c.id)}
                         >
-                          <td className="py-3 px-4 font-mono font-bold text-cobalt-600 dark:text-cobalt-400 whitespace-nowrap">
+                          <td className="py-3 px-4 font-mono font-bold text-neutral-200 whitespace-nowrap">
                             {c.id}
                           </td>
                           <td className="py-3 px-4 max-w-xs">
-                            <span className="font-semibold text-slate-900 dark:text-white line-clamp-1">
+                            <span className="font-semibold text-white line-clamp-1">
                               {c.title}
                             </span>
                           </td>
                           <td className="py-3 px-4">
                             {c.is_anonymous === 1 ? (
-                              <span className="inline-flex items-center gap-1 font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-[11px]">
+                              <span className="inline-flex items-center gap-1 font-semibold text-neutral-400 bg-white/[0.08] px-2 py-0.5 rounded text-[11px]">
                                 <EyeOff className="w-3 h-3 text-slate-400" />
                                 Anonymous Student
                               </span>
                             ) : (
                               <div>
-                                <span className="font-medium text-slate-900 dark:text-white block">
+                                <span className="font-medium text-white block">
                                   {c.student_name || 'Student'}
                                 </span>
                                 <span className="text-[10px] text-slate-400 block truncate max-w-[140px]">
@@ -643,8 +643,8 @@ export default function AllComplaintsPage() {
                           <td className="py-3 px-4 font-medium">
                             {c.category}
                           </td>
-                          <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
-                            <span className="font-medium text-slate-900 dark:text-slate-200 block">
+                          <td className="py-3 px-4 text-neutral-400">
+                            <span className="font-medium text-white dark:text-slate-200 block">
                               {c.assigned_to || 'Admin'}
                             </span>
                             <span className="text-[10px] text-slate-400 block">
@@ -657,7 +657,7 @@ export default function AllComplaintsPage() {
                           <td className="py-3 px-4 text-center">
                             <StatusBadge status={c.status} />
                           </td>
-                          <td className="py-3 px-4 text-center text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                          <td className="py-3 px-4 text-center text-neutral-400 whitespace-nowrap">
                             {c.created_at}
                           </td>
                           <td className="py-3 px-4 text-center">
@@ -674,7 +674,7 @@ export default function AllComplaintsPage() {
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 onClick={() => handleOpenManage(c.id)}
-                                className="px-2.5 py-1 rounded-md text-xs font-semibold text-cobalt-600 dark:text-cobalt-400 bg-cobalt-50 dark:bg-cobalt-950/50 hover:bg-cobalt-100 transition-colors"
+                                className="px-3 py-1 rounded-full text-xs font-semibold text-neutral-200 bg-white/10 hover:bg-white/20 border border-white/15 transition-colors"
                               >
                                 Manage
                               </button>
@@ -714,49 +714,49 @@ export default function AllComplaintsPage() {
           title={`Manage Ticket: ${selectedComplaint.id}`}
           maxWidth="max-w-3xl"
         >
-          <form onSubmit={handleSaveManage} className="space-y-6 text-xs text-slate-700 dark:text-slate-300">
+          <form onSubmit={handleSaveManage} className="space-y-6 text-xs text-neutral-300">
             {/* Header info */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="p-4 rounded-xl bg-white/[0.04] border border-white/15/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="font-mono font-bold text-sm text-cobalt-600 dark:text-cobalt-400">
+                  <span className="font-mono font-bold text-sm text-neutral-200">
                     {selectedComplaint.id}
                   </span>
                   <StatusBadge status={selectedComplaint.status} />
                   <PriorityBadge priority={selectedComplaint.priority} />
                   {selectedComplaint.is_anonymous === 1 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-200 dark:bg-slate-700 text-neutral-300">
                       <EyeOff className="w-3 h-3" /> Anonymous
                     </span>
                   )}
                 </div>
-                <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                <h4 className="text-base font-bold text-white">
                   {selectedComplaint.title}
                 </h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-neutral-400 mt-0.5">
                   Category: <strong>{selectedComplaint.category}</strong> • Submitted: {selectedComplaint.created_at}
                 </p>
               </div>
 
               {/* Student info box */}
-              <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 min-w-[200px]">
+              <div className="p-2.5 rounded-lg border border-white/15 bg-white/[0.05] min-w-[200px]">
                 <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
                   Complainant Identity
                 </span>
                 {selectedComplaint.is_anonymous === 1 ? (
-                  <span className="font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                  <span className="font-semibold text-neutral-300 flex items-center gap-1">
                     <EyeOff className="w-3.5 h-3.5 text-slate-400" />
                     Anonymous Student
                   </span>
                 ) : (
                   <div>
-                    <span className="font-bold text-slate-900 dark:text-white block">
+                    <span className="font-bold text-white block">
                       {selectedComplaint.student_name}
                     </span>
                     <span className="text-[10px] text-slate-400 block">
                       {selectedComplaint.student_email}
                     </span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
+                    <span className="text-[10px] text-neutral-400 block">
                       {selectedComplaint.student_branch} • {selectedComplaint.student_semester}
                     </span>
                   </div>
@@ -766,10 +766,10 @@ export default function AllComplaintsPage() {
 
             {/* Problem narrative */}
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-1.5">
                 Grievance Description
               </span>
-              <p className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+              <p className="p-4 rounded-xl bg-white/[0.04]/50 border border-white/15 text-neutral-200 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
                 {selectedComplaint.description}
               </p>
             </div>
@@ -777,7 +777,7 @@ export default function AllComplaintsPage() {
             {/* Attachments preview */}
             {selectedComplaint.attachments && selectedComplaint.attachments.length > 0 && (
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-2">
                   Uploaded Evidence ({selectedComplaint.attachments.length} images)
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -785,7 +785,7 @@ export default function AllComplaintsPage() {
                     <div
                       key={att.id || idx}
                       onClick={() => setEnlargedImage(att.file_path)}
-                      className="group relative cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-slate-800 aspect-video flex items-center justify-center hover:opacity-90 transition-opacity"
+                      className="group relative cursor-pointer rounded-xl border border-white/15 overflow-hidden bg-white/[0.08] aspect-video flex items-center justify-center hover:opacity-90 transition-opacity"
                     >
                       <img
                         src={att.file_path}
@@ -802,16 +802,16 @@ export default function AllComplaintsPage() {
             )}
 
             {/* Status and Department Reassignment Controls */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-white/10">
               {/* Status Selector */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
                   Update Status
                 </label>
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   <option value="Pending">Pending</option>
                   <option value="In Progress">In Progress</option>
@@ -822,13 +822,13 @@ export default function AllComplaintsPage() {
 
               {/* Department Reassign */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
                   Department
                 </label>
                 <select
                   value={editDeptId}
                   onChange={(e) => setEditDeptId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
                   <option value="">Select Department...</option>
                   {departments.map((d) => (
@@ -841,7 +841,7 @@ export default function AllComplaintsPage() {
 
               {/* Authority Reassign */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
                   Designated Authority
                 </label>
                 <input
@@ -849,14 +849,14 @@ export default function AllComplaintsPage() {
                   value={editAssignedTo}
                   onChange={(e) => setEditAssignedTo(e.target.value)}
                   placeholder="e.g. Warden, Lab In-charge"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                  className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
                 />
               </div>
             </div>
 
             {/* Official Administrative Remarks */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
                 Official Administrative Remarks (Visible to Student)
               </label>
               <textarea
@@ -864,7 +864,7 @@ export default function AllComplaintsPage() {
                 value={editRemarks}
                 onChange={(e) => setEditRemarks(e.target.value)}
                 placeholder="Enter technician dispatch notes, investigation findings, or resolution explanation..."
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+                className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
               />
             </div>
 
@@ -888,22 +888,22 @@ export default function AllComplaintsPage() {
             {/* Timeline History */}
             {selectedComplaint.history && selectedComplaint.history.length > 0 && (
               <div className="pt-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-2">
                   Lifecycle Audit History
                 </span>
-                <div className="space-y-2 border-l-2 border-slate-200 dark:border-slate-800 ml-2 pl-4 max-h-40 overflow-y-auto">
+                <div className="space-y-2 border-l-2 border-white/15 ml-2 pl-4 max-h-40 overflow-y-auto">
                   {selectedComplaint.history.map((h) => (
                     <div key={h.id} className="relative pb-1">
-                      <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-cobalt-600 ring-4 ring-white dark:ring-slate-900" />
+                      <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-white/20 ring-4 ring-white dark:ring-slate-900" />
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-slate-900 dark:text-white">
+                        <span className="font-bold text-white">
                           {h.action} <span className="text-[10px] font-normal text-slate-400">by {h.actor_name}</span>
                         </span>
                         <span className="text-[10px] text-slate-400">
                           {h.created_at}
                         </span>
                       </div>
-                      <p className="text-slate-600 dark:text-slate-400 text-[11px] mt-0.5">
+                      <p className="text-neutral-400 text-[11px] mt-0.5">
                         {h.remarks}
                       </p>
                     </div>
@@ -913,7 +913,7 @@ export default function AllComplaintsPage() {
             )}
 
             {/* Modal Actions */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => handleDeleteComplaint(selectedComplaint.id)}
@@ -927,14 +927,14 @@ export default function AllComplaintsPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  className="px-4 py-2 rounded-lg text-xs font-semibold text-neutral-300 hover:bg-white/[0.08] dark:hover:bg-slate-800 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg text-xs font-bold text-white bg-cobalt-600 hover:bg-cobalt-700 transition-colors disabled:opacity-60 shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg text-xs font-bold text-black font-semibold bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 transition-colors disabled:opacity-60 shadow-sm"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {saving ? 'Saving...' : 'Save Changes'}
@@ -954,7 +954,7 @@ export default function AllComplaintsPage() {
       >
         <form onSubmit={handleQuickAssign} className="space-y-4 text-xs">
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1">
               Complaint Ticket ID <span className="text-rose-500">*</span>
             </label>
             <input
@@ -962,18 +962,18 @@ export default function AllComplaintsPage() {
               value={assignComplaintId}
               onChange={(e) => setAssignComplaintId(e.target.value)}
               placeholder="e.g. C1005"
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white uppercase font-mono focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+              className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white uppercase font-mono focus:outline-none focus:ring-2 focus:ring-white/40"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1">
               Assign to Department <span className="text-rose-500">*</span>
             </label>
             <select
               value={quickDeptId}
               onChange={(e) => setQuickDeptId(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+              className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
             >
               <option value="">Select Department...</option>
               {departments.map((d) => (
@@ -985,7 +985,7 @@ export default function AllComplaintsPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1">
               Designated Authority Title
             </label>
             <input
@@ -993,12 +993,12 @@ export default function AllComplaintsPage() {
               value={quickAssignedTo}
               onChange={(e) => setQuickAssignedTo(e.target.value)}
               placeholder="e.g. Warden, Lab In-charge, Maintenance Lead"
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+              className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1">
               Assignment Notes / Instructions
             </label>
             <textarea
@@ -1006,21 +1006,21 @@ export default function AllComplaintsPage() {
               value={quickRemarks}
               onChange={(e) => setQuickRemarks(e.target.value)}
               placeholder="Instructions for the department team..."
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cobalt-500"
+              className="w-full px-3 py-2 rounded-lg border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
             />
           </div>
 
-          <div className="pt-2 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="pt-2 flex justify-end gap-2 border-t border-white/10">
             <button
               type="button"
               onClick={() => setAssignModalOpen(false)}
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="px-4 py-2 rounded-lg text-xs font-semibold text-neutral-300 hover:bg-white/[0.08] dark:hover:bg-slate-800"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg text-xs font-bold text-white bg-cobalt-600 hover:bg-cobalt-700 shadow-sm"
+              className="px-5 py-2 rounded-lg text-xs font-bold text-black font-semibold bg-gradient-to-r from-white via-neutral-200 to-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 shadow-sm"
             >
               Reassign Ticket
             </button>
