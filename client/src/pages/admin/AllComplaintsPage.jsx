@@ -514,9 +514,9 @@ export default function AllComplaintsPage() {
                   onChange={(e) => setDeptFilter(e.target.value)}
                   className="w-full px-2.5 py-2 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
-                  <option value="All">All Departments</option>
+                  <option value="All" className="bg-[var(--surface-card)] text-[var(--text-primary)]">All Departments</option>
                   {departments.map(d => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
+                    <option key={d.id} value={d.id} className="bg-[var(--surface-card)] text-[var(--text-primary)]">{d.name}</option>
                   ))}
                 </select>
               </div>
@@ -827,13 +827,20 @@ export default function AllComplaintsPage() {
                 </label>
                 <select
                   value={editDeptId}
-                  onChange={(e) => setEditDeptId(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setEditDeptId(val);
+                    const matched = departments.find((d) => String(d.id) === String(val));
+                    if (matched?.head_name) {
+                      setEditAssignedTo(matched.head_name);
+                    }
+                  }}
                   className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
                 >
-                  <option value="">Select Department...</option>
+                  <option value="" className="bg-[var(--surface-card)] text-[var(--text-primary)]">Select Department...</option>
                   {departments.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
+                    <option key={d.id} value={d.id} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
+                      {d.name} ({d.head_name || 'Designated Lead'})
                     </option>
                   ))}
                 </select>
@@ -949,35 +956,60 @@ export default function AllComplaintsPage() {
       <Modal
         isOpen={assignModalOpen}
         onClose={() => setAssignModalOpen(false)}
-        title="Quick Department Reassignment"
+        title="Assign Complaint to Department"
         maxWidth="max-w-md"
       >
         <form onSubmit={handleQuickAssign} className="space-y-4 text-xs">
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1">
-              Complaint Ticket ID <span className="text-rose-500">*</span>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
+              Select Complaint <span className="text-[var(--status-error-text)]">*</span>
             </label>
+            {complaints.length > 0 && (
+              <select
+                value={assignComplaintId}
+                onChange={(e) => setAssignComplaintId(e.target.value)}
+                className="w-full px-3.5 py-2 mb-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-glass)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-glow)]"
+              >
+                <option value="" className="bg-[var(--surface-card)] text-[var(--text-primary)]">
+                  Choose a complaint ticket...
+                </option>
+                {complaints.map((c) => (
+                  <option key={c.id} value={c.id} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
+                    {c.id} — {c.title.slice(0, 42)}{c.title.length > 42 ? '...' : ''}
+                  </option>
+                ))}
+              </select>
+            )}
             <input
               type="text"
               value={assignComplaintId}
               onChange={(e) => setAssignComplaintId(e.target.value)}
-              placeholder="e.g. C1005"
-              className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white uppercase font-mono focus:outline-none focus:ring-2 focus:ring-white/40"
+              placeholder="Or enter Ticket ID (e.g. C1005)"
+              className="w-full px-3.5 py-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-glass)] text-xs text-[var(--text-primary)] uppercase font-mono focus:outline-none focus:border-[var(--border-glow)]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1">
-              Assign to Department <span className="text-rose-500">*</span>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
+              Assign to Department <span className="text-[var(--status-error-text)]">*</span>
             </label>
             <select
               value={quickDeptId}
-              onChange={(e) => setQuickDeptId(e.target.value)}
-              className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
+              onChange={(e) => {
+                const val = e.target.value;
+                setQuickDeptId(val);
+                const matched = departments.find((d) => String(d.id) === String(val));
+                if (matched?.head_name) {
+                  setQuickAssignedTo(matched.head_name);
+                }
+              }}
+              className="w-full px-3.5 py-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-glass)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-glow)]"
             >
-              <option value="">Select Department...</option>
+              <option value="" className="bg-[var(--surface-card)] text-[var(--text-primary)]">
+                Select Department...
+              </option>
               {departments.map((d) => (
-                <option key={d.id} value={d.id}>
+                <option key={d.id} value={d.id} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
                   {d.name} ({d.head_name || 'Designated Lead'})
                 </option>
               ))}
@@ -985,20 +1017,20 @@ export default function AllComplaintsPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
               Designated Authority Title
             </label>
             <input
               type="text"
               value={quickAssignedTo}
               onChange={(e) => setQuickAssignedTo(e.target.value)}
-              placeholder="e.g. Warden, Lab In-charge, Maintenance Lead"
-              className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
+              placeholder="Warden, Lab In-charge, or Department Head"
+              className="w-full px-3.5 py-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-glass)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-glow)]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
               Assignment Notes / Instructions
             </label>
             <textarea
@@ -1006,23 +1038,23 @@ export default function AllComplaintsPage() {
               value={quickRemarks}
               onChange={(e) => setQuickRemarks(e.target.value)}
               placeholder="Instructions for the department team..."
-              className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
+              className="w-full px-3.5 py-2 rounded-[20px] border border-[var(--border-subtle)] bg-[var(--surface-glass)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-glow)]"
             />
           </div>
 
-          <div className="pt-2 flex justify-end gap-2 border-t border-white/10">
+          <div className="pt-2 flex justify-end gap-2 border-t border-[var(--border-subtle)]">
             <button
               type="button"
               onClick={() => setAssignModalOpen(false)}
-              className="px-4 py-2 rounded-full text-xs font-semibold text-neutral-300 hover:bg-white/[0.08] dark:hover:bg-white/[0.06]"
+              className="pf-btn-ghost px-4 py-2 text-xs font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-full text-xs font-bold pf-btn-primary shadow-sm"
+              className="pf-btn-primary px-5 py-2 text-xs font-medium"
             >
-              Reassign Ticket
+              Assign to Department
             </button>
           </div>
         </form>
