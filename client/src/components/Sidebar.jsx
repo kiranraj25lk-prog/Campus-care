@@ -55,7 +55,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
   const links = isStudent ? studentLinks : adminLinks;
 
   const NavContent = () => (
-    <div className="flex flex-col h-full bg-[#0A0A0A]/85 backdrop-blur-2xl text-white select-none border-r border-[var(--border-subtle)]">
+    <div className="flex flex-col h-full bg-[var(--surface-shell)] backdrop-blur-2xl text-white select-none border-r border-[var(--border-subtle)]">
       {/* Brand Header */}
       <div className="flex items-center justify-between px-6 py-5 border-b border-[var(--border-subtle)]">
         <div>

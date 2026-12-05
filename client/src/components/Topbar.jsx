@@ -62,7 +62,7 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
   const isStudent = user?.role === 'student';
 
   return (
-    <header className="sticky top-0 z-20 bg-[#0A0A0A]/80 backdrop-blur-2xl border-b border-[var(--border-subtle)] h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+    <header className="sticky top-0 z-20 bg-[var(--surface-shell)] backdrop-blur-2xl border-b border-[var(--border-subtle)] h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
       {/* Left: Mobile Toggle & Page Title */}
       <div className="flex items-center gap-3">
         <button
@@ -79,8 +79,19 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
         </div>
       </div>
 
-      {/* Right: Notifications & User Chip */}
-      <div className="flex items-center gap-3">
+      {/* Right: Liquid Glass Theme Toggle, Notifications & User Chip */}
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="pf-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white"
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+          <span className="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
+        </button>
+
         {/* Notification Bell */}
         <div className="relative" ref={notifRef}>
           <button
@@ -98,7 +109,7 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
 
           {/* Notifications Dropdown */}
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 pf-card bg-[#0F0F0F]/95 py-2 z-50 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 pf-card bg-[var(--surface-card)] py-2 z-50 shadow-[0_20px_50px_rgba(0,0,0,0.28)]">
               <div className="flex items-center justify-between px-4 py-2 border-b border-[var(--border-subtle)]">
                 <span className="text-xs font-medium uppercase tracking-wider text-white">
                   Notifications

@@ -56,31 +56,29 @@ function RoleLoginCard({
           </div>
 
           <div className="glow-input-wrap">
-            <div className="glow-input-inner pl-5 pr-1.5 py-1.5 flex items-center gap-3">
-              <div className="flex-1 py-1">
-                <label className="block text-[11px] font-medium text-[var(--text-muted)] leading-none mb-1">
-                  Password:
-                </label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  required
-                  className="w-full bg-transparent text-sm text-white placeholder-[var(--text-muted)] outline-none tracking-wider"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                aria-label={`Sign in to ${title}`}
-                className="w-11 h-11 rounded-full shrink-0 flex items-center justify-center bg-white text-black shadow-[0_0_20px_rgba(255,255,255,0.28)] hover:scale-105 transition-all duration-200 disabled:opacity-50"
-              >
-                <ArrowRight className="w-5 h-5 stroke-[2]" />
-              </button>
+            <div className="glow-input-inner px-5 py-2.5">
+              <label className="block text-[11px] font-medium text-[var(--text-muted)] leading-none mb-1">
+                Password:
+              </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                required
+                className="w-full bg-transparent text-sm text-white placeholder-[var(--text-muted)] outline-none tracking-wider"
+              />
             </div>
           </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="pf-btn-primary w-full py-3 px-6 text-sm font-medium inline-flex items-center justify-center gap-2 disabled:opacity-50"
+          >
+            <span>{submitting ? 'Logging in...' : 'Login'}</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </form>
       </div>
 
@@ -120,14 +118,15 @@ export default function LoginPage() {
   const handleStudentSubmit = async (e) => {
     e.preventDefault();
     setStudentError('');
-    if (!studentEmail || !studentPassword) {
+    const trimmedEmail = studentEmail.trim();
+    if (!trimmedEmail || !studentPassword) {
       setStudentError('Please enter both email and password.');
       return;
     }
 
     setStudentSubmitting(true);
     try {
-      const data = await login(studentEmail, studentPassword);
+      const data = await login(trimmedEmail, studentPassword);
       showToast(`Welcome back, ${data.user.name}!`, 'success');
       if (data.user.role === 'admin' || data.user.role === 'staff') {
         navigate('/admin/dashboard');
@@ -144,14 +143,15 @@ export default function LoginPage() {
   const handleWardenSubmit = async (e) => {
     e.preventDefault();
     setWardenError('');
-    if (!wardenEmail || !wardenPassword) {
+    const trimmedEmail = wardenEmail.trim();
+    if (!trimmedEmail || !wardenPassword) {
       setWardenError('Please enter both email and password.');
       return;
     }
 
     setWardenSubmitting(true);
     try {
-      const data = await login(wardenEmail, wardenPassword);
+      const data = await login(trimmedEmail, wardenPassword);
       showToast(`Welcome back, ${data.user.name}!`, 'success');
       if (data.user.role === 'admin' || data.user.role === 'staff') {
         navigate('/admin/dashboard');

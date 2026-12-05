@@ -38,7 +38,7 @@ export function ToastProvider({ children }) {
           return (
             <div
               key={toast.id}
-              className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-full bg-[#0F0F0F]/90 backdrop-blur-xl border ${borderTone} text-white shadow-[0_12px_32px_rgba(0,0,0,0.75)] transition-all`}
+              className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-full bg-[var(--surface-card)] backdrop-blur-xl border ${borderTone} text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition-all`}
             >
               {icon}
               <div className="flex-1 text-xs font-medium leading-snug text-white">

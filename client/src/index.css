@@ -9,18 +9,19 @@
   --surface-card-hover: #141414;
   --surface-glass: rgba(255, 255, 255, 0.04);
   --surface-glass-hover: rgba(255, 255, 255, 0.08);
+  --surface-shell: rgba(10, 10, 10, 0.82);
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-glow: rgba(255, 255, 255, 0.28);
   --text-primary: #FFFFFF;
-  --text-secondary: rgba(255, 255, 255, 0.6);
-  --text-muted: rgba(255, 255, 255, 0.4);
+  --text-secondary: rgba(255, 255, 255, 0.62);
+  --text-muted: rgba(255, 255, 255, 0.42);
   --radius-card: 24px;
   --radius-textarea: 20px;
   --radius-pill: 9999px;
   --transition-base: 240ms cubic-bezier(0.22, 1, 0.36, 1);
   --shadow-glow: 0 0 24px -4px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.38);
 
-  /* Soft desaturated status tokens */
+  /* Soft desaturated status tokens (Dark) */
   --status-success-bg: rgba(134, 239, 172, 0.08);
   --status-success-text: #a7f3d0;
   --status-success-border: rgba(134, 239, 172, 0.22);
@@ -38,6 +39,40 @@
   --status-escalated-border: rgba(253, 186, 116, 0.22);
 }
 
+/* Light Mode Tokens */
+html:not(.dark) {
+  --bg-primary: #F4F5F7;
+  --bg-elevated: #FFFFFF;
+  --surface-card: #FFFFFF;
+  --surface-card-hover: #F9FAFB;
+  --surface-glass: rgba(255, 255, 255, 0.68);
+  --surface-glass-hover: rgba(255, 255, 255, 0.88);
+  --surface-shell: rgba(255, 255, 255, 0.72);
+  --border-subtle: rgba(15, 23, 42, 0.10);
+  --border-glow: rgba(15, 23, 42, 0.26);
+  --text-primary: #0A0A0A;
+  --text-secondary: rgba(10, 10, 10, 0.65);
+  --text-muted: rgba(10, 10, 10, 0.45);
+  --shadow-glow: 0 8px 24px -6px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  /* Soft desaturated status tokens (Light) */
+  --status-success-bg: rgba(22, 163, 74, 0.08);
+  --status-success-text: #15803d;
+  --status-success-border: rgba(22, 163, 74, 0.22);
+
+  --status-warning-bg: rgba(202, 138, 4, 0.09);
+  --status-warning-text: #a16207;
+  --status-warning-border: rgba(202, 138, 4, 0.24);
+
+  --status-error-bg: rgba(220, 38, 38, 0.08);
+  --status-error-text: #b91c1c;
+  --status-error-border: rgba(220, 38, 38, 0.22);
+
+  --status-escalated-bg: rgba(234, 88, 12, 0.08);
+  --status-escalated-text: #c2410c;
+  --status-escalated-border: rgba(234, 88, 12, 0.22);
+}
+
 @layer base {
   html,
   body,
@@ -46,6 +81,7 @@
     color: var(--text-primary);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
+    transition: background-color var(--transition-base), color var(--transition-base);
   }
 
   body {
@@ -75,18 +111,33 @@
   animation: waveDrift 18s ease-in-out infinite;
 }
 
+html:not(.dark) .portfolite-wave-bg {
+  background-image:
+    radial-gradient(ellipse 68% 48% at 15% 48%, rgba(255, 255, 255, 0.95) 0%, rgba(203, 213, 225, 0.35) 45%, transparent 74%),
+    radial-gradient(ellipse 58% 46% at 85% 68%, rgba(255, 255, 255, 0.9) 0%, rgba(148, 163, 184, 0.28) 45%, transparent 74%),
+    radial-gradient(ellipse 50% 30% at 50% 0%, rgba(255, 255, 255, 0.85) 0%, transparent 65%),
+    linear-gradient(134deg, transparent 26%, rgba(15, 23, 42, 0.03) 42%, rgba(255, 255, 255, 0.7) 44%, transparent 56%);
+}
+
 /* Global Glass Card */
 .pf-card {
   background: var(--surface-glass);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   transition: border-color var(--transition-base), background-color var(--transition-base), box-shadow var(--transition-base);
 }
 
+html:not(.dark) .pf-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 14px 36px -14px rgba(15, 23, 42, 0.10);
+}
+
 .pf-card:hover {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--border-glow);
 }
 
 .pf-surface {
@@ -102,25 +153,39 @@
   border: 1px solid var(--border-glow);
   color: var(--text-primary);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   transition: all var(--transition-base);
 }
 
+html:not(.dark) .pf-btn-primary {
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 14px -4px rgba(15, 23, 42, 0.12);
+}
+
 .pf-btn-primary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
   border-color: rgba(255, 255, 255, 0.55);
   box-shadow: var(--shadow-glow);
 }
 
+html:not(.dark) .pf-btn-primary:hover:not(:disabled) {
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.45);
+}
+
 .pf-btn-ghost {
   border-radius: var(--radius-pill);
-  background: transparent;
+  background: var(--surface-glass);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   transition: all var(--transition-base);
 }
 
 .pf-btn-ghost:hover:not(:disabled) {
-  background: var(--surface-glass);
+  background: var(--surface-glass-hover);
   border-color: var(--border-glow);
   color: var(--text-primary);
 }
@@ -205,6 +270,17 @@
   animation: rotateGlow 4s linear infinite;
 }
 
+html:not(.dark) .glow-input-wrap {
+  background: conic-gradient(
+    from var(--glow-angle),
+    rgba(15, 23, 42, 0.55) 0deg,
+    rgba(148, 163, 184, 0.3) 90deg,
+    rgba(15, 23, 42, 0.5) 180deg,
+    rgba(226, 232, 240, 0.5) 270deg,
+    rgba(15, 23, 42, 0.55) 360deg
+  );
+}
+
 .glow-input-wrap::before {
   content: '';
   position: absolute;
@@ -229,6 +305,19 @@
   background: #0a0a0c;
   border-radius: var(--radius-pill);
   width: 100%;
+}
+
+html:not(.dark) .glow-input-inner {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+/* Light mode text-white safety mapping inside glass surfaces */
+html:not(.dark) .text-white {
+  color: var(--text-primary);
+}
+html:not(.dark) .bg-white {
+  background-color: #0A0A0A;
+  color: #FFFFFF;
 }
 
 /* Subtle fade/slide-up motion */
@@ -267,9 +356,9 @@
   background: var(--bg-primary);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(128, 128, 128, 0.3);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(128, 128, 128, 0.5);
 }

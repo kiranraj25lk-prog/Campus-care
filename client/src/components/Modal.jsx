@@ -31,7 +31,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
 
       <div className="flex min-h-full items-center justify-center p-4 sm:p-6">
         <div
-          className={`relative w-full ${maxWidth} transform pf-card bg-[#0F0F0F]/95 shadow-[0_24px_64px_rgba(0,0,0,0.85)] transition-all z-10`}
+          className={`relative w-full ${maxWidth} transform pf-card bg-[var(--surface-card)] shadow-[0_24px_64px_rgba(0,0,0,0.45)] transition-all z-10`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
