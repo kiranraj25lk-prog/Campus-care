@@ -38,7 +38,7 @@ function RoleLoginCard({
           </div>
         )}
 
-        <form onSubmit={onSubmit} className="space-y-5">
+        <form onSubmit={onSubmit} noValidate className="space-y-5 relative z-10">
           <div className="glow-input-wrap">
             <div className="glow-input-inner px-5 py-2.5">
               <label className="block text-[11px] font-medium text-[var(--text-muted)] leading-none mb-1">
@@ -46,11 +46,16 @@ function RoleLoginCard({
               </label>
               <input
                 type="email"
+                inputMode="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
                 required
-                className="w-full bg-transparent text-sm text-white placeholder-[var(--text-muted)] outline-none"
+                className="w-full bg-transparent text-base sm:text-sm text-white placeholder-[var(--text-muted)] outline-none"
               />
             </div>
           </div>
@@ -62,11 +67,15 @@ function RoleLoginCard({
               </label>
               <input
                 type="password"
+                autoComplete="current-password"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
                 required
-                className="w-full bg-transparent text-sm text-white placeholder-[var(--text-muted)] outline-none tracking-wider"
+                className="w-full bg-transparent text-base sm:text-sm text-white placeholder-[var(--text-muted)] outline-none tracking-wider"
               />
             </div>
           </div>
@@ -74,7 +83,7 @@ function RoleLoginCard({
           <button
             type="submit"
             disabled={submitting}
-            className="pf-btn-primary w-full py-3 px-6 text-sm font-medium inline-flex items-center justify-center gap-2 disabled:opacity-50"
+            className="pf-btn-primary relative z-10 touch-manipulation cursor-pointer w-full min-h-[48px] py-3 px-6 text-sm font-medium inline-flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <span>{submitting ? 'Logging in...' : 'Login'}</span>
             <ArrowRight className="w-4 h-4" />

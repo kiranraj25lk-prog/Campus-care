@@ -54,14 +54,23 @@ export function AuthProvider({ children }) {
 
     initSession();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
-        const merged = await buildUserWithProfile(session.user);
-        if (active) setUser(merged);
+        // Defer profile query outside the auth lock callback to prevent mobile browser deadlocks
+        setTimeout(async () => {
+          try {
+            const merged = await buildUserWithProfile(session.user);
+            if (active) setUser(merged);
+          } catch (err) {
+            console.error('Profile sync error:', err);
+          } finally {
+            if (active) setLoading(false);
+          }
+        }, 0);
       } else if (active) {
         setUser(null);
+        setLoading(false);
       }
-      if (active) setLoading(false);
     });
 
     return () => {
@@ -72,7 +81,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
+      email: email.trim().toLowerCase(),
       password
     });
 

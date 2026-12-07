@@ -100,11 +100,16 @@ function SignupBoard({
             <input
               type="email"
               name="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               value={form.email}
               onChange={handleChange}
               placeholder="Enter your email"
               required
-              className="w-full bg-transparent text-sm text-white placeholder-[var(--text-muted)] outline-none"
+              className="w-full bg-transparent text-base sm:text-sm text-white placeholder-[var(--text-muted)] outline-none"
             />
           </div>
         </div>
@@ -226,7 +231,7 @@ function SignupBoard({
         <button
           type="submit"
           disabled={submitting}
-          className="pf-btn-primary w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-6 text-sm font-medium disabled:opacity-50"
+          className="pf-btn-primary relative z-10 touch-manipulation cursor-pointer w-full min-h-[48px] mt-2 inline-flex items-center justify-center gap-2 py-3 px-6 text-sm font-medium disabled:opacity-50"
         >
           <span>{submitting ? 'Creating Account...' : 'Create Account'}</span>
           <ArrowRight className="w-4 h-4" />
