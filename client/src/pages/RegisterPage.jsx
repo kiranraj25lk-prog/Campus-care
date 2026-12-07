@@ -292,16 +292,18 @@ export default function RegisterPage() {
 
     setSubmitting(true);
     try {
-      await register({
+      const res = await register({
         name: form.name,
         email: form.email,
-        password: form.password,
-        role,
-        branch: role === 'staff' ? form.division : form.branch,
-        semester: role === 'staff' ? form.designation : form.semester
+        password: form.password
       });
-      showToast('Account created successfully!', 'success');
-      navigate(role === 'staff' ? '/admin/dashboard' : '/student/dashboard');
+      if (res.session) {
+        showToast('Account created successfully!', 'success');
+        navigate(res.user?.role === 'admin' ? '/admin/dashboard' : '/student/dashboard');
+      } else {
+        showToast('Account created! Please check your email to confirm, then sign in.', 'success');
+        navigate('/login');
+      }
     } catch (err) {
       setError(err.message || 'Registration failed.');
     } finally {

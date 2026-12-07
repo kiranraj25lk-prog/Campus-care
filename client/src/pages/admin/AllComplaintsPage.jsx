@@ -1,211 +1,117 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import Topbar from '../../components/Topbar';
 import StatusBadge from '../../components/StatusBadge';
-import PriorityBadge from '../../components/PriorityBadge';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
-import StarRating from '../../components/StarRating';
 import {
-  FileText,
   Search,
   Filter,
-  UserCheck,
-  Eye,
-  CheckCircle2,
-  Clock,
-  RefreshCw,
-  Building2,
-  User,
-  Mail,
-  Calendar,
-  MessageSquare,
-  AlertTriangle,
-  Save,
-  Check,
-  Trash2,
   Download,
   FileSpreadsheet,
-  FileDown,
-  EyeOff,
-  Flame,
-  Star,
-  ExternalLink,
-  X
+  Save,
+  AlertCircle,
+  Edit3
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { api } from '../../api/client';
+import { supabase } from '../../lib/supabase';
+import {
+  COMPLAINT_CATEGORIES,
+  STATUS_OPTIONS,
+  fetchAllComplaintsWithProfiles,
+  formatCategoryLabel,
+  formatDate,
+  formatShortId,
+  formatStatusLabel
+} from '../../lib/complaintHelpers';
 import { useToast } from '../../context/ToastContext';
 
 export default function AllComplaintsPage() {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [complaints, setComplaints] = useState([]);
-  const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   // Filters
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [categoryFilter, setCategoryFilter] = useState('All');
-  const [priorityFilter, setPriorityFilter] = useState('All');
-  const [deptFilter, setDeptFilter] = useState('All');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
 
-  // Manage Modal State
+  // Detail & Update Modal
   const [selectedComplaint, setSelectedComplaint] = useState(null);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [assignModalOpen, setAssignModalOpen] = useState(false);
-  const [enlargedImage, setEnlargedImage] = useState(null);
-
-  // Edit State inside modal
-  const [editStatus, setEditStatus] = useState('Pending');
-  const [editDeptId, setEditDeptId] = useState('');
-  const [editAssignedTo, setEditAssignedTo] = useState('');
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [editStatus, setEditStatus] = useState('pending');
   const [editRemarks, setEditRemarks] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // Quick Assign form state
-  const [assignComplaintId, setAssignComplaintId] = useState('');
-  const [quickDeptId, setQuickDeptId] = useState('');
-  const [quickAssignedTo, setQuickAssignedTo] = useState('');
-  const [quickRemarks, setQuickRemarks] = useState('');
-
   const { showToast } = useToast();
 
-  const categories = [
-    'All',
-    'Classroom',
-    'Hostel',
-    'Wi-Fi/Network',
-    'Lab',
-    'Canteen',
-    'Electrical',
-    'Plumbing',
-    'Academic/Faculty',
-    'Other'
-  ];
-
-  const statuses = ['All', 'Pending', 'In Progress', 'Resolved', 'Escalated'];
-
-  const fetchComplaints = async () => {
+  const loadComplaints = async () => {
     try {
       setLoading(true);
-      const queryParams = new URLSearchParams();
-      if (search) queryParams.append('search', search);
-      if (statusFilter !== 'All') queryParams.append('status', statusFilter);
-      if (categoryFilter !== 'All') queryParams.append('category', categoryFilter);
-      if (priorityFilter !== 'All') queryParams.append('priority', priorityFilter);
-      if (deptFilter !== 'All') queryParams.append('department_id', deptFilter);
-      if (startDate) queryParams.append('start_date', startDate);
-      if (endDate) queryParams.append('end_date', endDate);
-      if (sortBy) queryParams.append('sort', sortBy);
-
-      const data = await api.get(`/complaints?${queryParams.toString()}`);
-      setComplaints(data || []);
-      setCurrentPage(1);
+      setError('');
+      const rows = await fetchAllComplaintsWithProfiles();
+      setComplaints(rows);
     } catch (err) {
       console.error('Failed to load complaints:', err);
-      showToast('Failed to load complaints.', 'error');
+      setError(err.message || 'Could not fetch complaints from Supabase.');
     } finally {
       setLoading(false);
     }
   };
 
-  const fetchDepartments = async () => {
-    try {
-      const depts = await api.get('/departments');
-      setDepartments(depts || []);
-    } catch (err) {
-      console.error('Failed to load departments:', err);
-    }
-  };
-
   useEffect(() => {
-    fetchDepartments();
+    loadComplaints();
   }, []);
 
   useEffect(() => {
-    fetchComplaints();
-  }, [statusFilter, categoryFilter, priorityFilter, deptFilter, startDate, endDate, sortBy]);
-
-  // Handle URL params for direct opening (e.g. ?id=C1002 or ?action=assign)
-  useEffect(() => {
     const directId = searchParams.get('id');
-    const action = searchParams.get('action');
-
-    if (directId) {
-      handleOpenManage(directId);
-    } else if (action === 'assign') {
-      setAssignModalOpen(true);
+    if (directId && complaints.length > 0) {
+      const match = complaints.find((c) => String(c.id) === String(directId));
+      if (match) {
+        openComplaintModal(match);
+        setSearchParams({});
+      }
     }
-  }, [searchParams]);
+  }, [searchParams, complaints]);
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    fetchComplaints();
+  const openComplaintModal = (complaint) => {
+    setSelectedComplaint(complaint);
+    setEditStatus(complaint.status || 'pending');
+    setEditRemarks(complaint.admin_remarks || '');
+    setDetailModalOpen(true);
   };
 
-  const clearAllFilters = () => {
-    setSearch('');
-    setStatusFilter('All');
-    setCategoryFilter('All');
-    setPriorityFilter('All');
-    setDeptFilter('All');
-    setStartDate('');
-    setEndDate('');
-    setSortBy('newest');
-  };
-
-  const handleOpenManage = async (id) => {
-    try {
-      const full = await api.get(`/complaints/${id}`);
-      setSelectedComplaint(full);
-      setEditStatus(full.status);
-      setEditDeptId(full.department_id || '');
-      setEditAssignedTo(full.assigned_to || '');
-      setEditRemarks(full.admin_remarks || '');
-      setModalOpen(true);
-    } catch (err) {
-      showToast('Could not load complaint details.', 'error');
-    }
-  };
-
-  const handleSaveManage = async (e) => {
+  const handleSaveUpdate = async (e) => {
     e.preventDefault();
     if (!selectedComplaint) return;
 
     setSaving(true);
     try {
-      // 1. Update status and remarks
-      await api.put(`/complaints/${selectedComplaint.id}/status`, {
-        status: editStatus,
-        admin_remarks: editRemarks
-      });
-
-      // 2. Update reassignment if department changed
-      if (editDeptId && Number(editDeptId) !== selectedComplaint.department_id) {
-        await api.put(`/complaints/${selectedComplaint.id}/assign`, {
-          department_id: Number(editDeptId),
-          assigned_to: editAssignedTo,
+      const updatedAt = new Date().toISOString();
+      const { error: updateErr } = await supabase
+        .from('complaints')
+        .update({
+          status: editStatus,
           admin_remarks: editRemarks,
-          status: editStatus
-        });
-      }
+          updated_at: updatedAt
+        })
+        .eq('id', selectedComplaint.id);
 
-      showToast(`Complaint ${selectedComplaint.id} updated successfully.`, 'success');
-      setModalOpen(false);
-      fetchComplaints();
+      if (updateErr) throw updateErr;
+
+      showToast(`Complaint #${formatShortId(selectedComplaint.id)} updated.`, 'success');
+      setDetailModalOpen(false);
+      await loadComplaints();
     } catch (err) {
       showToast(err.message || 'Failed to update complaint.', 'error');
     } finally {
@@ -213,154 +119,82 @@ export default function AllComplaintsPage() {
     }
   };
 
-  const handleQuickAssign = async (e) => {
-    e.preventDefault();
-    if (!assignComplaintId.trim() || !quickDeptId) {
-      showToast('Please specify a complaint ID and department.', 'error');
-      return;
-    }
-
-    try {
-      await api.put(`/complaints/${assignComplaintId.trim().toUpperCase()}/assign`, {
-        department_id: Number(quickDeptId),
-        assigned_to: quickAssignedTo,
-        admin_remarks: quickRemarks
-      });
-      showToast(`Assigned ${assignComplaintId} successfully.`, 'success');
-      setAssignModalOpen(false);
-      setAssignComplaintId('');
-      setQuickDeptId('');
-      setQuickAssignedTo('');
-      setQuickRemarks('');
-      fetchComplaints();
-    } catch (err) {
-      showToast(err.message || 'Failed to assign complaint.', 'error');
-    }
-  };
-
-  const handleDeleteComplaint = async (id) => {
-    if (!window.confirm(`Are you sure you want to delete complaint ${id}? This action is irreversible.`)) return;
-    try {
-      await api.delete(`/complaints/${id}`);
-      showToast(`Complaint ${id} removed.`, 'info');
-      setComplaints(prev => prev.filter(c => c.id !== id));
-      if (selectedComplaint?.id === id) {
-        setModalOpen(false);
+  const filteredComplaints = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = complaints.filter((c) => {
+      if (statusFilter !== 'all' && c.status !== statusFilter) return false;
+      if (categoryFilter !== 'all' && c.category !== categoryFilter) return false;
+      if (q) {
+        const match =
+          (c.title || '').toLowerCase().includes(q) ||
+          (c.description || '').toLowerCase().includes(q) ||
+          (c.student_name || '').toLowerCase().includes(q) ||
+          String(c.id).toLowerCase().includes(q);
+        if (!match) return false;
       }
-    } catch (err) {
-      showToast(err.message || 'Failed to delete complaint.', 'error');
+      return true;
+    });
+
+    if (sortBy === 'oldest') {
+      return [...list].reverse();
     }
+    return list;
+  }, [complaints, search, statusFilter, categoryFilter, sortBy]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter, categoryFilter, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredComplaints.length / pageSize));
+  const paginatedComplaints = filteredComplaints.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
+
+  const handleExportExcel = () => {
+    const exportData = filteredComplaints.map((c) => ({
+      ID: formatShortId(c.id),
+      Title: c.title,
+      Category: formatCategoryLabel(c.category),
+      Status: formatStatusLabel(c.status),
+      Student: c.student_name || 'Student',
+      Remarks: c.admin_remarks || '',
+      Created: formatDate(c.created_at)
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Complaints');
+    XLSX.writeFile(wb, `CampusCare_Complaints_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    showToast('Excel report downloaded.', 'success');
   };
 
-  const handleTriggerEscalationCheck = async () => {
-    try {
-      const res = await api.post('/complaints/check-escalations', {});
-      showToast(
-        `SLA audit complete: ${res.result?.escalatedCount || 0} complaint(s) escalated.`,
-        'info'
-      );
-      fetchComplaints();
-    } catch (err) {
-      showToast('Failed to execute escalation audit.', 'error');
-    }
+  const handleExportPDF = () => {
+    const doc = new jsPDF('landscape');
+    doc.setFontSize(16);
+    doc.text('CampusCare - Complaints Report', 14, 18);
+    doc.setFontSize(10);
+    doc.text(`Generated: ${new Date().toLocaleDateString()} | Total Records: ${filteredComplaints.length}`, 14, 25);
+
+    const rows = filteredComplaints.map((c) => [
+      formatShortId(c.id),
+      (c.title || '').slice(0, 40),
+      formatCategoryLabel(c.category),
+      formatStatusLabel(c.status),
+      c.student_name || 'Student',
+      formatDate(c.created_at)
+    ]);
+
+    autoTable(doc, {
+      startY: 32,
+      head: [['ID', 'Title', 'Category', 'Status', 'Student', 'Date']],
+      body: rows,
+      styles: { fontSize: 8 }
+    });
+
+    doc.save(`CampusCare_Complaints_${new Date().toISOString().slice(0, 10)}.pdf`);
+    showToast('PDF report downloaded.', 'success');
   };
-
-  // EXPORT TO EXCEL (.xlsx)
-  const exportToExcel = () => {
-    try {
-      const dataToExport = complaints.map(c => ({
-        'Ticket ID': c.id,
-        'Title': c.title,
-        'Category': c.category,
-        'Priority': c.priority,
-        'Status': c.status,
-        'Assigned Authority': c.assigned_to || 'N/A',
-        'Department': c.department_name || 'N/A',
-        'Date Lodged': c.created_at,
-        'Last Updated': c.updated_at || c.created_at,
-        'Student Name': c.is_anonymous ? 'Anonymous Student' : c.student_name,
-        'Student Email': c.is_anonymous ? 'Protected (Anonymous)' : c.student_email,
-        'Student Branch': c.is_anonymous ? 'Confidential' : c.student_branch,
-        'Admin Remarks': c.admin_remarks || 'None',
-        'Feedback Rating': c.feedback_rating ? `${c.feedback_rating}/5` : 'Unrated',
-        'Feedback Comment': c.feedback_comment || 'None'
-      }));
-
-      const worksheet = XLSX.utils.json_to_sheet(dataToExport);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Complaints');
-
-      // Set column widths
-      worksheet['!cols'] = [
-        { wch: 10 }, { wch: 30 }, { wch: 15 }, { wch: 10 }, { wch: 12 },
-        { wch: 20 }, { wch: 25 }, { wch: 12 }, { wch: 12 }, { wch: 20 },
-        { wch: 25 }, { wch: 20 }, { wch: 30 }, { wch: 12 }, { wch: 30 }
-      ];
-
-      XLSX.writeFile(workbook, `campuscare_complaints_${Date.now()}.xlsx`);
-      showToast('Excel report (.xlsx) downloaded successfully!', 'success');
-    } catch (err) {
-      console.error('Export Excel error:', err);
-      showToast('Failed to export Excel report.', 'error');
-    }
-  };
-
-  // EXPORT TO PDF
-  const exportToPDF = () => {
-    try {
-      const doc = new jsPDF('landscape');
-
-      // Title & Header
-      doc.setFontSize(16);
-      doc.setTextColor(11, 31, 58); // navy
-      doc.text('CampusCare — College Grievance Redressal Audit Report', 14, 15);
-
-      doc.setFontSize(9);
-      doc.setTextColor(100, 116, 139);
-      doc.text(`Generated on: ${new Date().toLocaleString()} | Total Tickets in Report: ${complaints.length}`, 14, 22);
-
-      const tableRows = complaints.map(c => [
-        c.id,
-        c.title.length > 30 ? c.title.substring(0, 30) + '...' : c.title,
-        c.category,
-        c.priority,
-        c.status,
-        c.assigned_to || c.department_name || 'Admin',
-        c.created_at,
-        c.is_anonymous ? 'Anonymous' : c.student_name,
-        c.feedback_rating ? `${c.feedback_rating}★` : '—'
-      ]);
-
-      autoTable(doc, {
-        head: [['ID', 'Title', 'Category', 'Priority', 'Status', 'Assigned To', 'Date', 'Student', 'Rating']],
-        body: tableRows,
-        startY: 26,
-        theme: 'striped',
-        styles: { fontSize: 8, cellPadding: 2.5 },
-        headStyles: { fillColor: [29, 99, 233], textColor: [255, 255, 255], fontStyle: 'bold' }
-      });
-
-      doc.save(`campuscare_complaints_${Date.now()}.pdf`);
-      showToast('PDF report downloaded successfully!', 'success');
-    } catch (err) {
-      console.error('Export PDF error:', err);
-      showToast('Failed to export PDF report.', 'error');
-    }
-  };
-
-  // Pagination slicing
-  const totalPages = Math.ceil(complaints.length / pageSize) || 1;
-  const paginatedComplaints = complaints.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  const hasActiveFilters =
-    search ||
-    statusFilter !== 'All' ||
-    categoryFilter !== 'All' ||
-    priorityFilter !== 'All' ||
-    deptFilter !== 'All' ||
-    startDate ||
-    endDate ||
-    sortBy !== 'newest';
 
   return (
     <div className="min-h-screen flex portfolite-wave-bg text-white transition-colors">
@@ -369,717 +203,272 @@ export default function AllComplaintsPage() {
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar
           onToggleMobileSidebar={() => setMobileOpen(true)}
-          pageTitle="Complaints Management Desk"
+          pageTitle="All Complaints"
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1200px] w-full mx-auto space-y-6">
-          {/* Header Row & Quick Actions */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pf-card pf-fade-up p-5 border border-white/15 ">
+          {/* Header & Exports */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-white tracking-tight">
-                Institutional Grievance Repository
+              <h2 className="text-xl font-medium text-white tracking-tight">
+                All Campus Complaints
               </h2>
-              <p className="text-xs text-neutral-400 mt-0.5">
-                Monitor tickets, reassign departments, provide audit remarks, and export records
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                Review student complaints, update status, and add administrative remarks
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <button
-                onClick={handleTriggerEscalationCheck}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-orange-700 dark:text-orange-300 bg-orange-50 dark:bg-orange-950/50 border border-orange-200 dark:border-orange-800 hover:bg-orange-100 transition-colors"
-                title="Audit unresolved tickets and escalate older complaints"
+                type="button"
+                onClick={handleExportExcel}
+                className="pf-btn-ghost inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium"
               >
-                <Flame className="w-3.5 h-3.5" />
-                SLA Audit
+                <FileSpreadsheet className="w-4 h-4" />
+                Excel
               </button>
-
               <button
-                onClick={exportToExcel}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors"
+                type="button"
+                onClick={handleExportPDF}
+                className="pf-btn-ghost inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5" />
-                Excel (.xlsx)
-              </button>
-
-              <button
-                onClick={exportToPDF}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 transition-colors"
-              >
-                <FileDown className="w-3.5 h-3.5" />
-                PDF Report
-              </button>
-
-              <button
-                onClick={() => setAssignModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold pf-btn-primary shadow-sm transition-colors"
-              >
-                <UserCheck className="w-4 h-4" />
-                Quick Assign
+                <Download className="w-4 h-4" />
+                PDF
               </button>
             </div>
           </div>
 
-          {/* Search & Comprehensive Filters Panel */}
-          <div className="pf-card pf-fade-up p-5 border border-white/15  space-y-4">
-            <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          {error && (
+            <div className="p-4 rounded-[20px] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-center gap-2.5 text-xs text-[var(--status-error-text)]">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* Filters */}
+          <div className="pf-card p-5 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="relative">
+                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by ID (C1005), student name, title, category, authority, or keywords..."
-                  className="w-full pl-9 pr-4 py-2.5 rounded-full border border-white/15 text-xs sm:text-sm bg-white/[0.06] text-white focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors"
+                  placeholder="Search title, student, or ID..."
+                  className="pf-input w-full pl-9 pr-4 py-2 text-xs"
                 />
               </div>
 
-              <div className="flex items-center gap-2">
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="px-3 py-2.5 rounded-full border border-white/15 text-xs sm:text-sm bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
-                >
-                  <option value="newest">Sort: Newest First</option>
-                  <option value="oldest">Sort: Oldest First</option>
-                </select>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="pf-input px-3.5 py-2 text-xs"
+              >
+                <option value="all" className="bg-[var(--surface-card)] text-[var(--text-primary)]">All Statuses</option>
+                {STATUS_OPTIONS.map((s) => (
+                  <option key={s.value} value={s.value} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
+                    {s.label}
+                  </option>
+                ))}
+              </select>
 
-                <button
-                  type="submit"
-                  className="px-4 py-2.5 rounded-full pf-btn-primary font-medium text-xs sm:text-sm transition-colors shrink-0"
-                >
-                  Filter
-                </button>
-              </div>
-            </form>
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="pf-input px-3.5 py-2 text-xs"
+              >
+                <option value="all" className="bg-[var(--surface-card)] text-[var(--text-primary)]">All Categories</option>
+                {COMPLAINT_CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
+                    {c.label}
+                  </option>
+                ))}
+              </select>
 
-            {/* Filter Dropdowns Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-3 border-t border-white/10 text-xs">
-              {/* Status */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
-                  Status
-                </label>
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
-                >
-                  {statuses.map(s => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Category */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
-                  Category
-                </label>
-                <select
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
-                >
-                  {categories.map(c => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Priority */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
-                  Priority
-                </label>
-                <select
-                  value={priorityFilter}
-                  onChange={(e) => setPriorityFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
-                >
-                  <option value="All">All Priorities</option>
-                  <option value="Low">Low</option>
-                  <option value="Medium">Medium</option>
-                  <option value="High">High</option>
-                </select>
-              </div>
-
-              {/* Department */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
-                  Department
-                </label>
-                <select
-                  value={deptFilter}
-                  onChange={(e) => setDeptFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
-                >
-                  <option value="All" className="bg-[var(--surface-card)] text-[var(--text-primary)]">All Departments</option>
-                  {departments.map(d => (
-                    <option key={d.id} value={d.id} className="bg-[var(--surface-card)] text-[var(--text-primary)]">{d.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Start Date */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
-                  From Date
-                </label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
-                />
-              </div>
-
-              {/* End Date */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
-                  To Date
-                </label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
-                />
-              </div>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="pf-input px-3.5 py-2 text-xs"
+              >
+                <option value="newest" className="bg-[var(--surface-card)] text-[var(--text-primary)]">Newest First</option>
+                <option value="oldest" className="bg-[var(--surface-card)] text-[var(--text-primary)]">Oldest First</option>
+              </select>
             </div>
 
-            {hasActiveFilters && (
-              <div className="flex items-center justify-between pt-2">
-                <span className="text-xs text-neutral-400">
-                  Filtered to <strong>{complaints.length}</strong> complaints
+            {(search || statusFilter !== 'all' || categoryFilter !== 'all') && (
+              <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)] text-xs">
+                <span className="text-[var(--text-muted)] flex items-center gap-1.5">
+                  <Filter className="w-3.5 h-3.5" />
+                  Showing {filteredComplaints.length} of {complaints.length} complaints
                 </span>
                 <button
                   type="button"
-                  onClick={clearAllFilters}
-                  className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1"
+                  onClick={() => {
+                    setSearch('');
+                    setStatusFilter('all');
+                    setCategoryFilter('all');
+                    setSortBy('newest');
+                  }}
+                  className="text-white hover:underline"
                 >
-                  <X className="w-3.5 h-3.5" />
-                  Clear Filters
+                  Clear filters
                 </button>
               </div>
             )}
           </div>
 
-          {/* Table Container */}
-          <div className="pf-card pf-fade-up border border-white/15  overflow-hidden">
-            {loading ? (
-              <div className="py-20 flex flex-col items-center justify-center text-neutral-400 text-sm">
-                <div className="w-8 h-8 border-3 border-white border-t-transparent rounded-full animate-spin mb-3" />
-                <span>Loading complaints repository...</span>
-              </div>
-            ) : paginatedComplaints.length === 0 ? (
-              <div className="py-20 px-4 text-center">
-                <div className="w-16 h-16 rounded-full bg-white/[0.08] text-[var(--text-muted)] flex items-center justify-center mx-auto mb-4">
-                  <FileText className="w-8 h-8" />
-                </div>
-                <h3 className="text-base font-bold text-white mb-1">
-                  No Complaints Found
-                </h3>
-                <p className="text-xs text-neutral-400 max-w-sm mx-auto mb-5">
-                  No grievances match your search and filter parameters. Try clearing some criteria.
-                </p>
-                <button
-                  onClick={clearAllFilters}
-                  className="px-4 py-2 rounded-full text-xs font-semibold bg-white/[0.08] hover:bg-white/[0.14] text-neutral-200 transition-colors"
-                >
-                  Reset All Filters
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-white/[0.04] text-neutral-300 font-bold uppercase tracking-wider border-b border-white/15 select-none">
-                      <tr>
-                        <th className="py-3 px-4">Ticket</th>
-                        <th className="py-3 px-4">Title</th>
-                        <th className="py-3 px-4">Complainant</th>
-                        <th className="py-3 px-4">Category</th>
-                        <th className="py-3 px-4">Assigned Authority</th>
-                        <th className="py-3 px-4 text-center">Priority</th>
-                        <th className="py-3 px-4 text-center">Status</th>
-                        <th className="py-3 px-4 text-center">Date</th>
-                        <th className="py-3 px-4 text-center">Rating</th>
-                        <th className="py-3 px-4 text-right">Action</th>
+          {/* Complaints Table */}
+          <div className="pf-card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-white/[0.03] text-[var(--text-secondary)] font-medium uppercase tracking-wider border-b border-[var(--border-subtle)] select-none">
+                  <tr>
+                    <th className="py-3.5 px-4">ID</th>
+                    <th className="py-3.5 px-4">Title</th>
+                    <th className="py-3.5 px-4">Category</th>
+                    <th className="py-3.5 px-4">Student</th>
+                    <th className="py-3.5 px-4 text-center">Status</th>
+                    <th className="py-3.5 px-4 text-right">Date</th>
+                    <th className="py-3.5 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={7} className="py-12 text-center text-xs text-[var(--text-muted)]">
+                        Loading complaints...
+                      </td>
+                    </tr>
+                  ) : paginatedComplaints.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-12 text-center text-xs text-[var(--text-muted)]">
+                        No complaints found.
+                      </td>
+                    </tr>
+                  ) : (
+                    paginatedComplaints.map((c) => (
+                      <tr
+                        key={c.id}
+                        className="hover:bg-white/[0.04] transition-colors cursor-pointer"
+                        onClick={() => openComplaintModal(c)}
+                      >
+                        <td className="py-3.5 px-4 font-mono font-semibold text-white whitespace-nowrap">
+                          #{formatShortId(c.id)}
+                        </td>
+                        <td className="py-3.5 px-4 max-w-xs">
+                          <span className="font-medium text-white line-clamp-1">
+                            {c.title}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4">{formatCategoryLabel(c.category)}</td>
+                        <td className="py-3.5 px-4">{c.student_name || 'Student'}</td>
+                        <td className="py-3.5 px-4 text-center">
+                          <StatusBadge status={c.status} />
+                        </td>
+                        <td className="py-3.5 px-4 text-right text-[var(--text-muted)] whitespace-nowrap">
+                          {formatDate(c.created_at)}
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openComplaintModal(c);
+                            }}
+                            className="pf-btn-ghost inline-flex items-center gap-1 px-3 py-1 text-xs"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            Update
+                          </button>
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/10/60 text-neutral-300">
-                      {paginatedComplaints.map((c) => (
-                        <tr
-                          key={c.id}
-                          className="hover:bg-white/[0.04]/80 dark:hover:bg-white/[0.06]/40 transition-colors cursor-pointer"
-                          onClick={() => handleOpenManage(c.id)}
-                        >
-                          <td className="py-3 px-4 font-mono font-bold text-neutral-200 whitespace-nowrap">
-                            {c.id}
-                          </td>
-                          <td className="py-3 px-4 max-w-xs">
-                            <span className="font-semibold text-white line-clamp-1">
-                              {c.title}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4">
-                            {c.is_anonymous === 1 ? (
-                              <span className="inline-flex items-center gap-1 font-semibold text-neutral-400 bg-white/[0.08] px-2 py-0.5 rounded text-[11px]">
-                                <EyeOff className="w-3 h-3 text-[var(--text-muted)]" />
-                                Anonymous Student
-                              </span>
-                            ) : (
-                              <div>
-                                <span className="font-medium text-white block">
-                                  {c.student_name || 'Student'}
-                                </span>
-                                <span className="text-[10px] text-[var(--text-muted)] block truncate max-w-[140px]">
-                                  {c.student_email}
-                                </span>
-                              </div>
-                            )}
-                          </td>
-                          <td className="py-3 px-4 font-medium">
-                            {c.category}
-                          </td>
-                          <td className="py-3 px-4 text-neutral-400">
-                            <span className="font-medium text-white  block">
-                              {c.assigned_to || 'Admin'}
-                            </span>
-                            <span className="text-[10px] text-[var(--text-muted)] block">
-                              {c.department_name || 'General'}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <PriorityBadge priority={c.priority} />
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <StatusBadge status={c.status} />
-                          </td>
-                          <td className="py-3 px-4 text-center text-neutral-400 whitespace-nowrap">
-                            {c.created_at}
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            {c.feedback_rating ? (
-                              <span className="inline-flex items-center gap-0.5 font-bold text-amber-500">
-                                <Star className="w-3 h-3 fill-amber-400" />
-                                {c.feedback_rating}.0
-                              </span>
-                            ) : (
-                              <span className="text-[var(--text-muted)]">—</span>
-                            )}
-                          </td>
-                          <td className="py-3 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                            <div className="flex items-center justify-end gap-1.5">
-                              <button
-                                onClick={() => handleOpenManage(c.id)}
-                                className="px-3 py-1 rounded-full text-xs font-semibold text-neutral-200 bg-white/10 hover:bg-white/20 border border-white/15 transition-colors"
-                              >
-                                Manage
-                              </button>
-                              <button
-                                onClick={() => handleDeleteComplaint(c.id)}
-                                className="p-1 rounded-md text-[var(--text-muted)] hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-                                title="Delete ticket"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
 
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  totalItems={complaints.length}
-                  pageSize={pageSize}
-                  onPageChange={setCurrentPage}
-                />
-              </>
-            )}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={filteredComplaints.length}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+            />
           </div>
         </main>
       </div>
 
-      {/* Comprehensive Manage Complaint Modal */}
+      {/* Update Complaint Modal */}
       {selectedComplaint && (
         <Modal
-          isOpen={modalOpen}
-          onClose={() => setModalOpen(false)}
-          title={`Manage Ticket: ${selectedComplaint.id}`}
-          maxWidth="max-w-3xl"
+          isOpen={detailModalOpen}
+          onClose={() => setDetailModalOpen(false)}
+          title={`Manage Complaint #${formatShortId(selectedComplaint.id)}`}
         >
-          <form onSubmit={handleSaveManage} className="space-y-6 text-xs text-neutral-300">
-            {/* Header info */}
-            <div className="p-4 rounded-xl bg-white/[0.04] border border-white/15/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="font-mono font-bold text-sm text-neutral-200">
-                    {selectedComplaint.id}
-                  </span>
-                  <StatusBadge status={selectedComplaint.status} />
-                  <PriorityBadge priority={selectedComplaint.priority} />
-                  {selectedComplaint.is_anonymous === 1 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-white/10 text-neutral-300">
-                      <EyeOff className="w-3 h-3" /> Anonymous
-                    </span>
-                  )}
-                </div>
-                <h4 className="text-base font-bold text-white">
-                  {selectedComplaint.title}
-                </h4>
-                <p className="text-[11px] text-neutral-400 mt-0.5">
-                  Category: <strong>{selectedComplaint.category}</strong> • Submitted: {selectedComplaint.created_at}
-                </p>
+          <form onSubmit={handleSaveUpdate} className="space-y-4 text-xs text-[var(--text-secondary)]">
+            <div className="p-4 rounded-[20px] bg-white/[0.04] border border-[var(--border-subtle)] space-y-2">
+              <div className="flex items-start justify-between gap-3">
+                <h4 className="text-sm font-medium text-white">{selectedComplaint.title}</h4>
+                <StatusBadge status={selectedComplaint.status} />
               </div>
-
-              {/* Student info box */}
-              <div className="p-2.5 rounded-full border border-white/15 bg-white/[0.05] min-w-[200px]">
-                <span className="text-[10px] font-bold uppercase text-[var(--text-muted)] block mb-1">
-                  Complainant Identity
-                </span>
-                {selectedComplaint.is_anonymous === 1 ? (
-                  <span className="font-semibold text-neutral-300 flex items-center gap-1">
-                    <EyeOff className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                    Anonymous Student
-                  </span>
-                ) : (
-                  <div>
-                    <span className="font-bold text-white block">
-                      {selectedComplaint.student_name}
-                    </span>
-                    <span className="text-[10px] text-[var(--text-muted)] block">
-                      {selectedComplaint.student_email}
-                    </span>
-                    <span className="text-[10px] text-neutral-400 block">
-                      {selectedComplaint.student_branch} • {selectedComplaint.student_semester}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Problem narrative */}
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-1.5">
-                Grievance Description
-              </span>
-              <p className="p-4 rounded-xl bg-white/[0.04]/50 border border-white/15 text-neutral-200 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+              <p className="text-[11px] text-[var(--text-muted)]">
+                Submitted by <span className="text-white font-medium">{selectedComplaint.student_name || 'Student'}</span> &bull; {formatCategoryLabel(selectedComplaint.category)} &bull; {formatDate(selectedComplaint.created_at)}
+              </p>
+              <p className="pt-2 border-t border-[var(--border-subtle)] text-white whitespace-pre-wrap">
                 {selectedComplaint.description}
               </p>
             </div>
 
-            {/* Attachments preview */}
-            {selectedComplaint.attachments && selectedComplaint.attachments.length > 0 && (
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-2">
-                  Uploaded Evidence ({selectedComplaint.attachments.length} images)
-                </span>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {selectedComplaint.attachments.map((att, idx) => (
-                    <div
-                      key={att.id || idx}
-                      onClick={() => setEnlargedImage(att.file_path)}
-                      className="group relative cursor-pointer rounded-xl border border-white/15 overflow-hidden bg-white/[0.08] aspect-video flex items-center justify-center hover:opacity-90 transition-opacity"
-                    >
-                      <img
-                        src={att.file_path}
-                        alt={`Attachment ${idx + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-[#0F0F0F]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1">
-                        <ExternalLink className="w-4 h-4" /> View Full
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Status and Department Reassignment Controls */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-white/10">
-              {/* Status Selector */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
-                  Update Status
-                </label>
-                <select
-                  value={editStatus}
-                  onChange={(e) => setEditStatus(e.target.value)}
-                  className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
-                >
-                  <option value="Pending">Pending</option>
-                  <option value="In Progress">In Progress</option>
-                  <option value="Resolved">Resolved</option>
-                  <option value="Escalated">Escalated</option>
-                </select>
-              </div>
-
-              {/* Department Reassign */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
-                  Department
-                </label>
-                <select
-                  value={editDeptId}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setEditDeptId(val);
-                    const matched = departments.find((d) => String(d.id) === String(val));
-                    if (matched?.head_name) {
-                      setEditAssignedTo(matched.head_name);
-                    }
-                  }}
-                  className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
-                >
-                  <option value="" className="bg-[var(--surface-card)] text-[var(--text-primary)]">Select Department...</option>
-                  {departments.map((d) => (
-                    <option key={d.id} value={d.id} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
-                      {d.name} ({d.head_name || 'Designated Lead'})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Authority Reassign */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
-                  Designated Authority
-                </label>
-                <input
-                  type="text"
-                  value={editAssignedTo}
-                  onChange={(e) => setEditAssignedTo(e.target.value)}
-                  placeholder="e.g. Warden, Lab In-charge"
-                  className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
-                />
-              </div>
+            <div>
+              <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+                Status
+              </label>
+              <select
+                value={editStatus}
+                onChange={(e) => setEditStatus(e.target.value)}
+                className="pf-input w-full px-4 py-2.5 text-xs"
+              >
+                {STATUS_OPTIONS.map((s) => (
+                  <option key={s.value} value={s.value} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
+                    {s.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            {/* Official Administrative Remarks */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
-                Official Administrative Remarks (Visible to Student)
+              <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+                Admin Remarks
               </label>
               <textarea
                 rows={3}
                 value={editRemarks}
                 onChange={(e) => setEditRemarks(e.target.value)}
-                placeholder="Enter technician dispatch notes, investigation findings, or resolution explanation..."
-                className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.06] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
+                placeholder="Add resolution notes or official remarks..."
+                className="pf-textarea w-full px-4 py-3 text-xs"
               />
             </div>
 
-            {/* Feedback Rating View if Available */}
-            {selectedComplaint.feedback_rating && (
-              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="font-semibold text-emerald-900 dark:text-emerald-200">
-                    Student Resolution Feedback:
-                  </span>
-                  <StarRating rating={selectedComplaint.feedback_rating} readOnly size="sm" />
-                </div>
-                {selectedComplaint.feedback_comment && (
-                  <p className="text-xs text-emerald-800 dark:text-emerald-300 italic">
-                    "{selectedComplaint.feedback_comment}"
-                  </p>
-                )}
-              </div>
-            )}
-
-            {/* Timeline History */}
-            {selectedComplaint.history && selectedComplaint.history.length > 0 && (
-              <div className="pt-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-2">
-                  Lifecycle Audit History
-                </span>
-                <div className="space-y-2 border-l-2 border-white/15 ml-2 pl-4 max-h-40 overflow-y-auto">
-                  {selectedComplaint.history.map((h) => (
-                    <div key={h.id} className="relative pb-1">
-                      <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-white/20 ring-4 ring-white dark:ring-slate-900" />
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-white">
-                          {h.action} <span className="text-[10px] font-normal text-[var(--text-muted)]">by {h.actor_name}</span>
-                        </span>
-                        <span className="text-[10px] text-[var(--text-muted)]">
-                          {h.created_at}
-                        </span>
-                      </div>
-                      <p className="text-neutral-400 text-[11px] mt-0.5">
-                        {h.remarks}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Modal Actions */}
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
+            <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-[var(--border-subtle)]">
               <button
                 type="button"
-                onClick={() => handleDeleteComplaint(selectedComplaint.id)}
-                className="px-3 py-2 rounded-full text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors flex items-center gap-1.5"
+                onClick={() => setDetailModalOpen(false)}
+                className="pf-btn-ghost px-4 py-2 text-xs font-medium"
               >
-                <Trash2 className="w-4 h-4" />
-                Delete Ticket
+                Cancel
               </button>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-full text-xs font-semibold text-neutral-300 hover:bg-white/[0.08] dark:hover:bg-white/[0.06] transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-bold pf-btn-primary transition-colors disabled:opacity-60 shadow-sm"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  {saving ? 'Saving...' : 'Save Changes'}
-                </button>
-              </div>
+              <button
+                type="submit"
+                disabled={saving}
+                className="pf-btn-primary inline-flex items-center gap-1.5 px-5 py-2 text-xs font-medium disabled:opacity-50"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+              </button>
             </div>
           </form>
         </Modal>
-      )}
-
-      {/* Quick Assign Modal */}
-      <Modal
-        isOpen={assignModalOpen}
-        onClose={() => setAssignModalOpen(false)}
-        title="Assign Complaint to Department"
-        maxWidth="max-w-md"
-      >
-        <form onSubmit={handleQuickAssign} className="space-y-4 text-xs">
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
-              Select Complaint <span className="text-[var(--status-error-text)]">*</span>
-            </label>
-            {complaints.length > 0 && (
-              <select
-                value={assignComplaintId}
-                onChange={(e) => setAssignComplaintId(e.target.value)}
-                className="w-full px-3.5 py-2 mb-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-glass)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-glow)]"
-              >
-                <option value="" className="bg-[var(--surface-card)] text-[var(--text-primary)]">
-                  Choose a complaint ticket...
-                </option>
-                {complaints.map((c) => (
-                  <option key={c.id} value={c.id} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
-                    {c.id} — {c.title.slice(0, 42)}{c.title.length > 42 ? '...' : ''}
-                  </option>
-                ))}
-              </select>
-            )}
-            <input
-              type="text"
-              value={assignComplaintId}
-              onChange={(e) => setAssignComplaintId(e.target.value)}
-              placeholder="Or enter Ticket ID (e.g. C1005)"
-              className="w-full px-3.5 py-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-glass)] text-xs text-[var(--text-primary)] uppercase font-mono focus:outline-none focus:border-[var(--border-glow)]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
-              Assign to Department <span className="text-[var(--status-error-text)]">*</span>
-            </label>
-            <select
-              value={quickDeptId}
-              onChange={(e) => {
-                const val = e.target.value;
-                setQuickDeptId(val);
-                const matched = departments.find((d) => String(d.id) === String(val));
-                if (matched?.head_name) {
-                  setQuickAssignedTo(matched.head_name);
-                }
-              }}
-              className="w-full px-3.5 py-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-glass)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-glow)]"
-            >
-              <option value="" className="bg-[var(--surface-card)] text-[var(--text-primary)]">
-                Select Department...
-              </option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
-                  {d.name} ({d.head_name || 'Designated Lead'})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
-              Designated Authority Title
-            </label>
-            <input
-              type="text"
-              value={quickAssignedTo}
-              onChange={(e) => setQuickAssignedTo(e.target.value)}
-              placeholder="Warden, Lab In-charge, or Department Head"
-              className="w-full px-3.5 py-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-glass)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-glow)]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
-              Assignment Notes / Instructions
-            </label>
-            <textarea
-              rows={2}
-              value={quickRemarks}
-              onChange={(e) => setQuickRemarks(e.target.value)}
-              placeholder="Instructions for the department team..."
-              className="w-full px-3.5 py-2 rounded-[20px] border border-[var(--border-subtle)] bg-[var(--surface-glass)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-glow)]"
-            />
-          </div>
-
-          <div className="pt-2 flex justify-end gap-2 border-t border-[var(--border-subtle)]">
-            <button
-              type="button"
-              onClick={() => setAssignModalOpen(false)}
-              className="pf-btn-ghost px-4 py-2 text-xs font-medium"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="pf-btn-primary px-5 py-2 text-xs font-medium"
-            >
-              Assign to Department
-            </button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* Full-size Image Preview Lightbox */}
-      {enlargedImage && (
-        <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
-          onClick={() => setEnlargedImage(null)}
-        >
-          <div className="relative max-w-4xl max-h-[90vh] overflow-hidden rounded-xl shadow-2xl">
-            <img
-              src={enlargedImage}
-              alt="Enlarged attachment"
-              className="max-w-full max-h-[85vh] object-contain rounded-xl"
-            />
-            <button
-              onClick={() => setEnlargedImage(null)}
-              className="absolute top-3 right-3 p-2 rounded-full bg-[#0F0F0F]/80 text-white hover:bg-[#0F0F0F] transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
       )}
     </div>
   );

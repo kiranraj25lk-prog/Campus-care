@@ -1,202 +1,111 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import Topbar from '../../components/Topbar';
 import StatusBadge from '../../components/StatusBadge';
-import PriorityBadge from '../../components/PriorityBadge';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
-import StarRating from '../../components/StarRating';
 import {
-  FileText,
   Search,
   PlusCircle,
   Eye,
-  Trash2,
-  Building2,
-  Calendar,
   MessageSquare,
   AlertCircle,
-  Filter,
-  X,
-  EyeOff,
-  UserCheck,
-  Star,
-  Clock,
-  Send,
-  ExternalLink
+  Filter
 } from 'lucide-react';
-import { api } from '../../api/client';
-import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
+import { supabase } from '../../lib/supabase';
+import {
+  COMPLAINT_CATEGORIES,
+  STATUS_OPTIONS,
+  formatCategoryLabel,
+  formatDate,
+  formatShortId
+} from '../../lib/complaintHelpers';
 
 export default function MyComplaintsPage() {
+  const { user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [complaints, setComplaints] = useState([]);
-  const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   // Filters
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [categoryFilter, setCategoryFilter] = useState('All');
-  const [deptFilter, setDeptFilter] = useState('All');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 8;
 
-  // Detail Modal State
+  // Detail Modal
   const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
-  const [enlargedImage, setEnlargedImage] = useState(null);
-
-  // Feedback State
-  const [feedbackRating, setFeedbackRating] = useState(5);
-  const [feedbackComment, setFeedbackComment] = useState('');
-  const [submittingFeedback, setSubmittingFeedback] = useState(false);
-
-  const { showToast } = useToast();
-
-  const categories = [
-    'All',
-    'Classroom',
-    'Hostel',
-    'Wi-Fi/Network',
-    'Lab',
-    'Canteen',
-    'Electrical',
-    'Plumbing',
-    'Academic/Faculty',
-    'Other'
-  ];
-
-  const statuses = ['All', 'Pending', 'In Progress', 'Resolved', 'Escalated'];
-
-  const fetchComplaints = async () => {
-    try {
-      setLoading(true);
-      const queryParams = new URLSearchParams();
-      if (search) queryParams.append('search', search);
-      if (statusFilter !== 'All') queryParams.append('status', statusFilter);
-      if (categoryFilter !== 'All') queryParams.append('category', categoryFilter);
-      if (deptFilter !== 'All') queryParams.append('department_id', deptFilter);
-      if (startDate) queryParams.append('start_date', startDate);
-      if (endDate) queryParams.append('end_date', endDate);
-      if (sortBy) queryParams.append('sort', sortBy);
-
-      const data = await api.get(`/complaints?${queryParams.toString()}`);
-      setComplaints(data || []);
-      setCurrentPage(1); // reset to page 1 on filter
-    } catch (err) {
-      console.error('Error fetching complaints:', err);
-      showToast('Could not fetch complaints.', 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchDepartments = async () => {
-    try {
-      const data = await api.get('/departments');
-      setDepartments(data || []);
-    } catch (err) {
-      console.error('Error fetching departments:', err);
-    }
-  };
 
   useEffect(() => {
-    fetchDepartments();
-  }, []);
+    async function fetchComplaints() {
+      if (!user?.id) return;
+      try {
+        setLoading(true);
+        setError('');
+        const { data, error: fetchErr } = await supabase
+          .from('complaints')
+          .select('*')
+          .eq('student_id', user.id)
+          .order('created_at', { ascending: false });
+
+        if (fetchErr) throw fetchErr;
+        setComplaints(data || []);
+      } catch (err) {
+        console.error('Error fetching student complaints:', err);
+        setError(err.message || 'Could not load your complaints.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchComplaints();
+  }, [user?.id]);
+
+  const filteredComplaints = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = complaints.filter((c) => {
+      if (statusFilter !== 'all' && c.status !== statusFilter) return false;
+      if (categoryFilter !== 'all' && c.category !== categoryFilter) return false;
+      if (q) {
+        const match =
+          (c.title || '').toLowerCase().includes(q) ||
+          (c.description || '').toLowerCase().includes(q) ||
+          String(c.id).toLowerCase().includes(q);
+        if (!match) return false;
+      }
+      return true;
+    });
+
+    if (sortBy === 'oldest') {
+      return [...list].reverse();
+    }
+    return list;
+  }, [complaints, search, statusFilter, categoryFilter, sortBy]);
 
   useEffect(() => {
-    fetchComplaints();
-  }, [statusFilter, categoryFilter, deptFilter, startDate, endDate, sortBy]);
+    setCurrentPage(1);
+  }, [search, statusFilter, categoryFilter, sortBy]);
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    fetchComplaints();
-  };
+  const totalPages = Math.max(1, Math.ceil(filteredComplaints.length / pageSize));
+  const paginatedComplaints = filteredComplaints.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
 
   const clearAllFilters = () => {
     setSearch('');
-    setStatusFilter('All');
-    setCategoryFilter('All');
-    setDeptFilter('All');
-    setStartDate('');
-    setEndDate('');
+    setStatusFilter('all');
+    setCategoryFilter('all');
     setSortBy('newest');
   };
-
-  const handleOpenDetail = async (id) => {
-    try {
-      const full = await api.get(`/complaints/${id}`);
-      setSelectedComplaint(full);
-      setFeedbackRating(full.feedback_rating || 5);
-      setFeedbackComment(full.feedback_comment || '');
-      setDetailModalOpen(true);
-    } catch (err) {
-      showToast('Could not load complaint details.', 'error');
-    }
-  };
-
-  const handleDeletePending = async (id) => {
-    if (!window.confirm(`Are you sure you want to withdraw complaint ${id}?`)) return;
-    try {
-      await api.delete(`/complaints/${id}`);
-      showToast(`Complaint ${id} withdrawn.`, 'info');
-      setComplaints(prev => prev.filter(c => c.id !== id));
-      if (selectedComplaint?.id === id) {
-        setDetailModalOpen(false);
-      }
-    } catch (err) {
-      showToast(err.message || 'Failed to withdraw complaint.', 'error');
-    }
-  };
-
-  const handleFeedbackSubmit = async (e) => {
-    e.preventDefault();
-    if (!selectedComplaint) return;
-    setSubmittingFeedback(true);
-    try {
-      const res = await api.post(`/complaints/${selectedComplaint.id}/feedback`, {
-        rating: feedbackRating,
-        comment: feedbackComment
-      });
-      showToast(res.message || 'Feedback recorded!', 'success');
-      setSelectedComplaint(prev => ({
-        ...prev,
-        feedback_rating: feedbackRating,
-        feedback_comment: feedbackComment
-      }));
-      setComplaints(prev =>
-        prev.map(c =>
-          c.id === selectedComplaint.id
-            ? { ...c, feedback_rating: feedbackRating, feedback_comment: feedbackComment }
-            : c
-        )
-      );
-    } catch (err) {
-      showToast(err.message || 'Failed to submit feedback.', 'error');
-    } finally {
-      setSubmittingFeedback(false);
-    }
-  };
-
-  // Pagination slicing
-  const totalPages = Math.ceil(complaints.length / pageSize) || 1;
-  const paginatedComplaints = complaints.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  const hasActiveFilters =
-    search ||
-    statusFilter !== 'All' ||
-    categoryFilter !== 'All' ||
-    deptFilter !== 'All' ||
-    startDate ||
-    endDate ||
-    sortBy !== 'newest';
 
   return (
     <div className="min-h-screen flex portfolite-wave-bg text-white transition-colors">
@@ -209,510 +118,234 @@ export default function MyComplaintsPage() {
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1200px] w-full mx-auto space-y-6">
-          {/* Header Row */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-white tracking-tight">
-                My Grievance History
+              <h2 className="text-xl font-medium text-white tracking-tight">
+                Submitted Grievances
               </h2>
-              <p className="text-xs text-neutral-400 mt-0.5">
-                Review, track, and rate grievances submitted by your account
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                View your submitted complaints, status updates, and official remarks
               </p>
             </div>
             <Link
               to="/student/new-complaint"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold pf-btn-primary shadow-sm transition-colors"
+              className="pf-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-medium shrink-0"
             >
               <PlusCircle className="w-4 h-4" />
               New Complaint
             </Link>
           </div>
 
-          {/* Search & Comprehensive Filters Panel */}
-          <div className="pf-card pf-fade-up p-5 border border-white/15  space-y-4">
-            {/* Top row: Search input & Sort */}
-            <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          {error && (
+            <div className="p-4 rounded-[20px] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-center gap-2.5 text-xs text-[var(--status-error-text)]">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* Filter Card */}
+          <div className="pf-card p-5 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="relative sm:col-span-2 lg:col-span-1">
+                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by keyword, title, or Complaint ID (e.g. C1005)..."
-                  className="w-full pl-9 pr-4 py-2.5 rounded-full border border-white/15 text-xs sm:text-sm bg-white/[0.06] text-white focus:outline-none focus:ring-2 focus:ring-white/40 transition-colors"
+                  placeholder="Search complaints..."
+                  className="pf-input w-full pl-9 pr-4 py-2 text-xs"
                 />
               </div>
 
-              <div className="flex items-center gap-2">
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="px-3 py-2.5 rounded-full border border-white/15 text-xs sm:text-sm bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
-                >
-                  <option value="newest">Sort: Newest First</option>
-                  <option value="oldest">Sort: Oldest First</option>
-                </select>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="pf-input px-3.5 py-2 text-xs"
+              >
+                <option value="all" className="bg-[var(--surface-card)] text-[var(--text-primary)]">All Statuses</option>
+                {STATUS_OPTIONS.map((s) => (
+                  <option key={s.value} value={s.value} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
+                    {s.label}
+                  </option>
+                ))}
+              </select>
 
-                <button
-                  type="submit"
-                  className="px-4 py-2.5 rounded-full pf-btn-primary font-medium text-xs sm:text-sm transition-colors shrink-0"
-                >
-                  Search
-                </button>
-              </div>
-            </form>
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="pf-input px-3.5 py-2 text-xs"
+              >
+                <option value="all" className="bg-[var(--surface-card)] text-[var(--text-primary)]">All Categories</option>
+                {COMPLAINT_CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
+                    {c.label}
+                  </option>
+                ))}
+              </select>
 
-            {/* Bottom row: Status, Category, Department, Date Range filters */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-3 border-t border-white/10 text-xs">
-              {/* Status */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
-                  Status
-                </label>
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
-                >
-                  {statuses.map(s => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Category */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
-                  Category
-                </label>
-                <select
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
-                >
-                  {categories.map(c => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Department */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
-                  Department
-                </label>
-                <select
-                  value={deptFilter}
-                  onChange={(e) => setDeptFilter(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
-                >
-                  <option value="All">All Departments</option>
-                  {departments.map(d => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Start Date */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
-                  From Date
-                </label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
-                />
-              </div>
-
-              {/* End Date */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
-                  To Date
-                </label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-full border border-white/15 bg-white/[0.06] text-neutral-200 focus:outline-none focus:ring-2 focus:ring-white/40"
-                />
-              </div>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="pf-input px-3.5 py-2 text-xs"
+              >
+                <option value="newest" className="bg-[var(--surface-card)] text-[var(--text-primary)]">Newest First</option>
+                <option value="oldest" className="bg-[var(--surface-card)] text-[var(--text-primary)]">Oldest First</option>
+              </select>
             </div>
 
-            {hasActiveFilters && (
-              <div className="flex items-center justify-between pt-2">
-                <span className="text-xs text-neutral-400">
-                  Active filters applied ({complaints.length} results)
+            {(search || statusFilter !== 'all' || categoryFilter !== 'all') && (
+              <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)] text-xs">
+                <span className="text-[var(--text-muted)] flex items-center gap-1.5">
+                  <Filter className="w-3.5 h-3.5" />
+                  Showing {filteredComplaints.length} of {complaints.length} complaints
                 </span>
                 <button
                   type="button"
                   onClick={clearAllFilters}
-                  className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1"
+                  className="text-white hover:underline"
                 >
-                  <X className="w-3.5 h-3.5" />
-                  Clear Filters
+                  Clear filters
                 </button>
               </div>
             )}
           </div>
 
-          {/* Table Container */}
-          <div className="pf-card pf-fade-up border border-white/15  overflow-hidden">
-            {loading ? (
-              <div className="py-20 flex flex-col items-center justify-center text-neutral-400 text-sm">
-                <div className="w-8 h-8 border-3 border-white border-t-transparent rounded-full animate-spin mb-3" />
-                <span>Loading your grievances...</span>
-              </div>
-            ) : paginatedComplaints.length === 0 ? (
-              <div className="py-20 px-4 text-center">
-                <div className="w-16 h-16 rounded-full bg-white/[0.08] text-[var(--text-muted)] flex items-center justify-center mx-auto mb-4">
-                  <FileText className="w-8 h-8" />
-                </div>
-                <h3 className="text-base font-bold text-white mb-1">
-                  No Complaints Found
-                </h3>
-                <p className="text-xs text-neutral-400 max-w-sm mx-auto mb-5">
-                  {hasActiveFilters
-                    ? 'No complaints match your active filter criteria. Try clearing some filters or searching with a different term.'
-                    : 'You have not submitted any complaints yet. Use the button below to lodge your first grievance.'}
-                </p>
-                {hasActiveFilters ? (
-                  <button
-                    onClick={clearAllFilters}
-                    className="px-4 py-2 rounded-full text-xs font-semibold bg-white/[0.08] hover:bg-white/[0.14] text-neutral-200 transition-colors"
-                  >
-                    Reset Filters
-                  </button>
-                ) : (
-                  <Link
-                    to="/student/new-complaint"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold pf-btn-primary transition-colors"
-                  >
-                    <PlusCircle className="w-4 h-4" />
-                    Lodge First Grievance
-                  </Link>
-                )}
-              </div>
-            ) : (
-              <>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-white/[0.04] text-neutral-300 font-bold uppercase tracking-wider border-b border-white/15 select-none">
-                      <tr>
-                        <th className="py-3 px-4">Ticket ID</th>
-                        <th className="py-3 px-4">Complaint Title</th>
-                        <th className="py-3 px-4">Category</th>
-                        <th className="py-3 px-4">Assigned To</th>
-                        <th className="py-3 px-4 text-center">Priority</th>
-                        <th className="py-3 px-4 text-center">Status</th>
-                        <th className="py-3 px-4 text-center">Date</th>
-                        <th className="py-3 px-4 text-center">Rating</th>
-                        <th className="py-3 px-4 text-right">Action</th>
+          {/* Complaints Table */}
+          <div className="pf-card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-white/[0.03] text-[var(--text-secondary)] font-medium uppercase tracking-wider border-b border-[var(--border-subtle)] select-none">
+                  <tr>
+                    <th className="py-3.5 px-4">ID</th>
+                    <th className="py-3.5 px-4">Title</th>
+                    <th className="py-3.5 px-4">Category</th>
+                    <th className="py-3.5 px-4 text-center">Status</th>
+                    <th className="py-3.5 px-4 text-right">Submitted</th>
+                    <th className="py-3.5 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={6} className="py-12 text-center text-xs text-[var(--text-muted)]">
+                        Loading your complaints...
+                      </td>
+                    </tr>
+                  ) : paginatedComplaints.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-12 text-center text-xs text-[var(--text-muted)]">
+                        {complaints.length === 0
+                          ? 'No complaints submitted yet.'
+                          : 'No complaints match your filters.'}
+                      </td>
+                    </tr>
+                  ) : (
+                    paginatedComplaints.map((c) => (
+                      <tr
+                        key={c.id}
+                        className="hover:bg-white/[0.04] transition-colors cursor-pointer"
+                        onClick={() => {
+                          setSelectedComplaint(c);
+                          setDetailModalOpen(true);
+                        }}
+                      >
+                        <td className="py-3.5 px-4 font-mono font-semibold text-white whitespace-nowrap">
+                          #{formatShortId(c.id)}
+                        </td>
+                        <td className="py-3.5 px-4 max-w-xs">
+                          <span className="font-medium text-white line-clamp-1">
+                            {c.title}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          {formatCategoryLabel(c.category)}
+                        </td>
+                        <td className="py-3.5 px-4 text-center">
+                          <StatusBadge status={c.status} />
+                        </td>
+                        <td className="py-3.5 px-4 text-right text-[var(--text-muted)] whitespace-nowrap">
+                          {formatDate(c.created_at)}
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedComplaint(c);
+                              setDetailModalOpen(true);
+                            }}
+                            className="pf-btn-ghost inline-flex items-center gap-1 px-3 py-1 text-xs"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            View
+                          </button>
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/10/60 text-neutral-300">
-                      {paginatedComplaints.map((c) => (
-                        <tr
-                          key={c.id}
-                          className="hover:bg-white/[0.04]/80 dark:hover:bg-white/[0.06]/40 transition-colors cursor-pointer"
-                          onClick={() => handleOpenDetail(c.id)}
-                        >
-                          <td className="py-3 px-4 font-mono font-bold text-neutral-200">
-                            {c.id}
-                            {c.is_anonymous === 1 && (
-                              <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] rounded font-medium bg-white/[0.08] text-neutral-400 border border-white/15" title="Submitted Anonymously">
-                                <EyeOff className="w-2.5 h-2.5" />
-                                Anon
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-3 px-4 max-w-xs">
-                            <span className="font-semibold text-white line-clamp-1">
-                              {c.title}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 font-medium">
-                            {c.category}
-                          </td>
-                          <td className="py-3 px-4 text-neutral-400">
-                            {c.assigned_to || c.department_name || 'Admin'}
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <PriorityBadge priority={c.priority} />
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <StatusBadge status={c.status} />
-                          </td>
-                          <td className="py-3 px-4 text-center text-neutral-400 whitespace-nowrap">
-                            {c.created_at}
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            {c.feedback_rating ? (
-                              <span className="inline-flex items-center gap-1 font-bold text-amber-500">
-                                <Star className="w-3.5 h-3.5 fill-amber-400" />
-                                {c.feedback_rating}.0
-                              </span>
-                            ) : c.status === 'Resolved' ? (
-                              <span className="text-[11px] text-neutral-200 font-semibold underline">
-                                Rate
-                              </span>
-                            ) : (
-                              <span className="text-[var(--text-muted)]">—</span>
-                            )}
-                          </td>
-                          <td className="py-3 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                            <div className="flex items-center justify-end gap-1.5">
-                              <button
-                                onClick={() => handleOpenDetail(c.id)}
-                                className="p-1.5 rounded-full text-neutral-400 hover:text-white hover:bg-white/[0.08] dark:hover:bg-white/[0.06] transition-colors"
-                                title="View details"
-                              >
-                                <Eye className="w-4 h-4" />
-                              </button>
-                              {c.status === 'Pending' && (
-                                <button
-                                  onClick={() => handleDeletePending(c.id)}
-                                  className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-                                  title="Withdraw pending complaint"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
 
-                {/* Pagination Controls */}
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  totalItems={complaints.length}
-                  pageSize={pageSize}
-                  onPageChange={setCurrentPage}
-                />
-              </>
-            )}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={filteredComplaints.length}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+            />
           </div>
         </main>
       </div>
 
-      {/* Complaint Detail & Rating Modal */}
+      {/* Complaint Detail Modal */}
       {selectedComplaint && (
         <Modal
           isOpen={detailModalOpen}
           onClose={() => setDetailModalOpen(false)}
-          title={`Ticket ${selectedComplaint.id} Details`}
-          maxWidth="max-w-3xl"
+          title={`Complaint #${formatShortId(selectedComplaint.id)}`}
         >
-          <div className="space-y-6 text-xs text-neutral-300">
-            {/* Header Card */}
-            <div className="p-4 rounded-xl bg-white/[0.04] border border-white/15/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="space-y-4 text-xs text-[var(--text-secondary)]">
+            <div className="p-4 rounded-[20px] bg-white/[0.04] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
               <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="font-mono font-bold text-sm text-neutral-200">
-                    {selectedComplaint.id}
-                  </span>
-                  <StatusBadge status={selectedComplaint.status} />
-                  <PriorityBadge priority={selectedComplaint.priority} />
-                  {selectedComplaint.is_anonymous === 1 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-white/10 text-neutral-300">
-                      <EyeOff className="w-3 h-3" /> Anonymous
-                    </span>
-                  )}
-                </div>
-                <h4 className="text-base font-bold text-white">
+                <h4 className="text-sm font-medium text-white mb-1.5">
                   {selectedComplaint.title}
                 </h4>
+                <div className="flex items-center gap-2">
+                  <StatusBadge status={selectedComplaint.status} />
+                  <span className="pf-badge px-2.5 py-0.5 text-[11px]">
+                    {formatCategoryLabel(selectedComplaint.category)}
+                  </span>
+                </div>
               </div>
-              <div className="text-right text-[11px] text-neutral-400">
-                <span>Logged on: {selectedComplaint.created_at}</span>
-                {selectedComplaint.updated_at && selectedComplaint.updated_at !== selectedComplaint.created_at && (
-                  <span className="block text-[10px] text-[var(--text-muted)]">Updated: {selectedComplaint.updated_at}</span>
-                )}
-              </div>
-            </div>
-
-            {/* Department & Assigned Authority */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-3 rounded-full border border-white/15 bg-white/[0.05]">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] block mb-1">
-                  Assigned Authority
-                </span>
-                <span className="text-sm font-semibold text-white flex items-center gap-1.5">
-                  <UserCheck className="w-4 h-4 text-neutral-200" />
-                  {selectedComplaint.assigned_to || 'Administrative Officer'}
-                </span>
-              </div>
-              <div className="p-3 rounded-full border border-white/15 bg-white/[0.05]">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] block mb-1">
-                  Responsible Department
-                </span>
-                <span className="text-sm font-semibold text-white flex items-center gap-1.5">
-                  <Building2 className="w-4 h-4 text-neutral-200" />
-                  {selectedComplaint.department_name || 'General Administration'}
-                </span>
-              </div>
-            </div>
-
-            {/* Description */}
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-1.5">
-                Description & Impact
+              <span className="text-[var(--text-muted)] shrink-0">
+                {formatDate(selectedComplaint.created_at)}
               </span>
-              <p className="p-4 rounded-xl bg-white/[0.04]/50 border border-white/15 text-neutral-200 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
+            </div>
+
+            <div>
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)] block mb-1.5">
+                Description
+              </span>
+              <p className="p-4 rounded-[20px] bg-white/[0.04] border border-[var(--border-subtle)] whitespace-pre-wrap text-white">
                 {selectedComplaint.description}
               </p>
             </div>
 
-            {/* Image Attachments (Up to 3 thumbnails) */}
-            {selectedComplaint.attachments && selectedComplaint.attachments.length > 0 && (
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-2">
-                  Photographic Evidence ({selectedComplaint.attachments.length} attachment{selectedComplaint.attachments.length > 1 ? 's' : ''})
-                </span>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {selectedComplaint.attachments.map((att, idx) => (
-                    <div
-                      key={att.id || idx}
-                      onClick={() => setEnlargedImage(att.file_path)}
-                      className="group relative cursor-pointer rounded-xl border border-white/15 overflow-hidden bg-white/[0.08] aspect-video flex items-center justify-center hover:opacity-90 transition-opacity"
-                    >
-                      <img
-                        src={att.file_path}
-                        alt={`Attachment ${idx + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-[#0F0F0F]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1">
-                        <ExternalLink className="w-4 h-4" /> View Full
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Official Admin Remarks */}
             {selectedComplaint.admin_remarks && (
-              <div className="p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/60">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 flex items-center gap-1.5 mb-1">
-                  <MessageSquare className="w-4 h-4" />
-                  Official Administrative Remarks
+              <div className="p-4 rounded-[20px] bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)]">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--status-warning-text)] flex items-center gap-1.5 mb-1">
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  Admin Remarks
                 </span>
-                <p className="text-xs text-amber-900 dark:text-amber-200">
+                <p className="text-white">
                   {selectedComplaint.admin_remarks}
                 </p>
               </div>
             )}
-
-            {/* Timeline Audit History */}
-            {selectedComplaint.history && selectedComplaint.history.length > 0 && (
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-2.5">
-                  Resolution History Timeline
-                </span>
-                <div className="space-y-2 border-l-2 border-white/15 ml-2 pl-4">
-                  {selectedComplaint.history.map((h) => (
-                    <div key={h.id} className="relative pb-2">
-                      <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-white/20 ring-4 ring-white dark:ring-slate-900" />
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-white">
-                          {h.action}
-                        </span>
-                        <span className="text-[10px] text-[var(--text-muted)]">
-                          {h.created_at}
-                        </span>
-                      </div>
-                      <p className="text-neutral-400 text-[11px] mt-0.5">
-                        {h.remarks}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Student Feedback Section (When Resolved) */}
-            {selectedComplaint.status === 'Resolved' && (
-              <div className="pt-4 border-t border-white/15">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-white block mb-2">
-                  Resolution Feedback & Student Rating
-                </span>
-
-                {selectedComplaint.feedback_rating ? (
-                  <div className="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900">
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <span className="font-semibold text-emerald-900 dark:text-emerald-200">
-                        Your Rating:
-                      </span>
-                      <StarRating rating={selectedComplaint.feedback_rating} readOnly size="sm" />
-                    </div>
-                    {selectedComplaint.feedback_comment && (
-                      <p className="text-xs text-emerald-800 dark:text-emerald-300 italic">
-                        "{selectedComplaint.feedback_comment}"
-                      </p>
-                    )}
-                  </div>
-                ) : (
-                  <form onSubmit={handleFeedbackSubmit} className="p-4 rounded-xl bg-white/[0.04] border border-white/15 space-y-3">
-                    <p className="text-xs text-neutral-400">
-                      Your complaint has been marked as Resolved. How satisfied are you with the redressal?
-                    </p>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
-                        Select Rating (1 to 5 Stars):
-                      </label>
-                      <StarRating rating={feedbackRating} onChange={setFeedbackRating} size="lg" />
-                    </div>
-                    <div>
-                      <textarea
-                        rows={2}
-                        value={feedbackComment}
-                        onChange={(e) => setFeedbackComment(e.target.value)}
-                        placeholder="Write a brief comment regarding the solution provided (optional)..."
-                        className="w-full px-3 py-2 rounded-full border border-white/15 bg-white/[0.05] text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={submittingFeedback}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold pf-btn-primary transition-colors disabled:opacity-60"
-                    >
-                      <Send className="w-3.5 h-3.5" />
-                      {submittingFeedback ? 'Submitting...' : 'Submit Rating'}
-                    </button>
-                  </form>
-                )}
-              </div>
-            )}
           </div>
         </Modal>
-      )}
-
-      {/* Full-size Image Preview Lightbox */}
-      {enlargedImage && (
-        <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
-          onClick={() => setEnlargedImage(null)}
-        >
-          <div className="relative max-w-4xl max-h-[90vh] overflow-hidden rounded-xl shadow-2xl">
-            <img
-              src={enlargedImage}
-              alt="Enlarged attachment"
-              className="max-w-full max-h-[85vh] object-contain rounded-xl"
-            />
-            <button
-              onClick={() => setEnlargedImage(null)}
-              className="absolute top-3 right-3 p-2 rounded-full bg-[#0F0F0F]/80 text-white hover:bg-[#0F0F0F] transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
       )}
     </div>
   );

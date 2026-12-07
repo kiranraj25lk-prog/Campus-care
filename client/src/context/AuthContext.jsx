@@ -1,63 +1,148 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { api } from '../api/client';
+import { supabase } from '../lib/supabase';
 
 const AuthContext = createContext(null);
 
+async function buildUserWithProfile(authUser) {
+  if (!authUser) return null;
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('id, full_name, role, created_at')
+    .eq('id', authUser.id)
+    .single();
+
+  const fullName =
+    profile?.full_name ||
+    authUser.user_metadata?.full_name ||
+    authUser.email ||
+    'User';
+
+  return {
+    id: authUser.id,
+    email: authUser.email,
+    name: fullName,
+    full_name: fullName,
+    role: profile?.role || 'student',
+    created_at: profile?.created_at || authUser.created_at
+  };
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem('campuscare_token') || null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function checkAuth() {
-      if (!token) {
-        setUser(null);
-        setLoading(false);
-        return;
-      }
+    let active = true;
+
+    async function initSession() {
       try {
-        const data = await api.get('/auth/me');
-        setUser(data.user);
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user && active) {
+          const merged = await buildUserWithProfile(session.user);
+          if (active) setUser(merged);
+        } else if (active) {
+          setUser(null);
+        }
       } catch (err) {
-        console.error('Session expired or invalid:', err);
-        localStorage.removeItem('campuscare_token');
-        setToken(null);
-        setUser(null);
+        console.error('Error restoring Supabase session:', err);
+        if (active) setUser(null);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
-    checkAuth();
-  }, [token]);
+
+    initSession();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.user) {
+        const merged = await buildUserWithProfile(session.user);
+        if (active) setUser(merged);
+      } else if (active) {
+        setUser(null);
+      }
+      if (active) setLoading(false);
+    });
+
+    return () => {
+      active = false;
+      subscription?.unsubscribe();
+    };
+  }, []);
 
   const login = async (email, password) => {
-    const data = await api.post('/auth/login', { email, password });
-    localStorage.setItem('campuscare_token', data.token);
-    setToken(data.token);
-    setUser(data.user);
-    return data;
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password
+    });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role, full_name, created_at')
+      .eq('id', data.user.id)
+      .single();
+
+    if (profileError) {
+      console.warn('Could not read profile role, defaulting to student:', profileError.message);
+    }
+
+    const fullName =
+      profile?.full_name ||
+      data.user.user_metadata?.full_name ||
+      data.user.email;
+
+    const mergedUser = {
+      id: data.user.id,
+      email: data.user.email,
+      name: fullName,
+      full_name: fullName,
+      role: profile?.role || 'student',
+      created_at: profile?.created_at || data.user.created_at
+    };
+
+    setUser(mergedUser);
+    return { user: mergedUser, session: data.session };
   };
 
-  const register = async (userData) => {
-    const data = await api.post('/auth/register', userData);
-    localStorage.setItem('campuscare_token', data.token);
-    setToken(data.token);
-    setUser(data.user);
-    return data;
+  const register = async ({ name, email, password }) => {
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        data: {
+          full_name: name.trim()
+        }
+      }
+    });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    let mergedUser = null;
+    if (data.session?.user) {
+      mergedUser = await buildUserWithProfile(data.session.user);
+      setUser(mergedUser);
+    }
+
+    return { user: mergedUser, session: data.session };
   };
 
-  const logout = () => {
-    localStorage.removeItem('campuscare_token');
-    setToken(null);
+  const logout = async () => {
+    await supabase.auth.signOut();
     setUser(null);
   };
 
   const updateUser = (updated) => {
-    setUser(prev => ({ ...prev, ...updated }));
+    setUser((prev) => (prev ? { ...prev, ...updated } : prev));
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

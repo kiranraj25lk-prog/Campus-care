@@ -1,63 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Menu, Bell, Check, Sun, Moon } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Menu, Bell, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { api } from '../api/client';
 
 export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' }) {
   const { user } = useAuth();
   const { isDark, toggleTheme } = useTheme();
-  const [notifications, setNotifications] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
   const [notifOpen, setNotifOpen] = useState(false);
   const notifRef = useRef(null);
-
-  const fetchNotifications = async () => {
-    try {
-      const data = await api.get('/notifications');
-      setNotifications(data.notifications || []);
-      setUnreadCount(data.unreadCount || 0);
-    } catch (err) {
-      console.error('Failed to load notifications:', err);
-    }
-  };
-
-  useEffect(() => {
-    fetchNotifications();
-    const interval = setInterval(fetchNotifications, 20000); // 20s poll
-    return () => clearInterval(interval);
-  }, []);
-
-  // Close notifications popover on click outside
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (notifRef.current && !notifRef.current.contains(e.target)) {
-        setNotifOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const handleMarkAllRead = async () => {
-    try {
-      await api.put('/notifications/read-all', {});
-      setNotifications(prev => prev.map(n => ({ ...n, is_read: 1 })));
-      setUnreadCount(0);
-    } catch (err) {
-      console.error('Error marking all notifications read:', err);
-    }
-  };
-
-  const handleMarkOneRead = async (id) => {
-    try {
-      await api.put(`/notifications/${id}/read`, {});
-      setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: 1 } : n));
-      setUnreadCount(prev => Math.max(0, prev - 1));
-    } catch (err) {
-      console.error('Error marking read:', err);
-    }
-  };
+  const unreadCount = 0;
+  const notifications = [];
 
   const isStudent = user?.role === 'student';
 
@@ -114,47 +66,12 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
                 <span className="text-xs font-medium uppercase tracking-wider text-white">
                   Notifications
                 </span>
-                {unreadCount > 0 && (
-                  <button
-                    onClick={handleMarkAllRead}
-                    className="text-xs font-medium text-[var(--text-secondary)] hover:text-white flex items-center gap-1"
-                  >
-                    <Check className="w-3.5 h-3.5" />
-                    Mark all read
-                  </button>
-                )}
               </div>
 
               <div className="max-h-72 overflow-y-auto divide-y divide-[var(--border-subtle)]">
-                {notifications.length === 0 ? (
-                  <div className="py-6 text-center text-xs text-[var(--text-muted)]">
-                    No notifications yet.
-                  </div>
-                ) : (
-                  notifications.map((item) => (
-                    <div
-                      key={item.id}
-                      onClick={() => !item.is_read && handleMarkOneRead(item.id)}
-                      className={`px-4 py-3 text-xs cursor-pointer transition-colors ${
-                        item.is_read === 0
-                          ? 'bg-white/[0.06] hover:bg-white/[0.09]'
-                          : 'hover:bg-white/[0.03] text-[var(--text-muted)]'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <p className={`font-medium ${item.is_read === 0 ? 'text-white' : 'text-[var(--text-secondary)]'}`}>
-                          {item.message}
-                        </p>
-                        {item.is_read === 0 && (
-                          <span className="w-2 h-2 rounded-full bg-white shrink-0 mt-1" />
-                        )}
-                      </div>
-                      <span className="text-[11px] text-[var(--text-muted)] mt-1 block">
-                        {item.created_at}
-                      </span>
-                    </div>
-                  ))
-                )}
+                <div className="py-6 text-center text-xs text-[var(--text-muted)]">
+                  No notifications yet.
+                </div>
               </div>
             </div>
           )}
@@ -170,11 +87,7 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
               {user?.name || 'Authorized User'}
             </p>
             <p className="text-[11px] text-[var(--text-muted)] leading-tight">
-              {isStudent ? (
-                `${user?.branch || 'General'} • ${user?.semester || 'Semester'}`
-              ) : (
-                user?.role === 'staff' ? 'Warden Desk' : 'Administration Desk'
-              )}
+              {user?.role === 'admin' ? 'Administrator' : 'Student'}
             </p>
           </div>
         </div>
