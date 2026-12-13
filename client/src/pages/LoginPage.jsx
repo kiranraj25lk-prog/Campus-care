@@ -4,7 +4,6 @@ import { ArrowRight, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
 
 function RoleLoginCard({
   title,
@@ -225,18 +224,7 @@ export default function LoginPage() {
             />
           )}
         </div>
-
-        {/* Muted Division Strip */}
-        <div className="mt-14 pt-8 border-t border-[var(--border-subtle)] w-full max-w-3xl flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs text-[var(--text-muted)] tracking-wide">
-          <span>Hostel Affairs</span>
-          <span>IT &amp; Network</span>
-          <span>Infrastructure</span>
-          <span>Academic Cell</span>
-          <span>Grievance Desk</span>
-        </div>
       </main>
-
-      <Footer />
     </div>
   );
 }
