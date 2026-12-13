@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { isSupabaseConfigured } from './lib/supabase';
 
 // Pages
 import LandingPage from './pages/LandingPage';
@@ -58,6 +59,28 @@ function ProtectedRoute({ children, role }) {
 }
 
 export default function App() {
+  if (!isSupabaseConfigured) {
+    return (
+      <ThemeProvider>
+        <div className="min-h-screen flex items-center justify-center portfolite-wave-bg px-4 text-[var(--text-primary)]">
+          <div className="pf-card max-w-md w-full p-8 text-center space-y-4">
+            <div className="pf-badge mx-auto w-fit">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+              Configuration Required
+            </div>
+            <h1 className="text-xl font-medium tracking-tight">Supabase URL Missing</h1>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              This deployment was built without <code className="px-1.5 py-0.5 rounded bg-white/10 text-xs">VITE_SUPABASE_URL</code>.
+              Add <code className="px-1.5 py-0.5 rounded bg-white/10 text-xs">VITE_SUPABASE_URL</code> and{' '}
+              <code className="px-1.5 py-0.5 rounded bg-white/10 text-xs">VITE_SUPABASE_PUBLISHABLE_KEY</code> in your
+              Vercel Project Settings → Environment Variables, then redeploy.
+            </p>
+          </div>
+        </div>
+      </ThemeProvider>
+    );
+  }
+
   return (
     <ThemeProvider>
       <BrowserRouter>
