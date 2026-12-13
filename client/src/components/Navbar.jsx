@@ -12,7 +12,7 @@ export default function Navbar() {
 
   const navLinks = [
     { name: 'Student Login', to: '/login?role=student' },
-    { name: 'Warden Login', to: '/login?role=staff' },
+    { name: 'Admin Login', to: '/login?role=admin' },
     { name: 'Sign Up', to: '/register' },
     { name: 'Privacy', to: '/privacy' },
     { name: 'Terms', to: '/terms' }

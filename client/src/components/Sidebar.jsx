@@ -61,7 +61,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
         <div>
           <CampusCareLogo size="md" />
           <span className="text-[11px] font-medium tracking-wide uppercase text-[var(--text-muted)] block mt-1.5 pl-12">
-            {isStudent ? 'Student Portal' : user?.role === 'staff' ? 'Warden Portal' : 'Admin Console'}
+            {isStudent ? 'Student Portal' : 'Admin Console'}
           </span>
         </div>
         {mobileOpen && (
@@ -83,11 +83,11 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
               {user?.name || 'Authorized User'}
             </p>
             <p className="text-[11px] text-[var(--text-muted)] truncate">
-              {isStudent ? (user?.branch || 'Student') : (user?.semester || 'Warden / Admin')}
+              {isStudent ? (user?.branch || 'Student') : (user?.semester || 'Admin')}
             </p>
           </div>
           <span className="px-2.5 py-0.5 text-[10px] uppercase font-medium tracking-wider rounded-full bg-white/[0.08] text-white border border-[var(--border-subtle)]">
-            {user?.role === 'staff' ? 'Warden' : (user?.role || 'User')}
+            {user?.role === 'staff' ? 'Admin' : (user?.role || 'User')}
           </span>
         </div>
       </div>

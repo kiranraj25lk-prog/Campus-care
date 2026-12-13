@@ -252,7 +252,7 @@ export default function RegisterPage() {
   const [searchParams] = useSearchParams();
   const roleFilter = searchParams.get('role');
   const showStudent = !roleFilter || roleFilter === 'student';
-  const showWarden = !roleFilter || roleFilter === 'staff' || roleFilter === 'warden';
+  const showAdmin = !roleFilter || roleFilter === 'admin' || roleFilter === 'staff' || roleFilter === 'warden';
 
   const [studentForm, setStudentForm] = useState({
     name: '',
@@ -344,16 +344,16 @@ export default function RegisterPage() {
             />
           )}
 
-          {showWarden && (
+          {showAdmin && (
             <SignupBoard
-              title="Warden Sign Up"
-              subtitle="Create your warden account"
+              title="Admin Sign Up"
+              subtitle="Create your admin account"
               role="staff"
               form={wardenForm}
               setForm={setWardenForm}
               submitting={wardenSubmitting}
               error={wardenError}
-              loginTo="/login?role=staff"
+              loginTo="/login?role=admin"
               onSubmit={(e) => {
                 e.preventDefault();
                 submitSignup({

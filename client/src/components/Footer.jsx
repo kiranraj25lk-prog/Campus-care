@@ -18,8 +18,8 @@ export default function Footer() {
             <Link to="/login?role=student" className="hover:text-white transition-colors">
               Student Login
             </Link>
-            <Link to="/login?role=staff" className="hover:text-white transition-colors">
-              Warden Login
+            <Link to="/login?role=admin" className="hover:text-white transition-colors">
+              Admin Login
             </Link>
             <Link to="/register" className="hover:text-white transition-colors">
               Sign Up

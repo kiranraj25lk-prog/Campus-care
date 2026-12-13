@@ -108,7 +108,7 @@ export default function LoginPage() {
   const [searchParams] = useSearchParams();
   const roleFilter = searchParams.get('role');
   const showStudent = !roleFilter || roleFilter === 'student';
-  const showWarden = !roleFilter || roleFilter === 'staff' || roleFilter === 'warden';
+  const showAdmin = !roleFilter || roleFilter === 'admin' || roleFilter === 'staff' || roleFilter === 'warden';
 
   const [studentEmail, setStudentEmail] = useState('');
   const [studentPassword, setStudentPassword] = useState('');
@@ -178,39 +178,20 @@ export default function LoginPage() {
     <div className="min-h-screen portfolite-wave-bg flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col items-center justify-center">
-        {/* Centered Hero Heading + Pill Badge */}
-        <div className="text-center max-w-2xl mx-auto mb-10 pf-fade-up">
-          <div className="pf-badge px-3.5 py-1.5 text-xs mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-white" />
-            <span>CampusCare Grievance Portal</span>
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col items-center justify-center">
+        {user && (
+          <div className="mb-6">
+            <Link
+              to={user.role === 'admin' || user.role === 'staff' ? '/admin/dashboard' : '/student/dashboard'}
+              className="pf-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium"
+            >
+              <span>Continue to Dashboard</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
+        )}
 
-          <h1
-            className="font-light text-white tracking-[-0.03em] leading-[1.05]"
-            style={{ fontSize: 'clamp(40px, 5.5vw, 72px)' }}
-          >
-            Accountable Campus Resolution
-          </h1>
-
-          <p className="mt-4 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-            Sign in to lodge, track, and resolve campus complaints with automated routing and 3-day escalation.
-          </p>
-
-          {user && (
-            <div className="mt-6">
-              <Link
-                to={user.role === 'admin' || user.role === 'staff' ? '/admin/dashboard' : '/student/dashboard'}
-                className="pf-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium"
-              >
-                <span>Continue to Dashboard</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          )}
-        </div>
-
-        {/* Centered Vertical Stack: Student Login on top, Warden Login below it */}
+        {/* Centered Vertical Stack: Student Login on top, Admin Login below it */}
         <div className="max-w-md w-full mx-auto flex flex-col gap-6">
           {showStudent && (
             <RoleLoginCard
@@ -228,10 +209,10 @@ export default function LoginPage() {
             />
           )}
 
-          {showWarden && (
+          {showAdmin && (
             <RoleLoginCard
-              title="Warden Login"
-              subtitle="Sign in to your warden account"
+              title="Admin Login"
+              subtitle="Sign in to your admin account"
               email={wardenEmail}
               setEmail={setWardenEmail}
               password={wardenPassword}
@@ -239,8 +220,8 @@ export default function LoginPage() {
               onSubmit={handleWardenSubmit}
               submitting={wardenSubmitting}
               error={wardenError}
-              signupLabel="Warden Sign Up"
-              signupTo="/register?role=staff"
+              signupLabel="Admin Sign Up"
+              signupTo="/register?role=admin"
             />
           )}
         </div>
