@@ -29,38 +29,63 @@ export default function StudentDashboard() {
   const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
 
-  useEffect(() => {
-    async function fetchDashboardData() {
-      if (!user?.id) return;
-      try {
-        setLoading(true);
-        setError('');
-        const { data, error: fetchErr } = await supabase
-          .from('complaints')
-          .select('*')
-          .eq('student_id', user.id)
-          .order('created_at', { ascending: false });
+  const fetchDashboardData = React.useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      setError('');
+      const { data, error: fetchErr } = await supabase
+        .from('complaints')
+        .select('*')
+        .eq('student_id', user.id)
+        .order('created_at', { ascending: false });
 
-        if (fetchErr) throw fetchErr;
+      if (fetchErr) throw fetchErr;
 
-        const rows = data || [];
-        setStats({
-          total: rows.length,
-          pending: rows.filter((c) => c.status === 'pending').length,
-          in_progress: rows.filter((c) => c.status === 'in_progress').length,
-          resolved: rows.filter((c) => c.status === 'resolved').length
-        });
-        setRecentComplaints(rows.slice(0, 5));
-      } catch (err) {
-        console.error('Error loading student dashboard:', err);
-        setError(err.message || 'Failed to load your complaints.');
-      } finally {
-        setLoading(false);
-      }
+      const rows = data || [];
+      setStats({
+        total: rows.length,
+        pending: rows.filter((c) => (c.status || '').toLowerCase() === 'pending').length,
+        in_progress: rows.filter((c) => (c.status || '').toLowerCase() === 'in_progress').length,
+        resolved: rows.filter((c) => (c.status || '').toLowerCase() === 'resolved').length
+      });
+      setRecentComplaints(rows.slice(0, 5));
+    } catch (err) {
+      console.error('Error loading student dashboard:', err);
+      setError(err.message || 'Failed to load your complaints.');
+    } finally {
+      setLoading(false);
     }
-
-    fetchDashboardData();
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    setLoading(true);
+    fetchDashboardData();
+
+    const channel = supabase
+      .channel(`student-complaints-${user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'complaints',
+          filter: `student_id=eq.${user.id}`
+        },
+        () => {
+          fetchDashboardData();
+        }
+      )
+      .subscribe();
+
+    const handleFocus = () => fetchDashboardData();
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id, fetchDashboardData]);
 
   const handleOpenDetail = (complaint) => {
     setSelectedComplaint(complaint);
@@ -78,16 +103,7 @@ export default function StudentDashboard() {
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1200px] w-full mx-auto space-y-6">
-          {/* Welcome Card */}
-          <div className="pf-card pf-fade-up p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-medium text-white tracking-tight">
-                Welcome back, {user?.name || 'Student'}
-              </h2>
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
-                Track status updates on your reported campus concerns or lodge a new grievance.
-              </p>
-            </div>
+          <div className="flex justify-end">
             <Link
               to="/student/new-complaint"
               className="pf-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-medium shrink-0"
