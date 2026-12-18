@@ -124,10 +124,10 @@ function SignupBoard({
                 name="branch"
                 value={form.branch}
                 onChange={handleChange}
-                className="w-full bg-transparent text-xs text-white outline-none"
+                className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none cursor-pointer"
               >
                 {BRANCHES.map((b) => (
-                  <option key={b} value={b} className="bg-[#0F0F0F] text-white">
+                  <option key={b} value={b} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
                     {b}
                   </option>
                 ))}
@@ -142,10 +142,10 @@ function SignupBoard({
                 name="semester"
                 value={form.semester}
                 onChange={handleChange}
-                className="w-full bg-transparent text-xs text-white outline-none"
+                className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none cursor-pointer"
               >
                 {SEMESTERS.map((s) => (
-                  <option key={s} value={s} className="bg-[#0F0F0F] text-white">
+                  <option key={s} value={s} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
                     {s}
                   </option>
                 ))}
@@ -162,10 +162,10 @@ function SignupBoard({
                 name="division"
                 value={form.division}
                 onChange={handleChange}
-                className="w-full bg-transparent text-xs text-white outline-none"
+                className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none cursor-pointer"
               >
                 {WARDEN_DIVISIONS.map((d) => (
-                  <option key={d} value={d} className="bg-[#0F0F0F] text-white">
+                  <option key={d} value={d} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
                     {d}
                   </option>
                 ))}
@@ -180,10 +180,10 @@ function SignupBoard({
                 name="designation"
                 value={form.designation}
                 onChange={handleChange}
-                className="w-full bg-transparent text-xs text-white outline-none"
+                className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none cursor-pointer"
               >
                 {WARDEN_DESIGNATIONS.map((r) => (
-                  <option key={r} value={r} className="bg-[#0F0F0F] text-white">
+                  <option key={r} value={r} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
                     {r}
                   </option>
                 ))}
