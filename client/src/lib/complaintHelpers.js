@@ -49,6 +49,63 @@ export function formatDate(iso) {
   });
 }
 
+export const PROOF_BUCKET = 'complaint-proofs';
+const PROOF_LINE_REGEX = /^\[Proof Photo\]:\s*(https?:\/\/\S+)$/gm;
+
+export function parseComplaintDescription(rawDescription = '') {
+  const text = String(rawDescription || '');
+  const proofUrls = [];
+  const cleanDescription = text
+    .replace(PROOF_LINE_REGEX, (_match, url) => {
+      proofUrls.push(url.trim());
+      return '';
+    })
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  return { cleanDescription, proofUrls };
+}
+
+export function appendProofUrlsToDescription(description, urls = []) {
+  const base = String(description || '').trim();
+  if (!urls.length) return base;
+  const lines = urls.map((url) => `[Proof Photo]: ${url}`).join('\n');
+  return `${base}\n\n${lines}`;
+}
+
+export async function uploadComplaintProofs(files = [], userId = 'anon') {
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  const maxBytes = 5 * 1024 * 1024;
+  const uploadedUrls = [];
+
+  for (const file of files.slice(0, 3)) {
+    if (!allowedTypes.includes(file.type)) {
+      throw new Error(`Unsupported file type (${file.name}). Please upload JPG, PNG, or WebP images.`);
+    }
+    if (file.size > maxBytes) {
+      throw new Error(`File "${file.name}" exceeds the 5 MB limit.`);
+    }
+
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const filePath = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(PROOF_BUCKET)
+      .upload(filePath, file, { contentType: file.type, upsert: false });
+
+    if (uploadError) {
+      throw new Error(uploadError.message || `Failed to upload ${file.name}.`);
+    }
+
+    const { data: publicData } = supabase.storage.from(PROOF_BUCKET).getPublicUrl(filePath);
+    if (publicData?.publicUrl) {
+      uploadedUrls.push(publicData.publicUrl);
+    }
+  }
+
+  return uploadedUrls;
+}
+
 /**
  * Fetches all complaints with student full_name joined from profiles.
  * Falls back to a second profiles query if PostgREST doesn't detect a direct FK.

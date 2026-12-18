@@ -25,8 +25,10 @@ import {
   formatCategoryLabel,
   formatDate,
   formatShortId,
-  formatStatusLabel
+  formatStatusLabel,
+  parseComplaintDescription
 } from '../../lib/complaintHelpers';
+import ProofGallery from '../../components/ProofGallery';
 import { useToast } from '../../context/ToastContext';
 
 export default function AllComplaintsPage() {
@@ -416,9 +418,11 @@ export default function AllComplaintsPage() {
                 Submitted by <span className="text-white font-medium">{selectedComplaint.student_name || 'Student'}</span> &bull; {formatCategoryLabel(selectedComplaint.category)} &bull; {formatDate(selectedComplaint.created_at)}
               </p>
               <p className="pt-2 border-t border-[var(--border-subtle)] text-white whitespace-pre-wrap">
-                {selectedComplaint.description}
+                {parseComplaintDescription(selectedComplaint.description).cleanDescription}
               </p>
             </div>
+
+            <ProofGallery description={selectedComplaint.description} />
 
             <div>
               <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">

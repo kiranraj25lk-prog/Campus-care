@@ -20,8 +20,10 @@ import {
   STATUS_OPTIONS,
   formatCategoryLabel,
   formatDate,
-  formatShortId
+  formatShortId,
+  parseComplaintDescription
 } from '../../lib/complaintHelpers';
+import ProofGallery from '../../components/ProofGallery';
 
 export default function MyComplaintsPage() {
   const { user } = useAuth();
@@ -329,9 +331,11 @@ export default function MyComplaintsPage() {
                 Description
               </span>
               <p className="p-4 rounded-[20px] bg-white/[0.04] border border-[var(--border-subtle)] whitespace-pre-wrap text-white">
-                {selectedComplaint.description}
+                {parseComplaintDescription(selectedComplaint.description).cleanDescription}
               </p>
             </div>
+
+            <ProofGallery description={selectedComplaint.description} />
 
             {selectedComplaint.admin_remarks && (
               <div className="p-4 rounded-[20px] bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)]">

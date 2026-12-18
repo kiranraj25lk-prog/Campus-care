@@ -102,3 +102,18 @@ FOR UPDATE
 TO authenticated
 USING (public.is_admin())
 WITH CHECK (public.is_admin());
+
+-- 6. Storage RLS policies for complaint photo proofs ('complaint-proofs' bucket)
+DROP POLICY IF EXISTS "Authenticated users can upload complaint proofs" ON storage.objects;
+CREATE POLICY "Authenticated users can upload complaint proofs"
+ON storage.objects
+FOR INSERT
+TO authenticated
+WITH CHECK (bucket_id = 'complaint-proofs');
+
+DROP POLICY IF EXISTS "Public can view complaint proofs" ON storage.objects;
+CREATE POLICY "Public can view complaint proofs"
+ON storage.objects
+FOR SELECT
+TO public
+USING (bucket_id = 'complaint-proofs');

@@ -2,9 +2,14 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import Topbar from '../../components/Topbar';
-import { AlertCircle, Send } from 'lucide-react';
+import { AlertCircle, Send, ImagePlus, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { COMPLAINT_CATEGORIES } from '../../lib/complaintHelpers';
+import {
+  COMPLAINT_CATEGORIES,
+  uploadComplaintProofs,
+  appendProofUrlsToDescription
+} from '../../lib/complaintHelpers';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 
 export default function NewComplaintPage() {
@@ -12,13 +17,48 @@ export default function NewComplaintPage() {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('hostel');
   const [description, setDescription] = useState('');
+  const [proofFiles, setProofFiles] = useState([]);
+  const [proofPreviews, setProofPreviews] = useState([]);
 
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [generalError, setGeneralError] = useState('');
 
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { showToast } = useToast();
+
+  const handleFileSelect = (e) => {
+    const selected = Array.from(e.target.files || []);
+    if (!selected.length) return;
+    setGeneralError('');
+
+    const combined = [...proofFiles, ...selected].slice(0, 3);
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    for (const file of combined) {
+      if (!allowed.includes(file.type)) {
+        setGeneralError('Only JPG, PNG, or WebP images are allowed as proof.');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        setGeneralError(`"${file.name}" exceeds the 5 MB size limit.`);
+        e.target.value = '';
+        return;
+      }
+    }
+
+    proofPreviews.forEach((url) => URL.revokeObjectURL(url));
+    setProofFiles(combined);
+    setProofPreviews(combined.map((f) => URL.createObjectURL(f)));
+    e.target.value = '';
+  };
+
+  const handleRemoveProof = (index) => {
+    URL.revokeObjectURL(proofPreviews[index]);
+    setProofFiles((prev) => prev.filter((_, i) => i !== index));
+    setProofPreviews((prev) => prev.filter((_, i) => i !== index));
+  };
 
   const validate = () => {
     const errors = {};
@@ -46,11 +86,17 @@ export default function NewComplaintPage() {
 
     setSubmitting(true);
     try {
+      let finalDescription = description.trim();
+      if (proofFiles.length > 0) {
+        const proofUrls = await uploadComplaintProofs(proofFiles, user?.id || 'student');
+        finalDescription = appendProofUrlsToDescription(finalDescription, proofUrls);
+      }
+
       const { error } = await supabase
         .from('complaints')
         .insert({
           title: title.trim(),
-          description: description.trim(),
+          description: finalDescription,
           category
         });
 
@@ -146,6 +192,53 @@ export default function NewComplaintPage() {
                 />
                 {fieldErrors.description && (
                   <p className="mt-1.5 text-xs text-[var(--status-error-text)]">{fieldErrors.description}</p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+                  Photo Proof <span className="text-[var(--text-muted)] normal-case">(Optional, up to 3 images, max 5 MB each)</span>
+                </label>
+                <label className="flex items-center justify-center gap-2.5 w-full px-4 py-4 rounded-[20px] border border-dashed border-[var(--border-subtle)] bg-[var(--surface-glass)] hover:bg-[var(--surface-glass-hover)] hover:border-[var(--border-glow)] cursor-pointer transition text-xs text-[var(--text-secondary)]">
+                  <ImagePlus className="w-4 h-4 shrink-0" />
+                  <span>
+                    {proofFiles.length >= 3
+                      ? 'Maximum 3 photos attached'
+                      : 'Click to attach JPG, PNG, or WebP photo proof'}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    disabled={proofFiles.length >= 3}
+                    onChange={handleFileSelect}
+                    className="hidden"
+                  />
+                </label>
+
+                {proofPreviews.length > 0 && (
+                  <div className="mt-3 grid grid-cols-3 gap-3">
+                    {proofPreviews.map((src, idx) => (
+                      <div
+                        key={src}
+                        className="relative group rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-black/20 aspect-video"
+                      >
+                        <img
+                          src={src}
+                          alt={`Proof ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveProof(idx)}
+                          aria-label={`Remove proof ${idx + 1}`}
+                          className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/70 text-white hover:bg-black transition"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
 
