@@ -14,7 +14,7 @@ router.post('/register', (req, res) => {
       return res.status(400).json({ error: 'Request body must be valid JSON.' });
     }
 
-    const { name, email, password, role = 'student', branch, semester } = req.body;
+    const { name, email, password, branch, semester } = req.body;
 
     if (!name || typeof name !== 'string' || !name.trim()) {
       return res.status(400).json({ error: 'Full name is required.' });
@@ -36,7 +36,8 @@ router.post('/register', (req, res) => {
 
     const salt = bcrypt.genSaltSync(10);
     const password_hash = bcrypt.hashSync(password, salt);
-    const userRole = (role === 'admin' || role === 'staff') ? role : 'student';
+    // Always force 'student' on public registration; never trust client-supplied role
+    const userRole = 'student';
 
     const insert = db.prepare(`
       INSERT INTO users (name, email, password_hash, role, branch, semester, created_at)
@@ -103,7 +104,8 @@ router.post('/login', (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
-    const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
+    const normalizedRole = String(user.role || 'student').trim().toLowerCase();
+    const token = jwt.sign({ id: user.id, role: normalizedRole }, JWT_SECRET, { expiresIn: '7d' });
 
     return res.json({
       message: 'Authentication successful.',
@@ -112,7 +114,7 @@ router.post('/login', (req, res) => {
         id: user.id,
         name: user.name,
         email: user.email,
-        role: user.role,
+        role: normalizedRole,
         branch: user.branch,
         semester: user.semester
       }

@@ -45,13 +45,15 @@ function ProtectedRoute({ children, role }) {
   }
 
   if (role) {
-    // If student tries accessing admin/staff route
-    if (user.role === 'student' && (role === 'admin' || role === 'staff')) {
-      return <Navigate to="/student/dashboard" replace />;
-    }
-    // If admin/staff tries accessing student-only route
-    if ((user.role === 'admin' || user.role === 'staff') && role === 'student') {
-      return <Navigate to="/admin/dashboard" replace />;
+    const userRole = String(user.role || 'student').trim().toLowerCase();
+    const requiredRole = String(role).trim().toLowerCase();
+    if (userRole !== requiredRole) {
+      return (
+        <Navigate
+          to={userRole === 'admin' ? '/admin/dashboard' : '/student/dashboard'}
+          replace
+        />
+      );
     }
   }
 
@@ -96,6 +98,14 @@ export default function App() {
 
               {/* Student Protected Routes */}
               <Route
+                path="/student"
+                element={
+                  <ProtectedRoute role="student">
+                    <Navigate to="/student/dashboard" replace />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/student/dashboard"
                 element={
                   <ProtectedRoute role="student">
@@ -129,6 +139,14 @@ export default function App() {
               />
 
               {/* Admin / Staff Protected Routes */}
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute role="admin">
+                    <Navigate to="/admin/dashboard" replace />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/admin/dashboard"
                 element={

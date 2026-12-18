@@ -3,6 +3,22 @@ import { supabase } from '../lib/supabase';
 
 const AuthContext = createContext(null);
 
+export function normalizeRole(rawRole) {
+  const r = String(rawRole || 'student').trim().toLowerCase();
+  return r === 'admin' || r === 'staff' ? 'admin' : 'student';
+}
+
+function clearLegacyAuthStorage() {
+  try {
+    ['campuscare_token', 'campuscare_user', 'token', 'user'].forEach((key) => {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    });
+  } catch {
+    // Ignore storage access errors in restricted browsers
+  }
+}
+
 async function buildUserWithProfile(authUser) {
   if (!authUser) return null;
 
@@ -23,7 +39,7 @@ async function buildUserWithProfile(authUser) {
     email: authUser.email,
     name: fullName,
     full_name: fullName,
-    role: profile?.role || 'student',
+    role: normalizeRole(profile?.role),
     created_at: profile?.created_at || authUser.created_at
   };
 }
@@ -80,6 +96,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (email, password) => {
+    clearLegacyAuthStorage();
     const { data, error } = await supabase.auth.signInWithPassword({
       email: email.trim().toLowerCase(),
       password
@@ -109,7 +126,7 @@ export function AuthProvider({ children }) {
       email: data.user.email,
       name: fullName,
       full_name: fullName,
-      role: profile?.role || 'student',
+      role: normalizeRole(profile?.role),
       created_at: profile?.created_at || data.user.created_at
     };
 
@@ -142,6 +159,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
+    clearLegacyAuthStorage();
     await supabase.auth.signOut();
     setUser(null);
   };

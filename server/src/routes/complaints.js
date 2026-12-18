@@ -1,6 +1,6 @@
 import express from 'express';
 import { db, generateComplaintId } from '../db/index.js';
-import { authenticateToken, requireAdmin, requireStaffOrAdmin } from '../middleware/auth.js';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 import { uploadComplaintImages } from '../middleware/upload.js';
 import { complaintSubmissionLimiter } from '../middleware/rateLimiter.js';
 import { formatDDMMYYYY, parseDDMMYYYY } from '../utils/date.js';
@@ -449,7 +449,7 @@ router.post('/:id/feedback', authenticateToken, (req, res) => {
  * PUT /api/complaints/:id/status
  * Update complaint status and administrative remarks (Admin & Staff).
  */
-router.put('/:id/status', authenticateToken, requireStaffOrAdmin, (req, res) => {
+router.put('/:id/status', authenticateToken, requireRole('admin'), (req, res) => {
   try {
     const { id } = req.params;
     const { status, admin_remarks } = req.body;
@@ -519,7 +519,7 @@ router.put('/:id/status', authenticateToken, requireStaffOrAdmin, (req, res) => 
  * PUT /api/complaints/:id/assign
  * Manual reassignment of department and authority (Admin & Staff).
  */
-router.put('/:id/assign', authenticateToken, requireStaffOrAdmin, (req, res) => {
+router.put('/:id/assign', authenticateToken, requireRole('admin'), (req, res) => {
   try {
     const { id } = req.params;
     const { department_id, assigned_to, admin_remarks, status } = req.body;
@@ -593,7 +593,7 @@ router.put('/:id/assign', authenticateToken, requireStaffOrAdmin, (req, res) => 
  * POST /api/complaints/check-escalations
  * Manually trigger SLA escalation check (Admin only).
  */
-router.post('/check-escalations', authenticateToken, requireAdmin, (req, res) => {
+router.post('/check-escalations', authenticateToken, requireRole('admin'), (req, res) => {
   try {
     const result = checkAndEscalateComplaints();
     return res.json({

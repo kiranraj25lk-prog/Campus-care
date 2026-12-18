@@ -18,30 +18,27 @@ export function authenticateToken(req, res, next) {
       return res.status(401).json({ error: 'User no longer exists.' });
     }
 
-    req.user = user;
+    req.user = {
+      ...user,
+      role: String(user.role || 'student').trim().toLowerCase()
+    };
     next();
   } catch (err) {
     return res.status(403).json({ error: 'Invalid or expired token.' });
   }
 }
 
-export function requireAdmin(req, res, next) {
-  if (!req.user || req.user.role !== 'admin') {
-    return res.status(403).json({ error: 'Access denied. Administrative privilege required.' });
-  }
-  next();
+export function requireRole(...allowedRoles) {
+  const normalizedAllowed = allowedRoles.map((r) => String(r).trim().toLowerCase());
+  return (req, res, next) => {
+    const userRole = String(req.user?.role || '').trim().toLowerCase();
+    if (!req.user || !normalizedAllowed.includes(userRole)) {
+      return res.status(403).json({ error: 'Access denied. Insufficient role permissions.' });
+    }
+    next();
+  };
 }
 
-export function requireStaffOrAdmin(req, res, next) {
-  if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'staff')) {
-    return res.status(403).json({ error: 'Access denied. Staff or Administrative privilege required.' });
-  }
-  next();
-}
-
-export function requireStudent(req, res, next) {
-  if (!req.user || req.user.role !== 'student') {
-    return res.status(403).json({ error: 'Access denied. Student privilege required.' });
-  }
-  next();
-}
+export const requireAdmin = requireRole('admin');
+export const requireStaffOrAdmin = requireRole('admin', 'staff');
+export const requireStudent = requireRole('student');

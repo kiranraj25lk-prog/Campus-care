@@ -119,7 +119,7 @@ export default function LoginPage() {
   const [wardenSubmitting, setWardenSubmitting] = useState(false);
   const [wardenError, setWardenError] = useState('');
 
-  const { user, login } = useAuth();
+  const { user, login, logout } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -136,7 +136,7 @@ export default function LoginPage() {
     try {
       const data = await login(trimmedEmail, studentPassword);
       showToast(`Welcome back, ${data.user.name}!`, 'success');
-      if (data.user.role === 'admin' || data.user.role === 'staff') {
+      if (data.user.role === 'admin') {
         navigate('/admin/dashboard');
       } else {
         navigate('/student/dashboard');
@@ -160,12 +160,15 @@ export default function LoginPage() {
     setWardenSubmitting(true);
     try {
       const data = await login(trimmedEmail, wardenPassword);
-      showToast(`Welcome back, ${data.user.name}!`, 'success');
-      if (data.user.role === 'admin' || data.user.role === 'staff') {
-        navigate('/admin/dashboard');
-      } else {
-        navigate('/student/dashboard');
+      if (data.user.role !== 'admin') {
+        await logout();
+        setWardenError(
+          'This account does not have Admin privileges. Use Student Login or set its role to "admin" in Supabase profiles.'
+        );
+        return;
       }
+      showToast(`Welcome back, ${data.user.name}!`, 'success');
+      navigate('/admin/dashboard');
     } catch (err) {
       setWardenError(err.message || 'Login failed. Please check your credentials.');
     } finally {
