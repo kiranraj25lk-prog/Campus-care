@@ -136,7 +136,7 @@ export function AuthProvider({ children }) {
 
   const register = async ({ name, email, password }) => {
     const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
+      email: email.trim().toLowerCase(),
       password,
       options: {
         data: {
