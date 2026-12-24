@@ -12,6 +12,7 @@ import {
   formatCategoryLabel,
   formatDate,
   formatShortId,
+  formatTokenNumber,
   insertComplaintWithFallback,
   uploadComplaintProofs,
   appendProofUrlsToDescription
@@ -158,7 +159,7 @@ export default function NewComplaintPage() {
         deadlineAt
       });
 
-      showToast('Complaint submitted! Confirmation email queued.', 'success');
+      showToast(`Complaint submitted! Token: ${formatTokenNumber(created)}`, 'success');
       navigate('/student/complaints');
     } catch (err) {
       setGeneralError(err.message || 'Failed to submit complaint. Please try again.');

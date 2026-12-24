@@ -31,6 +31,7 @@ import {
   formatDate,
   formatShortId,
   formatStatusLabel,
+  formatTokenNumber,
   parseComplaintDescription,
   updateComplaintWithFallback
 } from '../../lib/complaintHelpers';
@@ -380,7 +381,7 @@ export default function AllComplaintsPage() {
                         onClick={() => openComplaintModal(c)}
                       >
                         <td className="py-3.5 px-4 font-mono font-semibold text-white whitespace-nowrap">
-                          #{formatShortId(c.id)}
+                          {formatTokenNumber(c)}
                         </td>
                         <td className="py-3.5 px-4 max-w-xs">
                           <span className="font-medium text-white line-clamp-1">

@@ -10,15 +10,13 @@ const CATEGORY_KEYWORDS = {
 };
 
 const PRIORITY_SIGNALS = {
-  Critical: ['fire', 'smoke', 'spark', 'short circuit', 'electric shock', 'gas leak', 'collapse', 'flooding', 'emergency', 'injury', 'unsafe', 'harassment', 'security breach'],
-  High: ['no water', 'blackout', 'power cut', 'completely down', 'broken lock', 'exam', 'urgent', 'blocked', 'overflowing', 'days', 'since yesterday'],
+  High: ['fire', 'smoke', 'spark', 'short circuit', 'electric shock', 'gas leak', 'collapse', 'flooding', 'emergency', 'injury', 'unsafe', 'harassment', 'security breach', 'no water', 'blackout', 'power cut', 'completely down', 'broken lock', 'exam', 'urgent', 'blocked', 'overflowing'],
   Medium: ['slow', 'intermittent', 'flickering', 'damaged', 'dirty', 'noise', 'delay', 'not working'],
   Low: ['suggestion', 'request', 'minor', 'paint', 'cosmetic', 'replace', 'upgrade', 'clean']
 };
 
 export const SLA_HOURS_BY_PRIORITY = {
-  Critical: 24,
-  High: 48,
+  High: 24,
   Medium: 72,
   Low: 120
 };
@@ -48,7 +46,7 @@ export function analyzeComplaintText({ title = '', description = '', existingCom
 
   let recommendedPriority = 'Medium';
   let priorityReason = 'Standard campus grievance SLA (72 hours).';
-  for (const level of ['Critical', 'High', 'Medium', 'Low']) {
+  for (const level of ['High', 'Medium', 'Low']) {
     const hit = PRIORITY_SIGNALS[level].find((sig) => combined.includes(sig));
     if (hit) {
       recommendedPriority = level;

@@ -32,8 +32,9 @@ SET email = LOWER(TRIM(u.email))
 FROM auth.users u
 WHERE p.id = u.id AND (p.email IS NULL OR p.email = '');
 
--- 2. Extend public.complaints with Priority, Deadlines, Escalation, Rating, Feedback, and Reopen fields
+-- 2. Extend public.complaints with Token Number, Priority, Deadlines, Escalation, Rating, Feedback, and Reopen fields
 ALTER TABLE public.complaints
+  ADD COLUMN IF NOT EXISTS token_number text,
   ADD COLUMN IF NOT EXISTS priority text NOT NULL DEFAULT 'Medium',
   ADD COLUMN IF NOT EXISTS deadline_at timestamptz,
   ADD COLUMN IF NOT EXISTS escalated_at timestamptz,
@@ -42,16 +43,17 @@ ALTER TABLE public.complaints
   ADD COLUMN IF NOT EXISTS reopened_count integer NOT NULL DEFAULT 0,
   ADD COLUMN IF NOT EXISTS reopen_reason text;
 
--- Ensure priority constraint is valid
+-- Ensure priority constraint is valid (Low, Medium, High)
 DO $$
 BEGIN
-  IF NOT EXISTS (
+  IF EXISTS (
     SELECT 1 FROM pg_constraint WHERE conname = 'complaints_priority_check'
   ) THEN
-    ALTER TABLE public.complaints
-      ADD CONSTRAINT complaints_priority_check
-      CHECK (priority IN ('Low', 'Medium', 'High', 'Critical'));
+    ALTER TABLE public.complaints DROP CONSTRAINT complaints_priority_check;
   END IF;
+  ALTER TABLE public.complaints
+    ADD CONSTRAINT complaints_priority_check
+    CHECK (priority IN ('Low', 'Medium', 'High'));
 END $$;
 
 -- Ensure rating constraint is 1..5 when present

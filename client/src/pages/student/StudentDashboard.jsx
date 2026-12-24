@@ -4,6 +4,7 @@ import Sidebar from '../../components/Sidebar';
 import Topbar from '../../components/Topbar';
 import StatCard from '../../components/StatCard';
 import StatusBadge from '../../components/StatusBadge';
+import PriorityBadge from '../../components/PriorityBadge';
 import Modal from '../../components/Modal';
 import {
   FileText,
@@ -17,7 +18,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
-import { formatCategoryLabel, formatDate, formatShortId, parseComplaintDescription } from '../../lib/complaintHelpers';
+import {
+  enrichComplaintRow,
+  formatCategoryLabel,
+  formatDate,
+  formatTokenNumber,
+  parseComplaintDescription
+} from '../../lib/complaintHelpers';
 import ProofGallery from '../../components/ProofGallery';
 
 export default function StudentDashboard() {
@@ -42,7 +49,7 @@ export default function StudentDashboard() {
 
       if (fetchErr) throw fetchErr;
 
-      const rows = data || [];
+      const rows = (data || []).map(enrichComplaintRow);
       setStats({
         total: rows.length,
         pending: rows.filter((c) => (c.status || '').toLowerCase() === 'pending').length,
@@ -152,9 +159,10 @@ export default function StudentDashboard() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-white/[0.03] text-[var(--text-secondary)] font-medium uppercase tracking-wider border-b border-[var(--border-subtle)] select-none">
                   <tr>
-                    <th className="py-3 px-4">ID</th>
+                    <th className="py-3 px-4">Token No.</th>
                     <th className="py-3 px-4">Title</th>
                     <th className="py-3 px-4">Category</th>
+                    <th className="py-3 px-4 text-center">Priority</th>
                     <th className="py-3 px-4 text-center">Status</th>
                     <th className="py-3 px-4 text-right">Date</th>
                   </tr>
@@ -180,7 +188,7 @@ export default function StudentDashboard() {
                         onClick={() => handleOpenDetail(c)}
                       >
                         <td className="py-3 px-4 font-mono font-semibold text-white whitespace-nowrap">
-                          #{formatShortId(c.id)}
+                          {formatTokenNumber(c)}
                         </td>
                         <td className="py-3 px-4 max-w-xs">
                           <span className="font-medium text-white line-clamp-1">
@@ -189,6 +197,9 @@ export default function StudentDashboard() {
                         </td>
                         <td className="py-3 px-4">
                           {formatCategoryLabel(c.category)}
+                        </td>
+                        <td className="py-3 px-4 text-center">
+                          <PriorityBadge priority={c.priority} />
                         </td>
                         <td className="py-3 px-4 text-center">
                           <StatusBadge status={c.status} />
@@ -211,7 +222,7 @@ export default function StudentDashboard() {
         <Modal
           isOpen={modalOpen}
           onClose={() => setModalOpen(false)}
-          title={`Ticket #${formatShortId(selectedComplaint.id)}`}
+          title={`Token ${formatTokenNumber(selectedComplaint)}`}
         >
           <div className="space-y-4 text-xs text-[var(--text-secondary)]">
             <div className="p-4 rounded-[20px] bg-white/[0.04] border border-[var(--border-subtle)] flex items-center justify-between gap-3">

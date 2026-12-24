@@ -16,7 +16,26 @@ export const STATUS_OPTIONS = [
   { value: 'escalated', label: 'Escalated' }
 ];
 
-export const PRIORITY_OPTIONS = ['Low', 'Medium', 'High', 'Critical'];
+export const PRIORITY_OPTIONS = ['Low', 'Medium', 'High'];
+
+export function generateTokenNumber() {
+  const num = Math.floor(100000 + Math.random() * 900000);
+  return `CC-${num}`;
+}
+
+export function formatTokenNumber(complaintOrId) {
+  if (!complaintOrId) return 'CC-000000';
+  if (typeof complaintOrId === 'object' && complaintOrId.token_number) {
+    return complaintOrId.token_number;
+  }
+  const rawId = typeof complaintOrId === 'object' ? complaintOrId.id : complaintOrId;
+  const str = String(rawId || '');
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) % 900000;
+  }
+  return `CC-${100000 + Math.abs(hash)}`;
+}
 
 export function computeDeadline(priority = 'Medium', fromDate = new Date()) {
   const hours = SLA_HOURS_BY_PRIORITY[priority] || 72;
@@ -39,6 +58,7 @@ export function enrichComplaintRow(row = {}) {
   return {
     ...row,
     priority,
+    token_number: formatTokenNumber(row),
     deadline_at,
     is_overdue: isComplaintOverdue({ ...row, priority, deadline_at })
   };
@@ -142,19 +162,21 @@ export async function uploadComplaintProofs(files = [], userId = 'anon') {
  * Inserts a new complaint with priority & deadline_at, falling back to core columns
  * if the optional enhancement columns haven't been migrated yet.
  */
-export async function insertComplaintWithFallback({ title, description, category, priority = 'Medium', deadline_at }) {
+export async function insertComplaintWithFallback({ title, description, category, priority = 'Medium', deadline_at, token_number }) {
+  const generatedToken = token_number || generateTokenNumber();
   const fullPayload = {
     title,
     description,
     category,
     priority,
+    token_number: generatedToken,
     deadline_at: deadline_at || computeDeadline(priority)
   };
 
   const res1 = await supabase.from('complaints').insert(fullPayload).select().single();
-  if (!res1.error) return res1.data;
+  if (!res1.error) return enrichComplaintRow(res1.data);
 
-  // Fallback if priority / deadline_at columns don't exist yet
+  // Fallback if priority / token_number / deadline_at columns don't exist yet
   if (/column|schema cache/i.test(res1.error.message || '')) {
     const res2 = await supabase
       .from('complaints')
@@ -162,7 +184,7 @@ export async function insertComplaintWithFallback({ title, description, category
       .select()
       .single();
     if (res2.error) throw res2.error;
-    return res2.data;
+    return enrichComplaintRow({ ...res2.data, priority });
   }
 
   throw res1.error;

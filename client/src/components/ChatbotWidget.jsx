@@ -15,8 +15,8 @@ import { analyzeComplaintText, CHATBOT_FAQS } from '../lib/aiEngine';
 import {
   computeDeadline,
   formatCategoryLabel,
-  formatShortId,
   formatStatusLabel,
+  formatTokenNumber,
   insertComplaintWithFallback
 } from '../lib/complaintHelpers';
 import { triggerEmailNotification } from '../lib/notifications';
@@ -44,8 +44,8 @@ export default function ChatbotWidget() {
     }
   }, [messages, open]);
 
-  // Only show the AI chatbot after the user logs in
-  if (!user) {
+  // Only show the AI chatbot in the Student portal after logging in as a student
+  if (!user || user.role === 'admin' || user.role === 'staff') {
     return null;
   }
 
@@ -75,7 +75,7 @@ export default function ChatbotWidget() {
         pushMsg('bot', 'You do not have any submitted complaints yet. Click "Submit via Chat" to file one.');
       } else {
         const summary = data
-          .map((c) => `• #${formatShortId(c.id)} "${c.title}" — ${formatStatusLabel(c.status)} (${c.priority || 'Medium'})`)
+          .map((c) => `• ${formatTokenNumber(c)} "${c.title}" — ${formatStatusLabel(c.status)} (${c.priority || 'Medium'})`)
           .join('\n');
         pushMsg('bot', `Here are your recent complaints:\n${summary}`);
       }
@@ -148,7 +148,7 @@ export default function ChatbotWidget() {
         });
         pushMsg(
           'bot',
-          `Complaint #${formatShortId(created?.id)} submitted!\nCategory: ${formatCategoryLabel(analysis.suggestedCategory)}\nPriority: ${analysis.recommendedPriority}\nA confirmation email has been queued.`
+          `Complaint submitted!\nToken Number: ${formatTokenNumber(created)}\nCategory: ${formatCategoryLabel(analysis.suggestedCategory)}\nPriority: ${analysis.recommendedPriority}\nA confirmation email has been queued.`
         );
       } catch (err) {
         pushMsg('bot', `Failed to submit complaint: ${err.message}`);

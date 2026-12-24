@@ -27,6 +27,7 @@ import {
   formatCategoryLabel,
   formatDate,
   formatShortId,
+  formatTokenNumber,
   parseComplaintDescription,
   submitFeedbackOrReopen
 } from '../../lib/complaintHelpers';
@@ -299,7 +300,7 @@ export default function MyComplaintsPage() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-white/[0.03] text-[var(--text-secondary)] font-medium uppercase tracking-wider border-b border-[var(--border-subtle)] select-none">
                   <tr>
-                    <th className="py-3.5 px-4">ID</th>
+                    <th className="py-3.5 px-4">Token No.</th>
                     <th className="py-3.5 px-4">Title</th>
                     <th className="py-3.5 px-4">Category</th>
                     <th className="py-3.5 px-4 text-center">Priority</th>
@@ -331,7 +332,7 @@ export default function MyComplaintsPage() {
                         onClick={() => openDetailModal(c)}
                       >
                         <td className="py-3.5 px-4 font-mono font-semibold text-white whitespace-nowrap">
-                          #{formatShortId(c.id)}
+                          {formatTokenNumber(c)}
                         </td>
                         <td className="py-3.5 px-4 max-w-xs">
                           <span className="font-medium text-white line-clamp-1">
@@ -391,7 +392,7 @@ export default function MyComplaintsPage() {
         <Modal
           isOpen={detailModalOpen}
           onClose={() => setDetailModalOpen(false)}
-          title={`Complaint #${formatShortId(selectedComplaint.id)}`}
+          title={`Token ${formatTokenNumber(selectedComplaint)}`}
         >
           <div className="space-y-4 text-xs text-[var(--text-secondary)]">
             <div className="p-4 rounded-[20px] bg-white/[0.04] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
