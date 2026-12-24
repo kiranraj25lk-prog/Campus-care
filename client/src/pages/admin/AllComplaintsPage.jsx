@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import Topbar from '../../components/Topbar';
 import StatusBadge from '../../components/StatusBadge';
+import PriorityBadge from '../../components/PriorityBadge';
+import StarRating from '../../components/StarRating';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
 import {
@@ -12,22 +14,28 @@ import {
   FileSpreadsheet,
   Save,
   AlertCircle,
-  Edit3
+  Edit3,
+  Clock,
+  Sparkles
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { supabase } from '../../lib/supabase';
 import {
   COMPLAINT_CATEGORIES,
+  PRIORITY_OPTIONS,
   STATUS_OPTIONS,
+  computeDeadline,
   fetchAllComplaintsWithProfiles,
   formatCategoryLabel,
   formatDate,
   formatShortId,
   formatStatusLabel,
-  parseComplaintDescription
+  parseComplaintDescription,
+  updateComplaintWithFallback
 } from '../../lib/complaintHelpers';
+import { analyzeComplaintText } from '../../lib/aiEngine';
+import { triggerEmailNotification } from '../../lib/notifications';
 import ProofGallery from '../../components/ProofGallery';
 import { useToast } from '../../context/ToastContext';
 
@@ -52,6 +60,8 @@ export default function AllComplaintsPage() {
   const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [editStatus, setEditStatus] = useState('pending');
+  const [editPriority, setEditPriority] = useState('Medium');
+  const [editDeadline, setEditDeadline] = useState('');
   const [editRemarks, setEditRemarks] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -89,6 +99,9 @@ export default function AllComplaintsPage() {
   const openComplaintModal = (complaint) => {
     setSelectedComplaint(complaint);
     setEditStatus(complaint.status || 'pending');
+    setEditPriority(complaint.priority || 'Medium');
+    const dl = complaint.deadline_at || computeDeadline(complaint.priority || 'Medium', complaint.created_at);
+    setEditDeadline(dl ? new Date(dl).toISOString().slice(0, 16) : '');
     setEditRemarks(complaint.admin_remarks || '');
     setDetailModalOpen(true);
   };
@@ -100,16 +113,28 @@ export default function AllComplaintsPage() {
     setSaving(true);
     try {
       const updatedAt = new Date().toISOString();
-      const { error: updateErr } = await supabase
-        .from('complaints')
-        .update({
-          status: editStatus,
-          admin_remarks: editRemarks,
-          updated_at: updatedAt
-        })
-        .eq('id', selectedComplaint.id);
+      const deadlineIso = editDeadline ? new Date(editDeadline).toISOString() : computeDeadline(editPriority, selectedComplaint.created_at);
 
-      if (updateErr) throw updateErr;
+      await updateComplaintWithFallback(selectedComplaint.id, {
+        status: editStatus,
+        priority: editPriority,
+        deadline_at: deadlineIso,
+        admin_remarks: editRemarks,
+        updated_at: updatedAt
+      });
+
+      if (selectedComplaint.status !== editStatus) {
+        triggerEmailNotification({
+          type: 'status_change',
+          to: selectedComplaint.student_email,
+          studentName: selectedComplaint.student_name || 'Student',
+          complaintId: selectedComplaint.id,
+          title: selectedComplaint.title,
+          oldStatus: selectedComplaint.status,
+          newStatus: editStatus,
+          adminRemarks: editRemarks
+        });
+      }
 
       showToast(`Complaint #${formatShortId(selectedComplaint.id)} updated.`, 'success');
       setDetailModalOpen(false);
@@ -424,22 +449,74 @@ export default function AllComplaintsPage() {
 
             <ProofGallery description={selectedComplaint.description} />
 
-            <div>
-              <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                Status
-              </label>
-              <select
-                value={editStatus}
-                onChange={(e) => setEditStatus(e.target.value)}
-                className="pf-input w-full px-4 py-2.5 text-xs"
-              >
-                {STATUS_OPTIONS.map((s) => (
-                  <option key={s.value} value={s.value} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
-                    {s.label}
-                  </option>
-                ))}
-              </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+                  Status
+                </label>
+                <select
+                  value={editStatus}
+                  onChange={(e) => setEditStatus(e.target.value)}
+                  className="pf-input w-full px-4 py-2.5 text-xs"
+                >
+                  {STATUS_OPTIONS.map((s) => (
+                    <option key={s.value} value={s.value} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+                  Priority Level
+                </label>
+                <select
+                  value={editPriority}
+                  onChange={(e) => {
+                    const nextP = e.target.value;
+                    setEditPriority(nextP);
+                    setEditDeadline(new Date(computeDeadline(nextP, selectedComplaint.created_at)).toISOString().slice(0, 16));
+                  }}
+                  className="pf-input w-full px-4 py-2.5 text-xs"
+                >
+                  {PRIORITY_OPTIONS.map((p) => (
+                    <option key={p} value={p} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
+
+            <div>
+              <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5" />
+                Resolution Deadline
+              </label>
+              <input
+                type="datetime-local"
+                value={editDeadline}
+                onChange={(e) => setEditDeadline(e.target.value)}
+                className="pf-input w-full px-4 py-2 text-xs"
+              />
+              <p className="mt-1 text-[11px] text-[var(--text-muted)] flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-amber-400" />
+                AI Suggested Priority: <strong className="text-white">{analyzeComplaintText({ title: selectedComplaint.title, description: selectedComplaint.description }).recommendedPriority}</strong>
+              </p>
+            </div>
+
+            {selectedComplaint.rating && (
+              <div className="p-3.5 rounded-[18px] bg-white/[0.04] border border-[var(--border-subtle)] space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Student Rating</span>
+                  <StarRating rating={selectedComplaint.rating} readOnly size="sm" />
+                </div>
+                {selectedComplaint.feedback_comment && (
+                  <p className="text-xs text-white italic">"{selectedComplaint.feedback_comment}"</p>
+                )}
+              </div>
+            )}
 
             <div>
               <label className="block text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">

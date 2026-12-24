@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { SLA_HOURS_BY_PRIORITY } from './aiEngine';
 
 export const COMPLAINT_CATEGORIES = [
   { value: 'wifi', label: 'Wi-Fi' },
@@ -11,17 +12,48 @@ export const COMPLAINT_CATEGORIES = [
 export const STATUS_OPTIONS = [
   { value: 'pending', label: 'Pending' },
   { value: 'in_progress', label: 'In Progress' },
-  { value: 'resolved', label: 'Resolved' }
+  { value: 'resolved', label: 'Resolved' },
+  { value: 'escalated', label: 'Escalated' }
 ];
 
+export const PRIORITY_OPTIONS = ['Low', 'Medium', 'High', 'Critical'];
+
+export function computeDeadline(priority = 'Medium', fromDate = new Date()) {
+  const hours = SLA_HOURS_BY_PRIORITY[priority] || 72;
+  const base = new Date(fromDate);
+  if (Number.isNaN(base.getTime())) return new Date(Date.now() + hours * 3600 * 1000).toISOString();
+  return new Date(base.getTime() + hours * 3600 * 1000).toISOString();
+}
+
+export function isComplaintOverdue(complaint) {
+  if (!complaint) return false;
+  const status = String(complaint.status || '').toLowerCase();
+  if (status === 'resolved') return false;
+  const deadline = complaint.deadline_at || computeDeadline(complaint.priority || 'Medium', complaint.created_at);
+  return new Date(deadline).getTime() < Date.now();
+}
+
+export function enrichComplaintRow(row = {}) {
+  const priority = PRIORITY_OPTIONS.includes(row.priority) ? row.priority : 'Medium';
+  const deadline_at = row.deadline_at || computeDeadline(priority, row.created_at);
+  return {
+    ...row,
+    priority,
+    deadline_at,
+    is_overdue: isComplaintOverdue({ ...row, priority, deadline_at })
+  };
+}
+
 export function formatStatusLabel(status) {
-  switch (status) {
+  switch (String(status || '').toLowerCase()) {
     case 'pending':
       return 'Pending';
     case 'in_progress':
       return 'In Progress';
     case 'resolved':
       return 'Resolved';
+    case 'escalated':
+      return 'Escalated';
     default:
       return status || 'Pending';
   }
@@ -107,23 +139,76 @@ export async function uploadComplaintProofs(files = [], userId = 'anon') {
 }
 
 /**
- * Fetches all complaints with student full_name joined from profiles.
- * Falls back to a second profiles query if PostgREST doesn't detect a direct FK.
+ * Inserts a new complaint with priority & deadline_at, falling back to core columns
+ * if the optional enhancement columns haven't been migrated yet.
  */
-export async function fetchAllComplaintsWithProfiles() {
-  const { data, error } = await supabase
-    .from('complaints')
-    .select('*, profiles(full_name)')
-    .order('created_at', { ascending: false });
+export async function insertComplaintWithFallback({ title, description, category, priority = 'Medium', deadline_at }) {
+  const fullPayload = {
+    title,
+    description,
+    category,
+    priority,
+    deadline_at: deadline_at || computeDeadline(priority)
+  };
 
-  if (!error) {
-    return (data || []).map((row) => ({
-      ...row,
-      student_name: row.profiles?.full_name || 'Student'
-    }));
+  const res1 = await supabase.from('complaints').insert(fullPayload).select().single();
+  if (!res1.error) return res1.data;
+
+  // Fallback if priority / deadline_at columns don't exist yet
+  if (/column|schema cache/i.test(res1.error.message || '')) {
+    const res2 = await supabase
+      .from('complaints')
+      .insert({ title, description, category })
+      .select()
+      .single();
+    if (res2.error) throw res2.error;
+    return res2.data;
   }
 
-  // Fallback if FK relationship name differs or points to auth.users
+  throw res1.error;
+}
+
+/**
+ * Updates complaint fields as admin, gracefully dropping optional columns if not migrated yet.
+ */
+export async function updateComplaintWithFallback(id, updates) {
+  const res1 = await supabase.from('complaints').update(updates).eq('id', id);
+  if (!res1.error) return;
+
+  if (/column|schema cache|check constraint/i.test(res1.error.message || '')) {
+    const safeUpdates = {
+      status: updates.status === 'escalated' ? 'in_progress' : updates.status,
+      admin_remarks: updates.admin_remarks,
+      updated_at: updates.updated_at || new Date().toISOString()
+    };
+    const res2 = await supabase.from('complaints').update(safeUpdates).eq('id', id);
+    if (res2.error) throw res2.error;
+    return;
+  }
+
+  throw res1.error;
+}
+
+/**
+ * Submits student 1-5 star rating / written feedback or reopens a resolved complaint via RPC.
+ */
+export async function submitFeedbackOrReopen({ complaintId, rating, feedbackComment, reopen = false, reopenReason = '' }) {
+  const { data, error } = await supabase.rpc('submit_complaint_feedback', {
+    p_complaint_id: complaintId,
+    p_rating: rating || null,
+    p_feedback_comment: feedbackComment || null,
+    p_reopen: reopen,
+    p_reopen_reason: reopenReason || null
+  });
+
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Fetches all complaints with student full_name (and email if present) joined from profiles.
+ */
+export async function fetchAllComplaintsWithProfiles() {
   const { data: rows, error: rowsErr } = await supabase
     .from('complaints')
     .select('*')
@@ -132,20 +217,36 @@ export async function fetchAllComplaintsWithProfiles() {
   if (rowsErr) throw rowsErr;
 
   const studentIds = [...new Set((rows || []).map((r) => r.student_id).filter(Boolean))];
-  let nameMap = {};
+  let profileMap = {};
 
   if (studentIds.length > 0) {
-    const { data: profs } = await supabase
+    const { data: profs, error: profErr } = await supabase
       .from('profiles')
-      .select('id, full_name')
+      .select('id, full_name, email')
       .in('id', studentIds);
-    (profs || []).forEach((p) => {
-      nameMap[p.id] = p.full_name;
-    });
+
+    if (!profErr && profs) {
+      profs.forEach((p) => {
+        profileMap[p.id] = p;
+      });
+    } else {
+      // Fallback if email column isn't migrated yet
+      const { data: basicProfs } = await supabase
+        .from('profiles')
+        .select('id, full_name')
+        .in('id', studentIds);
+      (basicProfs || []).forEach((p) => {
+        profileMap[p.id] = p;
+      });
+    }
   }
 
-  return (rows || []).map((row) => ({
-    ...row,
-    student_name: nameMap[row.student_id] || 'Student'
-  }));
+  return (rows || []).map((row) => {
+    const prof = profileMap[row.student_id];
+    return enrichComplaintRow({
+      ...row,
+      student_name: prof?.full_name || 'Student',
+      student_email: prof?.email || ''
+    });
+  });
 }

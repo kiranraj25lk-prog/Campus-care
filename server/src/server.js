@@ -12,6 +12,7 @@ import departmentsRoutes from './routes/departments.js';
 import usersRoutes from './routes/users.js';
 import statsRoutes from './routes/stats.js';
 import notificationsRoutes from './routes/notifications.js';
+import aiRoutes from './routes/ai.js';
 import { initEscalationCron } from './services/escalation.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -55,6 +56,7 @@ app.use('/api/departments', departmentsRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/notifications', notificationsRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Serve static frontend assets & SPA
 if (fs.existsSync(staticDir)) {

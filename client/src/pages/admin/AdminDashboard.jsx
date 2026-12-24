@@ -7,13 +7,15 @@ import StatusBadge from '../../components/StatusBadge';
 import {
   FileText,
   Clock,
-  RefreshCw,
   CheckCircle2,
   ArrowRight,
   TrendingUp,
   PieChart as PieIcon,
   BarChart2,
-  AlertCircle
+  AlertCircle,
+  AlertTriangle,
+  Star,
+  Filter
 } from 'lucide-react';
 import {
   PieChart,
@@ -29,77 +31,144 @@ import {
   Legend
 } from 'recharts';
 import {
+  COMPLAINT_CATEGORIES,
+  STATUS_OPTIONS,
   fetchAllComplaintsWithProfiles,
   formatCategoryLabel,
   formatDate,
-  formatShortId
+  formatShortId,
+  updateComplaintWithFallback
 } from '../../lib/complaintHelpers';
+import { triggerEmailNotification } from '../../lib/notifications';
+import { useToast } from '../../context/ToastContext';
 import { useTheme } from '../../context/ThemeContext';
 
 const MONOCHROME_PIE_COLORS = ['#FFFFFF', '#A3A3A3', '#737373', '#525252', '#D4D4D4'];
 
 export default function AdminDashboard() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [stats, setStats] = useState({ total: 0, pending: 0, in_progress: 0, resolved: 0 });
-  const [categoryData, setCategoryData] = useState([]);
-  const [monthlyData, setMonthlyData] = useState([]);
-  const [recentComplaints, setRecentComplaints] = useState([]);
+  const [allComplaints, setAllComplaints] = useState([]);
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [escalating, setEscalating] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const { isDark } = useTheme();
+  const { showToast } = useToast();
+
+  const loadAdminDashboard = React.useCallback(async () => {
+    try {
+      setLoading(true);
+      setError('');
+      const rows = await fetchAllComplaintsWithProfiles();
+      setAllComplaints(rows);
+    } catch (err) {
+      console.error('Error fetching admin dashboard:', err);
+      setError(err.message || 'Failed to load complaints from Supabase.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    async function loadAdminDashboard() {
-      try {
-        setLoading(true);
-        setError('');
-        const rows = await fetchAllComplaintsWithProfiles();
-
-        setStats({
-          total: rows.length,
-          pending: rows.filter((c) => c.status === 'pending').length,
-          in_progress: rows.filter((c) => c.status === 'in_progress').length,
-          resolved: rows.filter((c) => c.status === 'resolved').length
-        });
-
-        // Category breakdown
-        const catCounts = {};
-        rows.forEach((c) => {
-          const label = formatCategoryLabel(c.category);
-          catCounts[label] = (catCounts[label] || 0) + 1;
-        });
-        setCategoryData(
-          Object.entries(catCounts).map(([name, value], idx) => ({
-            name,
-            value,
-            color: MONOCHROME_PIE_COLORS[idx % MONOCHROME_PIE_COLORS.length]
-          }))
-        );
-
-        // Monthly breakdown
-        const monthMap = {};
-        rows.forEach((c) => {
-          const d = new Date(c.created_at);
-          if (Number.isNaN(d.getTime())) return;
-          const key = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
-          if (!monthMap[key]) monthMap[key] = { month: key, total: 0, resolved: 0 };
-          monthMap[key].total += 1;
-          if (c.status === 'resolved') monthMap[key].resolved += 1;
-        });
-        setMonthlyData(Object.values(monthMap));
-
-        setRecentComplaints(rows.slice(0, 6));
-      } catch (err) {
-        console.error('Error fetching admin dashboard:', err);
-        setError(err.message || 'Failed to load complaints from Supabase.');
-      } finally {
-        setLoading(false);
-      }
-    }
-
     loadAdminDashboard();
-  }, []);
+  }, [loadAdminDashboard]);
+
+  const filteredRows = React.useMemo(() => {
+    return allComplaints.filter((c) => {
+      if (statusFilter !== 'all' && c.status !== statusFilter) return false;
+      if (categoryFilter !== 'all' && c.category !== categoryFilter) return false;
+      if (dateFrom) {
+        const created = new Date(c.created_at);
+        if (created < new Date(dateFrom)) return false;
+      }
+      if (dateTo) {
+        const created = new Date(c.created_at);
+        const end = new Date(dateTo);
+        end.setHours(23, 59, 59, 999);
+        if (created > end) return false;
+      }
+      return true;
+    });
+  }, [allComplaints, statusFilter, categoryFilter, dateFrom, dateTo]);
+
+  const stats = React.useMemo(() => {
+    const rated = filteredRows.filter((c) => Number(c.rating) >= 1);
+    const avgRating = rated.length
+      ? (rated.reduce((sum, c) => sum + Number(c.rating), 0) / rated.length).toFixed(1)
+      : '0.0';
+    return {
+      total: filteredRows.length,
+      pending: filteredRows.filter((c) => c.status === 'pending').length,
+      in_progress: filteredRows.filter((c) => c.status === 'in_progress').length,
+      resolved: filteredRows.filter((c) => c.status === 'resolved').length,
+      overdue: filteredRows.filter((c) => c.is_overdue).length,
+      avgRating,
+      ratingCount: rated.length
+    };
+  }, [filteredRows]);
+
+  const categoryData = React.useMemo(() => {
+    const catCounts = {};
+    filteredRows.forEach((c) => {
+      const label = formatCategoryLabel(c.category);
+      catCounts[label] = (catCounts[label] || 0) + 1;
+    });
+    return Object.entries(catCounts).map(([name, value], idx) => ({
+      name,
+      value,
+      color: MONOCHROME_PIE_COLORS[idx % MONOCHROME_PIE_COLORS.length]
+    }));
+  }, [filteredRows]);
+
+  const monthlyData = React.useMemo(() => {
+    const monthMap = {};
+    filteredRows.forEach((c) => {
+      const d = new Date(c.created_at);
+      if (Number.isNaN(d.getTime())) return;
+      const key = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+      if (!monthMap[key]) monthMap[key] = { month: key, total: 0, resolved: 0 };
+      monthMap[key].total += 1;
+      if (c.status === 'resolved') monthMap[key].resolved += 1;
+    });
+    return Object.values(monthMap);
+  }, [filteredRows]);
+
+  const recentComplaints = filteredRows.slice(0, 6);
+
+  const handleEscalateOverdue = async () => {
+    const overduePending = allComplaints.filter((c) => c.is_overdue && c.status !== 'escalated');
+    if (!overduePending.length) {
+      showToast('No unescalated overdue complaints found.', 'info');
+      return;
+    }
+    setEscalating(true);
+    try {
+      for (const c of overduePending) {
+        await updateComplaintWithFallback(c.id, {
+          status: 'escalated',
+          escalated_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          admin_remarks: c.admin_remarks
+            ? `${c.admin_remarks}\n[Auto-Escalated: Exceeded SLA deadline]`
+            : '[Auto-Escalated: Exceeded SLA deadline]'
+        });
+        triggerEmailNotification({
+          type: 'staff_overdue',
+          complaint: c
+        });
+      }
+      showToast(`Escalated ${overduePending.length} overdue complaint(s) & alerted staff.`, 'success');
+      await loadAdminDashboard();
+    } catch (err) {
+      showToast(err.message || 'Failed to escalate overdue complaints.', 'error');
+    } finally {
+      setEscalating(false);
+    }
+  };
 
   const clearanceRate = stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0;
 
@@ -145,12 +214,87 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          {/* 4 Summary Stat Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {/* Dashboard Filters */}
+          <div className="pf-card p-4 flex flex-wrap items-center gap-3 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)] font-medium">
+              <Filter className="w-3.5 h-3.5" />
+              Filters:
+            </span>
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="pf-input px-3 py-1.5 text-xs"
+            >
+              <option value="all" className="bg-[var(--surface-card)]">All Categories</option>
+              {COMPLAINT_CATEGORIES.map((c) => (
+                <option key={c.value} value={c.value} className="bg-[var(--surface-card)]">
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="pf-input px-3 py-1.5 text-xs"
+            >
+              <option value="all" className="bg-[var(--surface-card)]">All Statuses</option>
+              {STATUS_OPTIONS.map((s) => (
+                <option key={s.value} value={s.value} className="bg-[var(--surface-card)]">
+                  {s.label}
+                </option>
+              ))}
+            </select>
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              aria-label="Filter from date"
+              className="pf-input px-3 py-1.5 text-xs"
+            />
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              aria-label="Filter to date"
+              className="pf-input px-3 py-1.5 text-xs"
+            />
+            {(categoryFilter !== 'all' || statusFilter !== 'all' || dateFrom || dateTo) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCategoryFilter('all');
+                  setStatusFilter('all');
+                  setDateFrom('');
+                  setDateTo('');
+                }}
+                className="pf-btn-ghost px-3 py-1.5 text-xs"
+              >
+                Reset
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleEscalateOverdue}
+              disabled={escalating}
+              className="ml-auto pf-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-amber-300 border-amber-400/30"
+            >
+              <AlertTriangle className="w-3.5 h-3.5" />
+              {escalating ? 'Escalating...' : `Escalate Overdue (${stats.overdue})`}
+            </button>
+          </div>
+
+          {/* 5 Summary Stat Cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
             <StatCard title="Total" value={stats.total} icon={FileText} subtext="All tickets logged" />
             <StatCard title="Pending" value={stats.pending} icon={Clock} subtext="Awaiting review" />
-            <StatCard title="In Progress" value={stats.in_progress} icon={RefreshCw} subtext="Under investigation" />
             <StatCard title="Resolved" value={stats.resolved} icon={CheckCircle2} subtext={`${clearanceRate}% clearance`} />
+            <StatCard title="Overdue" value={stats.overdue} icon={AlertTriangle} subtext="Past SLA deadline" />
+            <StatCard
+              title="Avg Rating"
+              value={stats.ratingCount ? `${stats.avgRating} ★` : 'N/A'}
+              icon={Star}
+              subtext={stats.ratingCount ? `${stats.ratingCount} review(s)` : 'No ratings yet'}
+            />
           </div>
 
           {/* Charts Row */}

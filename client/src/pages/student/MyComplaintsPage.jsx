@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import Topbar from '../../components/Topbar';
 import StatusBadge from '../../components/StatusBadge';
+import PriorityBadge from '../../components/PriorityBadge';
+import StarRating from '../../components/StarRating';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
 import {
@@ -11,18 +13,25 @@ import {
   Eye,
   MessageSquare,
   AlertCircle,
-  Filter
+  Filter,
+  RotateCcw,
+  Star,
+  Clock
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
 import {
   COMPLAINT_CATEGORIES,
   STATUS_OPTIONS,
+  enrichComplaintRow,
   formatCategoryLabel,
   formatDate,
   formatShortId,
-  parseComplaintDescription
+  parseComplaintDescription,
+  submitFeedbackOrReopen
 } from '../../lib/complaintHelpers';
+import { triggerEmailNotification } from '../../lib/notifications';
+import { useToast } from '../../context/ToastContext';
 import ProofGallery from '../../components/ProofGallery';
 
 export default function MyComplaintsPage() {
@@ -42,34 +51,105 @@ export default function MyComplaintsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 8;
 
-  // Detail Modal
+  // Detail Modal & Feedback/Reopen
   const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [ratingInput, setRatingInput] = useState(5);
+  const [feedbackInput, setFeedbackInput] = useState('');
+  const [reopenMode, setReopenMode] = useState(false);
+  const [reopenReason, setReopenReason] = useState('');
+  const [feedbackSaving, setFeedbackSaving] = useState(false);
+  const { showToast } = useToast();
+
+  const fetchComplaints = async () => {
+    if (!user?.id) return;
+    try {
+      setLoading(true);
+      setError('');
+      const { data, error: fetchErr } = await supabase
+        .from('complaints')
+        .select('*')
+        .eq('student_id', user.id)
+        .order('created_at', { ascending: false });
+
+      if (fetchErr) throw fetchErr;
+      setComplaints((data || []).map(enrichComplaintRow));
+    } catch (err) {
+      console.error('Error fetching student complaints:', err);
+      setError(err.message || 'Could not load your complaints.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    async function fetchComplaints() {
-      if (!user?.id) return;
-      try {
-        setLoading(true);
-        setError('');
-        const { data, error: fetchErr } = await supabase
-          .from('complaints')
-          .select('*')
-          .eq('student_id', user.id)
-          .order('created_at', { ascending: false });
-
-        if (fetchErr) throw fetchErr;
-        setComplaints(data || []);
-      } catch (err) {
-        console.error('Error fetching student complaints:', err);
-        setError(err.message || 'Could not load your complaints.');
-      } finally {
-        setLoading(false);
-      }
-    }
-
     fetchComplaints();
   }, [user?.id]);
+
+  const openDetailModal = (complaint) => {
+    setSelectedComplaint(complaint);
+    setRatingInput(complaint.rating || 5);
+    setFeedbackInput(complaint.feedback_comment || '');
+    setReopenMode(false);
+    setReopenReason('');
+    setDetailModalOpen(true);
+  };
+
+  const handleSubmitRating = async (e) => {
+    e.preventDefault();
+    if (!selectedComplaint) return;
+    setFeedbackSaving(true);
+    try {
+      const updated = await submitFeedbackOrReopen({
+        complaintId: selectedComplaint.id,
+        rating: ratingInput,
+        feedbackComment: feedbackInput,
+        reopen: false
+      });
+      const enriched = enrichComplaintRow(updated || { ...selectedComplaint, rating: ratingInput, feedback_comment: feedbackInput });
+      setSelectedComplaint(enriched);
+      setComplaints((prev) => prev.map((c) => (c.id === enriched.id ? enriched : c)));
+      showToast('Thank you for your feedback!', 'success');
+    } catch (err) {
+      showToast(err.message || 'Could not submit rating. Ensure SQL migration is applied.', 'error');
+    } finally {
+      setFeedbackSaving(false);
+    }
+  };
+
+  const handleReopenComplaint = async (e) => {
+    e.preventDefault();
+    if (!selectedComplaint) return;
+    if (!reopenReason.trim()) {
+      showToast('Please provide a reason for reopening.', 'error');
+      return;
+    }
+    setFeedbackSaving(true);
+    try {
+      const updated = await submitFeedbackOrReopen({
+        complaintId: selectedComplaint.id,
+        reopen: true,
+        reopenReason: reopenReason.trim()
+      });
+      const enriched = enrichComplaintRow(updated || { ...selectedComplaint, status: 'pending', reopen_reason: reopenReason.trim() });
+      setSelectedComplaint(enriched);
+      setComplaints((prev) => prev.map((c) => (c.id === enriched.id ? enriched : c)));
+      triggerEmailNotification({
+        type: 'staff_new',
+        complaintId: enriched.id,
+        title: `[REOPENED] ${enriched.title}`,
+        category: enriched.category,
+        priority: enriched.priority,
+        deadlineAt: enriched.deadline_at
+      });
+      setReopenMode(false);
+      showToast('Complaint reopened and staff notified.', 'success');
+    } catch (err) {
+      showToast(err.message || 'Could not reopen complaint.', 'error');
+    } finally {
+      setFeedbackSaving(false);
+    }
+  };
 
   const filteredComplaints = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -222,6 +302,7 @@ export default function MyComplaintsPage() {
                     <th className="py-3.5 px-4">ID</th>
                     <th className="py-3.5 px-4">Title</th>
                     <th className="py-3.5 px-4">Category</th>
+                    <th className="py-3.5 px-4 text-center">Priority</th>
                     <th className="py-3.5 px-4 text-center">Status</th>
                     <th className="py-3.5 px-4 text-right">Submitted</th>
                     <th className="py-3.5 px-4 text-right">Action</th>
@@ -247,10 +328,7 @@ export default function MyComplaintsPage() {
                       <tr
                         key={c.id}
                         className="hover:bg-white/[0.04] transition-colors cursor-pointer"
-                        onClick={() => {
-                          setSelectedComplaint(c);
-                          setDetailModalOpen(true);
-                        }}
+                        onClick={() => openDetailModal(c)}
                       >
                         <td className="py-3.5 px-4 font-mono font-semibold text-white whitespace-nowrap">
                           #{formatShortId(c.id)}
@@ -259,9 +337,17 @@ export default function MyComplaintsPage() {
                           <span className="font-medium text-white line-clamp-1">
                             {c.title}
                           </span>
+                          {c.is_overdue && (
+                            <span className="text-[10px] text-rose-400 font-medium inline-flex items-center gap-1 mt-0.5">
+                              <Clock className="w-3 h-3" /> Overdue
+                            </span>
+                          )}
                         </td>
                         <td className="py-3.5 px-4">
                           {formatCategoryLabel(c.category)}
+                        </td>
+                        <td className="py-3.5 px-4 text-center">
+                          <PriorityBadge priority={c.priority} />
                         </td>
                         <td className="py-3.5 px-4 text-center">
                           <StatusBadge status={c.status} />
@@ -274,8 +360,7 @@ export default function MyComplaintsPage() {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setSelectedComplaint(c);
-                              setDetailModalOpen(true);
+                              openDetailModal(c);
                             }}
                             className="pf-btn-ghost inline-flex items-center gap-1 px-3 py-1 text-xs"
                           >
@@ -314,11 +399,17 @@ export default function MyComplaintsPage() {
                 <h4 className="text-sm font-medium text-white mb-1.5">
                   {selectedComplaint.title}
                 </h4>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={selectedComplaint.status} />
+                  <PriorityBadge priority={selectedComplaint.priority} />
                   <span className="pf-badge px-2.5 py-0.5 text-[11px]">
                     {formatCategoryLabel(selectedComplaint.category)}
                   </span>
+                  {selectedComplaint.is_overdue && (
+                    <span className="pf-badge px-2.5 py-0.5 text-[11px] text-rose-400 border-rose-500/30">
+                      Overdue
+                    </span>
+                  )}
                 </div>
               </div>
               <span className="text-[var(--text-muted)] shrink-0">
@@ -346,6 +437,71 @@ export default function MyComplaintsPage() {
                 <p className="text-white">
                   {selectedComplaint.admin_remarks}
                 </p>
+              </div>
+            )}
+
+            {selectedComplaint.status === 'resolved' && (
+              <div className="p-4 rounded-[20px] bg-white/[0.04] border border-[var(--border-subtle)] space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-white flex items-center gap-1.5">
+                    <Star className="w-3.5 h-3.5 text-amber-400" />
+                    Resolution Feedback &amp; Reopen
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setReopenMode((v) => !v)}
+                    className="pf-btn-ghost inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    {reopenMode ? 'Cancel Reopen' : 'Reopen Complaint'}
+                  </button>
+                </div>
+
+                {!reopenMode ? (
+                  <form onSubmit={handleSubmitRating} className="space-y-3">
+                    <div>
+                      <label className="block text-[11px] text-[var(--text-muted)] mb-1">
+                        Rate Resolution (1 to 5 stars)
+                      </label>
+                      <StarRating rating={ratingInput} onChange={setRatingInput} size="md" />
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={feedbackInput}
+                      onChange={(e) => setFeedbackInput(e.target.value)}
+                      placeholder="Share your feedback on how this was resolved..."
+                      className="pf-textarea w-full px-3 py-2 text-xs"
+                    />
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={feedbackSaving}
+                        className="pf-btn-primary px-4 py-1.5 text-xs font-medium disabled:opacity-50"
+                      >
+                        {feedbackSaving ? 'Saving...' : selectedComplaint.rating ? 'Update Rating' : 'Submit Rating'}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <form onSubmit={handleReopenComplaint} className="space-y-2.5">
+                    <textarea
+                      rows={2}
+                      value={reopenReason}
+                      onChange={(e) => setReopenReason(e.target.value)}
+                      placeholder="Explain why this complaint needs to be reopened..."
+                      className="pf-textarea w-full px-3 py-2 text-xs"
+                    />
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={feedbackSaving}
+                        className="pf-btn-primary px-4 py-1.5 text-xs font-medium disabled:opacity-50"
+                      >
+                        {feedbackSaving ? 'Reopening...' : 'Confirm Reopen'}
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
             )}
           </div>

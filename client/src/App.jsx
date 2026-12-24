@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from './lib/supabase';
 
 // Pages
 import LandingPage from './pages/LandingPage';
+import ChatbotWidget from './components/ChatbotWidget';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
@@ -199,6 +200,7 @@ export default function App() {
               {/* Catch-all Fallback */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            <ChatbotWidget />
           </ToastProvider>
         </AuthProvider>
       </BrowserRouter>

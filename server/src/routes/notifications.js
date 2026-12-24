@@ -1,6 +1,12 @@
 import express from 'express';
 import { db } from '../db/index.js';
 import { authenticateToken } from '../middleware/auth.js';
+import {
+  sendComplaintConfirmation,
+  sendStatusChangeNotification,
+  sendStaffAlert,
+  getRecentEmailLogs
+} from '../services/emailService.js';
 
 const router = express.Router();
 
@@ -46,6 +52,40 @@ router.put('/read-all', authenticateToken, (req, res) => {
     console.error('Mark all read error:', err);
     return res.status(500).json({ error: 'Failed to mark notifications read.' });
   }
+});
+
+// Email notification dispatch endpoint (confirmation, status_change, staff_new, staff_overdue)
+router.post('/email', async (req, res) => {
+  try {
+    const { type, to, studentName, complaintId, title, category, priority, deadlineAt, oldStatus, newStatus, adminRemarks, toList, complaint } = req.body || {};
+    if (!type) {
+      return res.status(400).json({ error: 'Notification type is required.' });
+    }
+
+    let result;
+    if (type === 'confirmation') {
+      result = await sendComplaintConfirmation({ to, studentName, complaintId, title, category, priority, deadlineAt });
+    } else if (type === 'status_change') {
+      result = await sendStatusChangeNotification({ to, studentName, complaintId, title, oldStatus, newStatus, adminRemarks });
+    } else if (type === 'staff_new' || type === 'staff_overdue') {
+      result = await sendStaffAlert({
+        toList,
+        type: type === 'staff_overdue' ? 'overdue' : 'new',
+        complaint: complaint || { id: complaintId, title, category, priority, deadline_at: deadlineAt }
+      });
+    } else {
+      return res.status(400).json({ error: 'Unsupported email notification type.' });
+    }
+
+    return res.json(result);
+  } catch (err) {
+    console.error('Email notification dispatch error:', err);
+    return res.status(500).json({ error: 'Failed to dispatch email notification.' });
+  }
+});
+
+router.get('/email-logs', (_req, res) => {
+  return res.json({ logs: getRecentEmailLogs() });
 });
 
 export default router;

@@ -29,36 +29,33 @@ import {
   Calendar,
   Layers
 } from 'lucide-react';
-import { api } from '../../api/client';
+import {
+  COMPLAINT_CATEGORIES,
+  STATUS_OPTIONS,
+  fetchAllComplaintsWithProfiles,
+  formatCategoryLabel,
+  formatStatusLabel
+} from '../../lib/complaintHelpers';
 import { useTheme } from '../../context/ThemeContext';
+
+const CHART_COLORS = ['#FFFFFF', '#A3A3A3', '#737373', '#525252', '#D4D4D4'];
 
 export default function AnalyticsPage() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState({
-    total: 0,
-    pending: 0,
-    in_progress: 0,
-    resolved: 0,
-    escalated: 0,
-    avgRating: 0,
-    ratingCount: 0,
-    avgResolutionDays: 1.5
-  });
-  const [categoryData, setCategoryData] = useState([]);
-  const [statusData, setStatusData] = useState([]);
-  const [monthlyData, setMonthlyData] = useState([]);
+  const [allComplaints, setAllComplaints] = useState([]);
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
 
   const { isDark } = useTheme();
 
   const fetchAnalytics = async () => {
     try {
       setLoading(true);
-      const data = await api.get('/stats/overview');
-      setStats(data.stats || {});
-      setCategoryData(data.categoryData || []);
-      setStatusData(data.statusData || []);
-      setMonthlyData(data.monthlyData || []);
+      const rows = await fetchAllComplaintsWithProfiles();
+      setAllComplaints(rows);
     } catch (err) {
       console.error('Failed to load analytics data:', err);
     } finally {
@@ -69,6 +66,89 @@ export default function AnalyticsPage() {
   useEffect(() => {
     fetchAnalytics();
   }, []);
+
+  const filtered = React.useMemo(() => {
+    return allComplaints.filter((c) => {
+      if (categoryFilter !== 'all' && c.category !== categoryFilter) return false;
+      if (statusFilter !== 'all' && c.status !== statusFilter) return false;
+      if (dateFrom && new Date(c.created_at) < new Date(dateFrom)) return false;
+      if (dateTo) {
+        const end = new Date(dateTo);
+        end.setHours(23, 59, 59, 999);
+        if (new Date(c.created_at) > end) return false;
+      }
+      return true;
+    });
+  }, [allComplaints, categoryFilter, statusFilter, dateFrom, dateTo]);
+
+  const stats = React.useMemo(() => {
+    const rated = filtered.filter((c) => Number(c.rating) >= 1);
+    const avgRating = rated.length
+      ? Number((rated.reduce((s, c) => s + Number(c.rating), 0) / rated.length).toFixed(1))
+      : 0;
+    const resolvedWithDates = filtered.filter((c) => c.status === 'resolved' && c.updated_at && c.created_at);
+    const avgResolutionDays = resolvedWithDates.length
+      ? Number(
+          (
+            resolvedWithDates.reduce(
+              (s, c) => s + Math.max(0.1, (new Date(c.updated_at) - new Date(c.created_at)) / 86400000),
+              0
+            ) / resolvedWithDates.length
+          ).toFixed(1)
+        )
+      : 0;
+
+    return {
+      total: filtered.length,
+      pending: filtered.filter((c) => c.status === 'pending').length,
+      in_progress: filtered.filter((c) => c.status === 'in_progress').length,
+      resolved: filtered.filter((c) => c.status === 'resolved').length,
+      escalated: filtered.filter((c) => c.status === 'escalated').length,
+      overdue: filtered.filter((c) => c.is_overdue).length,
+      avgRating,
+      ratingCount: rated.length,
+      avgResolutionDays
+    };
+  }, [filtered]);
+
+  const categoryData = React.useMemo(() => {
+    const counts = {};
+    filtered.forEach((c) => {
+      const label = formatCategoryLabel(c.category);
+      counts[label] = (counts[label] || 0) + 1;
+    });
+    return Object.entries(counts).map(([category, count], i) => ({
+      category,
+      count,
+      color: CHART_COLORS[i % CHART_COLORS.length]
+    }));
+  }, [filtered]);
+
+  const statusData = React.useMemo(() => {
+    const counts = {};
+    filtered.forEach((c) => {
+      const label = formatStatusLabel(c.status);
+      counts[label] = (counts[label] || 0) + 1;
+    });
+    return Object.entries(counts).map(([status, count], i) => ({
+      status,
+      count,
+      color: CHART_COLORS[i % CHART_COLORS.length]
+    }));
+  }, [filtered]);
+
+  const monthlyData = React.useMemo(() => {
+    const map = {};
+    filtered.forEach((c) => {
+      const d = new Date(c.created_at);
+      if (Number.isNaN(d.getTime())) return;
+      const month = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+      if (!map[month]) map[month] = { month, total: 0, resolved: 0 };
+      map[month].total += 1;
+      if (c.status === 'resolved') map[month].resolved += 1;
+    });
+    return Object.values(map);
+  }, [filtered]);
 
   const clearanceRate = stats.total > 0
     ? Math.round((stats.resolved / stats.total) * 100)

@@ -1,14 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import Topbar from '../../components/Topbar';
-import { AlertCircle, Send, ImagePlus, X } from 'lucide-react';
+import PriorityBadge from '../../components/PriorityBadge';
+import { AlertCircle, Send, ImagePlus, X, Sparkles, CopyCheck, Clock } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
   COMPLAINT_CATEGORIES,
+  PRIORITY_OPTIONS,
+  computeDeadline,
+  formatCategoryLabel,
+  formatDate,
+  formatShortId,
+  insertComplaintWithFallback,
   uploadComplaintProofs,
   appendProofUrlsToDescription
 } from '../../lib/complaintHelpers';
+import { analyzeComplaintText } from '../../lib/aiEngine';
+import { triggerEmailNotification } from '../../lib/notifications';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 
@@ -16,9 +25,12 @@ export default function NewComplaintPage() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('hostel');
+  const [priority, setPriority] = useState('Medium');
   const [description, setDescription] = useState('');
   const [proofFiles, setProofFiles] = useState([]);
   const [proofPreviews, setProofPreviews] = useState([]);
+  const [existingComplaints, setExistingComplaints] = useState([]);
+  const [aiAnalysis, setAiAnalysis] = useState(null);
 
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -27,6 +39,31 @@ export default function NewComplaintPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { showToast } = useToast();
+
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase
+      .from('complaints')
+      .select('id, title, description, category, status')
+      .eq('student_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(25)
+      .then(({ data }) => {
+        if (data) setExistingComplaints(data);
+      });
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (title.trim().length < 3 && description.trim().length < 5) {
+      setAiAnalysis(null);
+      return;
+    }
+    const timer = setTimeout(() => {
+      const result = analyzeComplaintText({ title, description, existingComplaints });
+      setAiAnalysis(result);
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [title, description, existingComplaints]);
 
   const handleFileSelect = (e) => {
     const selected = Array.from(e.target.files || []);
@@ -92,17 +129,36 @@ export default function NewComplaintPage() {
         finalDescription = appendProofUrlsToDescription(finalDescription, proofUrls);
       }
 
-      const { error } = await supabase
-        .from('complaints')
-        .insert({
-          title: title.trim(),
-          description: finalDescription,
-          category
-        });
+      const deadlineAt = computeDeadline(priority);
+      const created = await insertComplaintWithFallback({
+        title: title.trim(),
+        description: finalDescription,
+        category,
+        priority,
+        deadline_at: deadlineAt
+      });
 
-      if (error) throw error;
+      // Fire confirmation & staff alert emails (non-blocking)
+      triggerEmailNotification({
+        type: 'confirmation',
+        to: user?.email,
+        studentName: user?.name || user?.full_name || 'Student',
+        complaintId: created?.id,
+        title: title.trim(),
+        category,
+        priority,
+        deadlineAt
+      });
+      triggerEmailNotification({
+        type: 'staff_new',
+        complaintId: created?.id,
+        title: title.trim(),
+        category,
+        priority,
+        deadlineAt
+      });
 
-      showToast('Complaint submitted successfully!', 'success');
+      showToast('Complaint submitted! Confirmation email queued.', 'success');
       navigate('/student/complaints');
     } catch (err) {
       setGeneralError(err.message || 'Failed to submit complaint. Please try again.');
@@ -159,22 +215,102 @@ export default function NewComplaintPage() {
                 )}
               </div>
 
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                  Category <span className="text-[var(--status-error-text)]">*</span>
-                </label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="pf-input w-full px-4 py-2.5 text-sm"
-                >
-                  {COMPLAINT_CATEGORIES.map((c) => (
-                    <option key={c.value} value={c.value} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+                    Category <span className="text-[var(--status-error-text)]">*</span>
+                  </label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="pf-input w-full px-4 py-2.5 text-sm"
+                  >
+                    {COMPLAINT_CATEGORIES.map((c) => (
+                      <option key={c.value} value={c.value} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+                    Priority Level <span className="text-[var(--status-error-text)]">*</span>
+                  </label>
+                  <select
+                    value={priority}
+                    onChange={(e) => setPriority(e.target.value)}
+                    className="pf-input w-full px-4 py-2.5 text-sm"
+                  >
+                    {PRIORITY_OPTIONS.map((p) => (
+                      <option key={p} value={p} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
+                        {p}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-[11px] text-[var(--text-muted)] flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    Target SLA deadline: {formatDate(computeDeadline(priority))}
+                  </p>
+                </div>
               </div>
+
+              {aiAnalysis && (
+                <div className="p-4 rounded-[20px] bg-white/[0.04] border border-[var(--border-subtle)] space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-medium text-white">
+                      <Sparkles className="w-4 h-4 text-amber-400" />
+                      <span>AI Smart Triage</span>
+                      <span className="pf-badge px-2 py-0.5 text-[10px]">
+                        {aiAnalysis.confidence}% confidence
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCategory(aiAnalysis.suggestedCategory);
+                        setPriority(aiAnalysis.recommendedPriority);
+                        showToast('Applied AI category & priority suggestion.', 'success');
+                      }}
+                      className="pf-btn-ghost px-3 py-1 text-[11px] font-medium"
+                    >
+                      Apply Suggestions
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
+                    <span>Suggested Category:</span>
+                    <strong className="text-white">{formatCategoryLabel(aiAnalysis.suggestedCategory)}</strong>
+                    <span className="mx-1">•</span>
+                    <span>Recommended Priority:</span>
+                    <PriorityBadge priority={aiAnalysis.recommendedPriority} />
+                  </div>
+                  <p className="text-[11px] text-[var(--text-muted)]">{aiAnalysis.priorityReason}</p>
+                </div>
+              )}
+
+              {aiAnalysis?.duplicates?.length > 0 && (
+                <div className="p-4 rounded-[20px] bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)] space-y-2 text-xs">
+                  <div className="flex items-center gap-2 font-medium text-[var(--status-warning-text)]">
+                    <CopyCheck className="w-4 h-4 shrink-0" />
+                    <span>Possible Duplicate Complaint Detected</span>
+                  </div>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    You already have similar active complaint(s). You can still submit if this is a new incident:
+                  </p>
+                  <ul className="space-y-1">
+                    {aiAnalysis.duplicates.map((dup) => (
+                      <li key={dup.id} className="text-[11px] text-white flex items-center justify-between gap-2">
+                        <span className="truncate">
+                          #{formatShortId(dup.id)} — {dup.title}
+                        </span>
+                        <span className="text-[var(--status-warning-text)] shrink-0">
+                          {dup.similarity}% match
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
