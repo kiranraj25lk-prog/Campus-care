@@ -191,6 +191,10 @@ export default function AdminDashboard() {
           {/* Welcome Banner */}
           <div className="pf-card pf-fade-up p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
+              <span className="pf-badge px-2.5 py-0.5 text-[10px] mb-2 inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                Administrator Portal
+              </span>
               <h2 className="text-xl sm:text-2xl font-medium text-white tracking-tight">
                 Grievance Administration Desk
               </h2>

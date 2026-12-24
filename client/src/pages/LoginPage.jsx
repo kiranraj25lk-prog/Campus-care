@@ -135,12 +135,13 @@ export default function LoginPage() {
     setStudentSubmitting(true);
     try {
       const data = await login(trimmedEmail, studentPassword);
-      showToast(`Welcome back, ${data.user.name}!`, 'success');
       if (data.user.role === 'admin') {
-        navigate('/admin/dashboard');
-      } else {
-        navigate('/student/dashboard');
+        await logout();
+        setStudentError('This is an Admin account. Please use the Admin Login portal below.');
+        return;
       }
+      showToast(`Welcome back, ${data.user.name}!`, 'success');
+      navigate('/student/dashboard');
     } catch (err) {
       setStudentError(err.message || 'Login failed. Please check your credentials.');
     } finally {
@@ -163,11 +164,11 @@ export default function LoginPage() {
       if (data.user.role !== 'admin') {
         await logout();
         setWardenError(
-          'This account does not have Admin privileges. Use Student Login or set its role to "admin" in Supabase profiles.'
+          `This account (${data.user.email}) has role "student" in Supabase. Run: UPDATE public.profiles SET role = 'admin' WHERE id = '${data.user.id}'; in Supabase SQL Editor.`
         );
         return;
       }
-      showToast(`Welcome back, ${data.user.name}!`, 'success');
+      showToast(`Welcome back, Admin ${data.user.name}!`, 'success');
       navigate('/admin/dashboard');
     } catch (err) {
       setWardenError(err.message || 'Login failed. Please check your credentials.');
@@ -182,14 +183,23 @@ export default function LoginPage() {
 
       <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col items-center justify-center">
         {user && (
-          <div className="mb-6">
+          <div className="mb-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               to={user.role === 'admin' || user.role === 'staff' ? '/admin/dashboard' : '/student/dashboard'}
               className="pf-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium"
             >
-              <span>Continue to Dashboard</span>
+              <span>
+                Continue to {user.role === 'admin' || user.role === 'staff' ? 'Admin' : 'Student'} Dashboard ({user.email})
+              </span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
+            <button
+              type="button"
+              onClick={logout}
+              className="pf-btn-ghost px-4 py-2.5 text-xs font-medium"
+            >
+              Sign Out / Switch Account
+            </button>
           </div>
         )}
 
