@@ -44,6 +44,11 @@ export default function ChatbotWidget() {
     }
   }, [messages, open]);
 
+  // Only show the AI chatbot after the user logs in
+  if (!user) {
+    return null;
+  }
+
   const pushMsg = (sender, text) => {
     setMessages((prev) => [
       ...prev,
@@ -209,9 +214,9 @@ export default function ChatbotWidget() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-50">
+    <div className="fixed bottom-5 left-5 z-50">
       {open ? (
-        <div className="pf-card w-[340px] sm:w-[380px] h-[490px] flex flex-col overflow-hidden shadow-2xl border border-[var(--border-glow)]">
+        <div className="pf-card w-[calc(100vw-2.5rem)] sm:w-[380px] h-[490px] flex flex-col overflow-hidden shadow-2xl border border-[var(--border-glow)]">
           {/* Header */}
           <div className="px-4 py-3 border-b border-[var(--border-subtle)] bg-white/[0.04] flex items-center justify-between">
             <div className="flex items-center gap-2">
