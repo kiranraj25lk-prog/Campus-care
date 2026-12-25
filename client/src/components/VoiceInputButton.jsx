@@ -12,8 +12,17 @@ export default function VoiceInputButton({ onTranscript, onError }) {
   const { t } = useTranslation();
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
+  const [interimText, setInterimText] = useState('');
   const [speechLang, setSpeechLang] = useState('en-IN');
   const recognitionRef = useRef(null);
+  const latestInterimRef = useRef('');
+  const onTranscriptRef = useRef(onTranscript);
+  const onErrorRef = useRef(onError);
+
+  useEffect(() => {
+    onTranscriptRef.current = onTranscript;
+    onErrorRef.current = onError;
+  }, [onTranscript, onError]);
 
   useEffect(() => {
     try {
@@ -35,59 +44,103 @@ export default function VoiceInputButton({ onTranscript, onError }) {
 
   if (!supported) return null;
 
+  const stopListening = () => {
+    try {
+      recognitionRef.current?.stop();
+    } catch {
+      // Ignore
+    }
+  };
+
   const toggleListening = () => {
     if (listening) {
-      try {
-        recognitionRef.current?.stop();
-      } catch {
-        // Ignore
-      }
-      setListening(false);
+      stopListening();
       return;
     }
+
+    onErrorRef.current?.('');
+    latestInterimRef.current = '';
+    setInterimText('');
 
     try {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       const rec = new SpeechRec();
       rec.lang = speechLang;
-      rec.interimResults = false;
-      rec.continuous = false;
+      rec.interimResults = true;
+      rec.continuous = true;
+      rec.maxAlternatives = 1;
 
       rec.onstart = () => setListening(true);
-      rec.onend = () => setListening(false);
-      rec.onerror = (event) => {
-        setListening(false);
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          onError?.('Microphone permission denied. Please allow microphone access in your browser.');
-        } else if (event.error !== 'aborted') {
-          onError?.(`Voice input error: ${event.error}`);
+
+      rec.onresult = (event) => {
+        let finalChunk = '';
+        let interimChunk = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const result = event.results[i];
+          const text = result[0]?.transcript || '';
+          if (result.isFinal) {
+            finalChunk += text + ' ';
+          } else {
+            interimChunk += text;
+          }
+        }
+
+        const cleanFinal = finalChunk.trim();
+        if (cleanFinal) {
+          onTranscriptRef.current?.(cleanFinal);
+          latestInterimRef.current = '';
+          setInterimText('');
+        } else {
+          latestInterimRef.current = interimChunk.trim();
+          setInterimText(latestInterimRef.current);
         }
       };
-      rec.onresult = (event) => {
-        const transcript = Array.from(event.results || [])
-          .map((r) => r[0]?.transcript || '')
-          .join(' ')
-          .trim();
-        if (transcript) {
-          onTranscript?.(transcript);
+
+      rec.onerror = (event) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          onErrorRef.current?.('Microphone permission denied. Please allow microphone access in your browser.');
+        } else if (event.error === 'audio-capture') {
+          onErrorRef.current?.('No microphone was found on this device.');
+        } else if (event.error === 'no-speech') {
+          onErrorRef.current?.('No speech was detected. Please speak clearly and try again.');
+        } else if (event.error !== 'aborted') {
+          onErrorRef.current?.(`Voice input error: ${event.error}`);
         }
+        setListening(false);
+      };
+
+      rec.onend = () => {
+        // Flush any remaining interim text so nothing spoken is lost
+        if (latestInterimRef.current) {
+          onTranscriptRef.current?.(latestInterimRef.current);
+          latestInterimRef.current = '';
+          setInterimText('');
+        }
+        setListening(false);
       };
 
       recognitionRef.current = rec;
       rec.start();
     } catch (err) {
       setListening(false);
-      onError?.(err?.message || 'Unable to start voice recognition.');
+      onErrorRef.current?.(err?.message || 'Unable to start voice recognition.');
     }
   };
 
   return (
-    <div className="inline-flex items-center gap-1.5">
+    <div className="inline-flex flex-wrap items-center gap-1.5">
+      {listening && interimText && (
+        <span className="text-[11px] text-amber-300 italic max-w-[200px] truncate">
+          “{interimText}”
+        </span>
+      )}
       <select
         value={speechLang}
         onChange={(e) => setSpeechLang(e.target.value)}
+        disabled={listening}
         aria-label="Voice input language"
-        className="pf-input px-2 py-1 text-[11px]"
+        className="pf-input px-2 py-1 text-[11px] disabled:opacity-50"
       >
         {SPEECH_LANGS.map((l) => (
           <option key={l.code} value={l.code} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
