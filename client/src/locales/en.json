@@ -1,0 +1,73 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "newComplaint": "File Complaint",
+    "myComplaints": "My Complaints",
+    "profile": "Profile",
+    "allComplaints": "All Complaints",
+    "analytics": "Analytics",
+    "departments": "Departments",
+    "users": "Users",
+    "reports": "Reports",
+    "logout": "Logout",
+    "light": "Light",
+    "dark": "Dark",
+    "language": "Language"
+  },
+  "status": {
+    "pending": "Pending",
+    "in_progress": "In Progress",
+    "resolved": "Resolved",
+    "escalated": "Escalated",
+    "overdue": "Overdue"
+  },
+  "severity": {
+    "Low": "Low",
+    "Medium": "Medium",
+    "High": "High"
+  },
+  "form": {
+    "lodgeTitle": "Lodge a Campus Grievance",
+    "lodgeSubtitle": "Describe the issue clearly so the administration can review and resolve it promptly.",
+    "title": "Complaint Title",
+    "category": "Category",
+    "severity": "Severity / Priority",
+    "description": "Description",
+    "photoProof": "Photo Proof",
+    "submit": "Submit Complaint",
+    "submitting": "Submitting...",
+    "cancel": "Cancel",
+    "draftRestored": "Draft restored.",
+    "discardDraft": "Discard",
+    "voiceStart": "Voice Input",
+    "voiceListening": "Listening...",
+    "suggested": "Suggested",
+    "apply": "Apply",
+    "urgentNotice": "This looks urgent or sensitive. Please also contact the administration or the college helpline directly.",
+    "dropPhotos": "Drag & drop images here or click to attach (PNG, JPG, JPEG, WEBP, max 5 MB)"
+  },
+  "ticket": {
+    "downloadTicket": "Download Ticket",
+    "printTicket": "Print",
+    "timeline": "Status Timeline",
+    "filed": "Filed",
+    "assigned": "Assigned",
+    "inProgress": "In Progress",
+    "resolved": "Resolved"
+  },
+  "chatbot": {
+    "title": "CampusCare Assistant",
+    "welcome": "Hi {{firstName}}! I can help you file a complaint, track one, or explain statuses.",
+    "disclaimer": "AI assistant: it can make mistakes. For urgent or sensitive issues contact the administration.",
+    "fallbackBanner": "AI is unavailable. Showing basic help.",
+    "clearChat": "Clear chat",
+    "copy": "Copy",
+    "copied": "Copied",
+    "placeholder": "Ask a question or type a ticket ID...",
+    "quickFile": "File a complaint",
+    "quickTrack": "Track my complaint",
+    "quickStatuses": "What do the statuses mean?",
+    "quickPhotos": "Photo rules",
+    "quickHelp": "Help"
+  }
+}

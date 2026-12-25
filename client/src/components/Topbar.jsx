@@ -1,7 +1,8 @@
 import React, { useState, useRef } from 'react';
-import { Menu, Bell, Sun, Moon } from 'lucide-react';
+import { Menu, Bell, Sun, Moon, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import LanguageSwitcher from './LanguageSwitcher';
 
 export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' }) {
   const { user } = useAuth();
@@ -31,8 +32,20 @@ export default function Topbar({ onToggleMobileSidebar, pageTitle = 'Dashboard' 
         </div>
       </div>
 
-      {/* Right: Liquid Glass Theme Toggle, Notifications & User Chip */}
-      <div className="flex items-center gap-2.5 sm:gap-3">
+      {/* Right: Command Palette, Language, Theme Toggle, Notifications & User Chip */}
+      <div className="flex items-center gap-2 sm:gap-2.5">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('campuscare:open-command-palette'))}
+          className="pf-btn-ghost hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)]"
+          title="Open Command Palette (Ctrl+K / Cmd+K)"
+        >
+          <Search className="w-3.5 h-3.5" />
+          <span>⌘K</span>
+        </button>
+
+        <LanguageSwitcher />
+
         <button
           type="button"
           onClick={toggleTheme}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import CampusCareLogo from './CampusCareLogo';
+import LanguageSwitcher from './LanguageSwitcher';
 
 export default function Navbar() {
   const { isDark, toggleTheme } = useTheme();
@@ -14,16 +15,19 @@ export default function Navbar() {
           <CampusCareLogo size="md" />
         </Link>
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="pf-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium"
-          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-        >
-          {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-          <span>{isDark ? 'Light' : 'Dark'}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="pf-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium"
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            <span>{isDark ? 'Light' : 'Dark'}</span>
+          </button>
+        </div>
       </div>
     </header>
   );

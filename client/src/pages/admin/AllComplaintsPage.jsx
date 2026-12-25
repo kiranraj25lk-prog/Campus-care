@@ -5,6 +5,7 @@ import Topbar from '../../components/Topbar';
 import StatusBadge from '../../components/StatusBadge';
 import PriorityBadge from '../../components/PriorityBadge';
 import StarRating from '../../components/StarRating';
+import AdminKanbanBoard from '../../components/AdminKanbanBoard';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
 import {
@@ -16,8 +17,13 @@ import {
   AlertCircle,
   Edit3,
   Clock,
-  Sparkles
+  Sparkles,
+  LayoutGrid,
+  List,
+  Bookmark,
+  Trash2
 } from 'lucide-react';
+import { isComplaintOverdueByDays } from '../../config/overdueConfig';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -47,15 +53,28 @@ export default function AllComplaintsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Filters
+  // Filters & View Mode
+  const [viewMode, setViewMode] = useState('list'); // 'list' | 'board'
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [severityFilter, setSeverityFilter] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [overdueOnly, setOverdueOnly] = useState(false);
   const [sortBy, setSortBy] = useState('newest');
+  const [savedViews, setSavedViews] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('campuscare_admin_saved_views') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const [presetName, setPresetName] = useState('');
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useState(10);
 
   // Detail & Update Modal
   const [selectedComplaint, setSelectedComplaint] = useState(null);
@@ -152,11 +171,20 @@ export default function AllComplaintsPage() {
     const list = complaints.filter((c) => {
       if (statusFilter !== 'all' && c.status !== statusFilter) return false;
       if (categoryFilter !== 'all' && c.category !== categoryFilter) return false;
+      if (severityFilter !== 'all' && (c.priority || 'Medium') !== severityFilter) return false;
+      if (overdueOnly && !isComplaintOverdueByDays(c)) return false;
+      if (dateFrom && new Date(c.created_at) < new Date(dateFrom)) return false;
+      if (dateTo) {
+        const end = new Date(dateTo);
+        end.setHours(23, 59, 59, 999);
+        if (new Date(c.created_at) > end) return false;
+      }
       if (q) {
         const match =
           (c.title || '').toLowerCase().includes(q) ||
           (c.description || '').toLowerCase().includes(q) ||
           (c.student_name || '').toLowerCase().includes(q) ||
+          formatTokenNumber(c).toLowerCase().includes(q) ||
           String(c.id).toLowerCase().includes(q);
         if (!match) return false;
       }
@@ -167,11 +195,66 @@ export default function AllComplaintsPage() {
       return [...list].reverse();
     }
     return list;
-  }, [complaints, search, statusFilter, categoryFilter, sortBy]);
+  }, [complaints, search, statusFilter, categoryFilter, severityFilter, overdueOnly, dateFrom, dateTo, sortBy]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, statusFilter, categoryFilter, sortBy]);
+  }, [search, statusFilter, categoryFilter, severityFilter, overdueOnly, dateFrom, dateTo, sortBy, pageSize]);
+
+  const handleSavePreset = () => {
+    const name = presetName.trim();
+    if (!name) return;
+    const next = [
+      ...savedViews.filter((v) => v.name !== name),
+      { name, search, statusFilter, categoryFilter, severityFilter, overdueOnly, dateFrom, dateTo, sortBy }
+    ];
+    setSavedViews(next);
+    setPresetName('');
+    try {
+      localStorage.setItem('campuscare_admin_saved_views', JSON.stringify(next));
+    } catch {
+      // Ignore
+    }
+    showToast(`Saved view "${name}".`, 'success');
+  };
+
+  const applyPreset = (v) => {
+    setSearch(v.search || '');
+    setStatusFilter(v.statusFilter || 'all');
+    setCategoryFilter(v.categoryFilter || 'all');
+    setSeverityFilter(v.severityFilter || 'all');
+    setOverdueOnly(Boolean(v.overdueOnly));
+    setDateFrom(v.dateFrom || '');
+    setDateTo(v.dateTo || '');
+    setSortBy(v.sortBy || 'newest');
+  };
+
+  const deletePreset = (name) => {
+    const next = savedViews.filter((v) => v.name !== name);
+    setSavedViews(next);
+    try {
+      localStorage.setItem('campuscare_admin_saved_views', JSON.stringify(next));
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleKanbanDrop = async (complaint, targetStatus) => {
+    const prevList = complaints;
+    setComplaints((curr) =>
+      curr.map((c) => (c.id === complaint.id ? { ...c, status: targetStatus, updated_at: new Date().toISOString() } : c))
+    );
+    try {
+      await updateComplaintWithFallback(complaint.id, {
+        status: targetStatus,
+        updated_at: new Date().toISOString()
+      });
+      showToast(`${formatTokenNumber(complaint)} moved to ${formatStatusLabel(targetStatus)}.`, 'success');
+    } catch (err) {
+      setComplaints(prevList);
+      showToast(err.message || 'Status update failed; rolled back.', 'error');
+    }
+  };
 
   const totalPages = Math.max(1, Math.ceil(filteredComplaints.length / pageSize));
   const paginatedComplaints = filteredComplaints.slice(
@@ -199,28 +282,52 @@ export default function AllComplaintsPage() {
 
   const handleExportPDF = () => {
     const doc = new jsPDF('landscape');
+    const totalCount = filteredComplaints.length;
+    const resolvedCount = filteredComplaints.filter((c) => c.status === 'resolved').length;
+    const pendingCount = filteredComplaints.filter((c) => c.status === 'pending').length;
+    const clearance = totalCount > 0 ? Math.round((resolvedCount / totalCount) * 100) : 0;
+
     doc.setFontSize(16);
-    doc.text('CampusCare - Complaints Report', 14, 18);
-    doc.setFontSize(10);
-    doc.text(`Generated: ${new Date().toLocaleDateString()} | Total Records: ${filteredComplaints.length}`, 14, 25);
+    doc.text('CampusCare — Complaints Report', 14, 16);
+    doc.setFontSize(9.5);
+    doc.text(
+      `Date Range: ${dateFrom || 'All'} to ${dateTo || 'Present'}  |  Total: ${totalCount}  |  Resolved: ${resolvedCount}  |  Pending: ${pendingCount}  |  Clearance: ${clearance}%`,
+      14,
+      23
+    );
+
+    const catCounts = {};
+    filteredComplaints.forEach((c) => {
+      const lbl = formatCategoryLabel(c.category);
+      catCounts[lbl] = (catCounts[lbl] || 0) + 1;
+    });
+
+    autoTable(doc, {
+      startY: 28,
+      head: [['Category', 'Complaints Count']],
+      body: Object.entries(catCounts),
+      styles: { fontSize: 8 },
+      tableWidth: 110
+    });
 
     const rows = filteredComplaints.map((c) => [
-      formatShortId(c.id),
+      formatTokenNumber(c),
       (c.title || '').slice(0, 40),
       formatCategoryLabel(c.category),
+      c.priority || 'Medium',
       formatStatusLabel(c.status),
       c.student_name || 'Student',
       formatDate(c.created_at)
     ]);
 
     autoTable(doc, {
-      startY: 32,
-      head: [['ID', 'Title', 'Category', 'Status', 'Student', 'Date']],
+      startY: doc.lastAutoTable.finalY + 6,
+      head: [['Token', 'Title', 'Category', 'Severity', 'Status', 'Student', 'Date']],
       body: rows,
       styles: { fontSize: 8 }
     });
 
-    doc.save(`CampusCare_Complaints_${new Date().toISOString().slice(0, 10)}.pdf`);
+    doc.save(`CampusCare_Report_${new Date().toISOString().slice(0, 10)}.pdf`);
     showToast('PDF report downloaded.', 'success');
   };
 
@@ -246,7 +353,27 @@ export default function AllComplaintsPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-full border border-[var(--border-subtle)] p-0.5 bg-white/[0.03]">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition ${
+                    viewMode === 'list' ? 'bg-white text-black' : 'text-[var(--text-secondary)]'
+                  }`}
+                >
+                  <List className="w-3.5 h-3.5" /> List
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('board')}
+                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition ${
+                    viewMode === 'board' ? 'bg-white text-black' : 'text-[var(--text-secondary)]'
+                  }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" /> Board
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={handleExportExcel}
@@ -261,7 +388,7 @@ export default function AllComplaintsPage() {
                 className="pf-btn-ghost inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium"
               >
                 <Download className="w-4 h-4" />
-                PDF
+                Export PDF Report
               </button>
             </div>
           </div>
@@ -323,7 +450,81 @@ export default function AllComplaintsPage() {
               </select>
             </div>
 
-            {(search || statusFilter !== 'all' || categoryFilter !== 'all') && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center">
+              <select
+                value={severityFilter}
+                onChange={(e) => setSeverityFilter(e.target.value)}
+                className="pf-input px-3.5 py-2 text-xs"
+              >
+                <option value="all" className="bg-[var(--surface-card)]">All Severities</option>
+                {PRIORITY_OPTIONS.map((p) => (
+                  <option key={p} value={p} className="bg-[var(--surface-card)]">{p}</option>
+                ))}
+              </select>
+              <input
+                type="date"
+                value={dateFrom}
+                onChange={(e) => setDateFrom(e.target.value)}
+                aria-label="Date from"
+                className="pf-input px-3 py-2 text-xs"
+              />
+              <input
+                type="date"
+                value={dateTo}
+                onChange={(e) => setDateTo(e.target.value)}
+                aria-label="Date to"
+                className="pf-input px-3 py-2 text-xs"
+              />
+              <label className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer px-2">
+                <input
+                  type="checkbox"
+                  checked={overdueOnly}
+                  onChange={(e) => setOverdueOnly(e.target.checked)}
+                  className="rounded"
+                />
+                <span>Overdue only</span>
+              </label>
+              <select
+                value={pageSize}
+                onChange={(e) => setPageSize(Number(e.target.value))}
+                aria-label="Rows per page"
+                className="pf-input px-3 py-2 text-xs"
+              >
+                <option value={10} className="bg-[var(--surface-card)]">10 / page</option>
+                <option value={25} className="bg-[var(--surface-card)]">25 / page</option>
+                <option value={50} className="bg-[var(--surface-card)]">50 / page</option>
+              </select>
+            </div>
+
+            {/* Saved Views */}
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs">
+              <input
+                type="text"
+                value={presetName}
+                onChange={(e) => setPresetName(e.target.value)}
+                placeholder="Save current view as..."
+                className="pf-input px-3 py-1.5 text-xs w-44"
+              />
+              <button
+                type="button"
+                onClick={handleSavePreset}
+                className="pf-btn-ghost inline-flex items-center gap-1 px-3 py-1.5 text-[11px]"
+              >
+                <Bookmark className="w-3 h-3" /> Save View
+              </button>
+              {savedViews.map((v) => (
+                <span key={v.name} className="pf-badge inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px]">
+                  <button type="button" onClick={() => applyPreset(v)} className="hover:underline">
+                    {v.name}
+                  </button>
+                  <button type="button" onClick={() => deletePreset(v.name)} aria-label={`Delete view ${v.name}`}>
+                    <Trash2 className="w-3 h-3 text-rose-400" />
+                  </button>
+                </span>
+              ))}
+            </div>
+
+            {(search || statusFilter !== 'all' || categoryFilter !== 'all' || severityFilter !== 'all' || overdueOnly || dateFrom || dateTo) && (
               <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)] text-xs">
                 <span className="text-[var(--text-muted)] flex items-center gap-1.5">
                   <Filter className="w-3.5 h-3.5" />
@@ -335,6 +536,10 @@ export default function AllComplaintsPage() {
                     setSearch('');
                     setStatusFilter('all');
                     setCategoryFilter('all');
+                    setSeverityFilter('all');
+                    setOverdueOnly(false);
+                    setDateFrom('');
+                    setDateTo('');
                     setSortBy('newest');
                   }}
                   className="text-white hover:underline"
@@ -345,7 +550,13 @@ export default function AllComplaintsPage() {
             )}
           </div>
 
-          {/* Complaints Table */}
+          {viewMode === 'board' ? (
+            <AdminKanbanBoard
+              complaints={filteredComplaints}
+              onStatusDrop={handleKanbanDrop}
+              onOpenModal={openComplaintModal}
+            />
+          ) : (
           <div className="pf-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -424,6 +635,7 @@ export default function AllComplaintsPage() {
               onPageChange={setCurrentPage}
             />
           </div>
+          )}
         </main>
       </div>
 

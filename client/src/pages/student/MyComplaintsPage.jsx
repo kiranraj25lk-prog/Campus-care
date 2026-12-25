@@ -5,6 +5,8 @@ import Topbar from '../../components/Topbar';
 import StatusBadge from '../../components/StatusBadge';
 import PriorityBadge from '../../components/PriorityBadge';
 import StarRating from '../../components/StarRating';
+import StatusTimeline from '../../components/StatusTimeline';
+import PrintableTicketButton from '../../components/PrintableTicketButton';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
 import {
@@ -416,6 +418,12 @@ export default function MyComplaintsPage() {
               <span className="text-[var(--text-muted)] shrink-0">
                 {formatDate(selectedComplaint.created_at)}
               </span>
+            </div>
+
+            <StatusTimeline complaint={selectedComplaint} />
+
+            <div className="flex justify-end">
+              <PrintableTicketButton complaint={selectedComplaint} />
             </div>
 
             <div>

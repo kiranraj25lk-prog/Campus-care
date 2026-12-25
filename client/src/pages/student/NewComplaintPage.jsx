@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Sidebar from '../../components/Sidebar';
 import Topbar from '../../components/Topbar';
 import PriorityBadge from '../../components/PriorityBadge';
-import { AlertCircle, Send, ImagePlus, X, Sparkles, CopyCheck, Clock } from 'lucide-react';
+import VoiceInputButton from '../../components/VoiceInputButton';
+import PhotoUploadTools from '../../components/PhotoUploadTools';
+import { AlertCircle, Send, Sparkles, CopyCheck, Clock, ShieldAlert } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
   COMPLAINT_CATEGORIES,
@@ -11,18 +14,25 @@ import {
   computeDeadline,
   formatCategoryLabel,
   formatDate,
-  formatShortId,
   formatTokenNumber,
   insertComplaintWithFallback,
   uploadComplaintProofs,
   appendProofUrlsToDescription
 } from '../../lib/complaintHelpers';
 import { analyzeComplaintText } from '../../lib/aiEngine';
+import { evaluateSmartHints } from '../../config/smartHintsConfig';
+import { useComplaintDraft } from '../../hooks/useComplaintDraft';
 import { triggerEmailNotification } from '../../lib/notifications';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 
 export default function NewComplaintPage() {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { showToast } = useToast();
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('hostel');
@@ -37,9 +47,25 @@ export default function NewComplaintPage() {
   const [submitting, setSubmitting] = useState(false);
   const [generalError, setGeneralError] = useState('');
 
-  const navigate = useNavigate();
-  const { user } = useAuth();
-  const { showToast } = useToast();
+  // Feature 1: Draft autosave (keyed by user id, debounced 500ms)
+  const { draftRestored, clearDraft, discardDraft } = useComplaintDraft(
+    user?.id,
+    { title, description, category, severity: priority },
+    { setTitle, setDescription, setCategory, setSeverity: setPriority }
+  );
+
+  // Pre-fill from Chatbot guided flow if navigated with state.prefill
+  useEffect(() => {
+    const prefill = location.state?.prefill;
+    if (prefill) {
+      if (prefill.title) setTitle(prefill.title);
+      if (prefill.category) setCategory(prefill.category);
+      if (prefill.description) setDescription(prefill.description);
+      if (prefill.severity && PRIORITY_OPTIONS.includes(prefill.severity)) {
+        setPriority(prefill.severity);
+      }
+    }
+  }, [location.state]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -54,6 +80,12 @@ export default function NewComplaintPage() {
       });
   }, [user?.id]);
 
+  // Feature 3: Rule-based Smart Hints (no AI) + Duplicate check
+  const smartHint = React.useMemo(
+    () => evaluateSmartHints(title, description),
+    [title, description]
+  );
+
   useEffect(() => {
     if (title.trim().length < 3 && description.trim().length < 5) {
       setAiAnalysis(null);
@@ -65,38 +97,6 @@ export default function NewComplaintPage() {
     }, 220);
     return () => clearTimeout(timer);
   }, [title, description, existingComplaints]);
-
-  const handleFileSelect = (e) => {
-    const selected = Array.from(e.target.files || []);
-    if (!selected.length) return;
-    setGeneralError('');
-
-    const combined = [...proofFiles, ...selected].slice(0, 3);
-    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
-    for (const file of combined) {
-      if (!allowed.includes(file.type)) {
-        setGeneralError('Only JPG, PNG, or WebP images are allowed as proof.');
-        e.target.value = '';
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        setGeneralError(`"${file.name}" exceeds the 5 MB size limit.`);
-        e.target.value = '';
-        return;
-      }
-    }
-
-    proofPreviews.forEach((url) => URL.revokeObjectURL(url));
-    setProofFiles(combined);
-    setProofPreviews(combined.map((f) => URL.createObjectURL(f)));
-    e.target.value = '';
-  };
-
-  const handleRemoveProof = (index) => {
-    URL.revokeObjectURL(proofPreviews[index]);
-    setProofFiles((prev) => prev.filter((_, i) => i !== index));
-    setProofPreviews((prev) => prev.filter((_, i) => i !== index));
-  };
 
   const validate = () => {
     const errors = {};
@@ -119,7 +119,6 @@ export default function NewComplaintPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setGeneralError('');
-
     if (!validate()) return;
 
     setSubmitting(true);
@@ -139,7 +138,8 @@ export default function NewComplaintPage() {
         deadline_at: deadlineAt
       });
 
-      // Fire confirmation & staff alert emails (non-blocking)
+      clearDraft();
+
       triggerEmailNotification({
         type: 'confirmation',
         to: user?.email,
@@ -175,19 +175,47 @@ export default function NewComplaintPage() {
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar
           onToggleMobileSidebar={() => setMobileOpen(true)}
-          pageTitle="Submit New Complaint"
+          pageTitle={t('nav.newComplaint')}
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-3xl w-full mx-auto">
           <div className="pf-card pf-fade-up p-6 sm:p-8">
             <div className="mb-6 pb-5 border-b border-[var(--border-subtle)]">
               <h2 className="text-xl font-medium text-white tracking-tight">
-                Lodge a Campus Grievance
+                {t('form.lodgeTitle')}
               </h2>
               <p className="text-xs text-[var(--text-secondary)] mt-1">
-                Describe the issue clearly so the administration can review and resolve it promptly.
+                {t('form.lodgeSubtitle')}
               </p>
             </div>
+
+            {draftRestored && (
+              <div className="mb-5 p-3 rounded-[20px] bg-white/[0.06] border border-[var(--border-subtle)] flex items-center justify-between gap-2 text-xs">
+                <span className="text-[var(--text-secondary)]">{t('form.draftRestored')}</span>
+                <button
+                  type="button"
+                  onClick={discardDraft}
+                  className="pf-btn-ghost px-3 py-1 text-[11px] font-medium"
+                >
+                  {t('form.discardDraft')}
+                </button>
+              </div>
+            )}
+
+            {smartHint.isUrgentSensitive && (
+              <div
+                role="alert"
+                className="mb-5 p-4 rounded-[20px] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2.5 text-xs text-[var(--status-error-text)]"
+              >
+                <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold">{t('form.urgentNotice')}</p>
+                  <p className="text-[11px] opacity-85 mt-1">
+                    You can still submit this complaint below for official tracking.
+                  </p>
+                </div>
+              </div>
+            )}
 
             {generalError && (
               <div className="mb-5 p-3.5 rounded-[20px] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2.5 text-xs text-[var(--status-error-text)]">
@@ -199,7 +227,7 @@ export default function NewComplaintPage() {
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                  Complaint Title <span className="text-[var(--status-error-text)]">*</span>
+                  {t('form.title')} <span className="text-[var(--status-error-text)]">*</span>
                 </label>
                 <input
                   type="text"
@@ -219,7 +247,7 @@ export default function NewComplaintPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                    Category <span className="text-[var(--status-error-text)]">*</span>
+                    {t('form.category')} <span className="text-[var(--status-error-text)]">*</span>
                   </label>
                   <select
                     value={category}
@@ -236,7 +264,7 @@ export default function NewComplaintPage() {
 
                 <div>
                   <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                    Priority Level <span className="text-[var(--status-error-text)]">*</span>
+                    {t('form.severity')} <span className="text-[var(--status-error-text)]">*</span>
                   </label>
                   <select
                     value={priority}
@@ -245,7 +273,7 @@ export default function NewComplaintPage() {
                   >
                     {PRIORITY_OPTIONS.map((p) => (
                       <option key={p} value={p} className="bg-[var(--surface-card)] text-[var(--text-primary)]">
-                        {p}
+                        {t(`severity.${p}`, p)}
                       </option>
                     ))}
                   </select>
@@ -256,36 +284,32 @@ export default function NewComplaintPage() {
                 </div>
               </div>
 
-              {aiAnalysis && (
-                <div className="p-4 rounded-[20px] bg-white/[0.04] border border-[var(--border-subtle)] space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs font-medium text-white">
-                      <Sparkles className="w-4 h-4 text-amber-400" />
-                      <span>AI Smart Triage</span>
-                      <span className="pf-badge px-2 py-0.5 text-[10px]">
-                        {aiAnalysis.confidence}% confidence
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCategory(aiAnalysis.suggestedCategory);
-                        setPriority(aiAnalysis.recommendedPriority);
-                        showToast('Applied AI category & priority suggestion.', 'success');
-                      }}
-                      className="pf-btn-ghost px-3 py-1 text-[11px] font-medium"
-                    >
-                      Apply Suggestions
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
-                    <span>Suggested Category:</span>
-                    <strong className="text-white">{formatCategoryLabel(aiAnalysis.suggestedCategory)}</strong>
-                    <span className="mx-1">•</span>
-                    <span>Recommended Priority:</span>
-                    <PriorityBadge priority={aiAnalysis.recommendedPriority} />
-                  </div>
-                  <p className="text-[11px] text-[var(--text-muted)]">{aiAnalysis.priorityReason}</p>
+              {/* Rule-based Smart Hint Chip (never auto-applied) */}
+              {(smartHint.suggestedCategory || smartHint.suggestedSeverity) && (
+                <div className="flex flex-wrap items-center gap-2 p-3 rounded-[20px] bg-white/[0.04] border border-[var(--border-subtle)] text-xs">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span className="text-[var(--text-secondary)]">
+                    {t('form.suggested')}:{' '}
+                    <strong className="text-white">
+                      {smartHint.suggestedCategory ? formatCategoryLabel(smartHint.suggestedCategory) : formatCategoryLabel(category)}
+                    </strong>
+                    {smartHint.suggestedSeverity && (
+                      <>
+                        {' '}• <PriorityBadge priority={smartHint.suggestedSeverity} />
+                      </>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (smartHint.suggestedCategory) setCategory(smartHint.suggestedCategory);
+                      if (smartHint.suggestedSeverity) setPriority(smartHint.suggestedSeverity);
+                      showToast('Smart hint applied.', 'success');
+                    }}
+                    className="ml-auto pf-btn-ghost px-3 py-1 text-[11px] font-medium"
+                  >
+                    {t('form.apply')}
+                  </button>
                 </div>
               )}
 
@@ -295,14 +319,11 @@ export default function NewComplaintPage() {
                     <CopyCheck className="w-4 h-4 shrink-0" />
                     <span>Possible Duplicate Complaint Detected</span>
                   </div>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
-                    You already have similar active complaint(s). You can still submit if this is a new incident:
-                  </p>
                   <ul className="space-y-1">
                     {aiAnalysis.duplicates.map((dup) => (
                       <li key={dup.id} className="text-[11px] text-white flex items-center justify-between gap-2">
                         <span className="truncate">
-                          #{formatShortId(dup.id)} — {dup.title}
+                          {formatTokenNumber(dup)} — {dup.title}
                         </span>
                         <span className="text-[var(--status-warning-text)] shrink-0">
                           {dup.similarity}% match
@@ -314,9 +335,17 @@ export default function NewComplaintPage() {
               )}
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                  Description <span className="text-[var(--status-error-text)]">*</span>
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+                    {t('form.description')} <span className="text-[var(--status-error-text)]">*</span>
+                  </label>
+                  <VoiceInputButton
+                    onTranscript={(spoken) =>
+                      setDescription((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+                    }
+                    onError={(msg) => setGeneralError(msg)}
+                  />
+                </div>
                 <textarea
                   rows={5}
                   value={description}
@@ -332,52 +361,13 @@ export default function NewComplaintPage() {
                 )}
               </div>
 
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                  Photo Proof <span className="text-[var(--text-muted)] normal-case">(Optional, up to 3 images, max 5 MB each)</span>
-                </label>
-                <label className="flex items-center justify-center gap-2.5 w-full px-4 py-4 rounded-[20px] border border-dashed border-[var(--border-subtle)] bg-[var(--surface-glass)] hover:bg-[var(--surface-glass-hover)] hover:border-[var(--border-glow)] cursor-pointer transition text-xs text-[var(--text-secondary)]">
-                  <ImagePlus className="w-4 h-4 shrink-0" />
-                  <span>
-                    {proofFiles.length >= 3
-                      ? 'Maximum 3 photos attached'
-                      : 'Click to attach JPG, PNG, or WebP photo proof'}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    multiple
-                    disabled={proofFiles.length >= 3}
-                    onChange={handleFileSelect}
-                    className="hidden"
-                  />
-                </label>
-
-                {proofPreviews.length > 0 && (
-                  <div className="mt-3 grid grid-cols-3 gap-3">
-                    {proofPreviews.map((src, idx) => (
-                      <div
-                        key={src}
-                        className="relative group rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-black/20 aspect-video"
-                      >
-                        <img
-                          src={src}
-                          alt={`Proof ${idx + 1}`}
-                          className="w-full h-full object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveProof(idx)}
-                          aria-label={`Remove proof ${idx + 1}`}
-                          className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/70 text-white hover:bg-black transition"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <PhotoUploadTools
+                files={proofFiles}
+                setFiles={setProofFiles}
+                previews={proofPreviews}
+                setPreviews={setProofPreviews}
+                onError={setGeneralError}
+              />
 
               <div className="pt-2 flex items-center justify-end gap-3 border-t border-[var(--border-subtle)]">
                 <button
@@ -385,7 +375,7 @@ export default function NewComplaintPage() {
                   onClick={() => navigate('/student/complaints')}
                   className="pf-btn-ghost px-5 py-2.5 text-xs font-medium"
                 >
-                  Cancel
+                  {t('form.cancel')}
                 </button>
                 <button
                   type="submit"
@@ -393,7 +383,7 @@ export default function NewComplaintPage() {
                   className="pf-btn-primary inline-flex items-center gap-2 px-6 py-2.5 text-xs sm:text-sm font-medium disabled:opacity-50"
                 >
                   <Send className="w-4 h-4" />
-                  <span>{submitting ? 'Submitting...' : 'Submit Complaint'}</span>
+                  <span>{submitting ? t('form.submitting') : t('form.submit')}</span>
                 </button>
               </div>
             </form>

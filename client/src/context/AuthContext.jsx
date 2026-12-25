@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import { clearAllComplaintDrafts } from '../hooks/useComplaintDraft';
 
 const AuthContext = createContext(null);
 
@@ -160,6 +161,15 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     clearLegacyAuthStorage();
+    clearAllComplaintDrafts();
+    try {
+      const keys = Object.keys(sessionStorage);
+      for (const k of keys) {
+        if (k.startsWith('campuscare_chat_')) sessionStorage.removeItem(k);
+      }
+    } catch {
+      // Ignore
+    }
     await supabase.auth.signOut();
     setUser(null);
   };

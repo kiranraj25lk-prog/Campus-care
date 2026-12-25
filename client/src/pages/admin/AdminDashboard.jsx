@@ -15,8 +15,11 @@ import {
   AlertCircle,
   AlertTriangle,
   Star,
-  Filter
+  Filter,
+  Download
 } from 'lucide-react';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import {
   PieChart,
   Pie,
@@ -25,11 +28,14 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Legend
 } from 'recharts';
+import { isComplaintOverdueByDays } from '../../config/overdueConfig';
 import {
   COMPLAINT_CATEGORIES,
   STATUS_OPTIONS,
@@ -100,16 +106,106 @@ export default function AdminDashboard() {
     const avgRating = rated.length
       ? (rated.reduce((sum, c) => sum + Number(c.rating), 0) / rated.length).toFixed(1)
       : '0.0';
+    const resolvedWithDates = filteredRows.filter((c) => c.status === 'resolved' && c.updated_at && c.created_at);
+    const avgResolutionDays = resolvedWithDates.length
+      ? (
+          resolvedWithDates.reduce(
+            (sum, c) => sum + Math.max(0.1, (new Date(c.updated_at) - new Date(c.created_at)) / 86400000),
+            0
+          ) / resolvedWithDates.length
+        ).toFixed(1)
+      : '0.0';
+
     return {
       total: filteredRows.length,
       pending: filteredRows.filter((c) => c.status === 'pending').length,
       in_progress: filteredRows.filter((c) => c.status === 'in_progress').length,
       resolved: filteredRows.filter((c) => c.status === 'resolved').length,
-      overdue: filteredRows.filter((c) => c.is_overdue).length,
+      overdue: filteredRows.filter((c) => isComplaintOverdueByDays(c)).length,
       avgRating,
-      ratingCount: rated.length
+      ratingCount: rated.length,
+      avgResolutionDays
     };
   }, [filteredRows]);
+
+  const weeklyData = React.useMemo(() => {
+    const weeks = [];
+    const now = new Date();
+    for (let i = 7; i >= 0; i--) {
+      const end = new Date(now.getTime() - i * 7 * 86400000);
+      const start = new Date(end.getTime() - 7 * 86400000);
+      const label = `W${8 - i}`;
+      const count = filteredRows.filter((c) => {
+        const d = new Date(c.created_at);
+        return d >= start && d <= end;
+      }).length;
+      weeks.push({ week: label, count });
+    }
+    return weeks;
+  }, [filteredRows]);
+
+  const chartsContainerRef = React.useRef(null);
+
+  const handleExportDashboardPDF = async () => {
+    try {
+      const doc = new jsPDF('portrait');
+      doc.setFontSize(16);
+      doc.text('CampusCare — Admin Analytics Report', 14, 18);
+      doc.setFontSize(9.5);
+      doc.text(
+        `Date Range: ${dateFrom || 'All'} to ${dateTo || 'Present'} | Total: ${stats.total} | Resolved: ${stats.resolved} | Pending: ${stats.pending} | Clearance: ${clearanceRate}% | Avg Resolution: ${stats.avgResolutionDays}d`,
+        14,
+        25
+      );
+
+      autoTable(doc, {
+        startY: 31,
+        head: [['Category / Department', 'Count']],
+        body: categoryData.map((d) => [d.name, d.value]),
+        styles: { fontSize: 8.5 }
+      });
+
+      let imgY = doc.lastAutoTable.finalY + 8;
+      const svgs = chartsContainerRef.current?.querySelectorAll('svg.recharts-surface') || [];
+      for (const svg of Array.from(svgs).slice(0, 2)) {
+        try {
+          const xml = new XMLSerializer().serializeToString(svg);
+          const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(svgBlob);
+          const img = new Image();
+          await new Promise((res) => {
+            img.onload = res;
+            img.onerror = res;
+            img.src = url;
+          });
+          const canvas = document.createElement('canvas');
+          canvas.width = 640;
+          canvas.height = 320;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const png = canvas.toDataURL('image/png');
+            if (imgY + 65 > 280) {
+              doc.addPage();
+              imgY = 20;
+            }
+            doc.addImage(png, 'PNG', 14, imgY, 175, 62);
+            imgY += 68;
+          }
+          URL.revokeObjectURL(url);
+        } catch {
+          // Skip chart capture if blocked
+        }
+      }
+
+      doc.save(`CampusCare_Analytics_Report_${new Date().toISOString().slice(0, 10)}.pdf`);
+      showToast('PDF analytics report downloaded.', 'success');
+    } catch (err) {
+      showToast(err.message || 'Failed to export PDF report.', 'error');
+    }
+  };
 
   const categoryData = React.useMemo(() => {
     const catCounts = {};
@@ -278,6 +374,14 @@ export default function AdminDashboard() {
             )}
             <button
               type="button"
+              onClick={handleExportDashboardPDF}
+              className="pf-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export PDF Report
+            </button>
+            <button
+              type="button"
               onClick={handleEscalateOverdue}
               disabled={escalating}
               className="ml-auto pf-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-amber-300 border-amber-400/30"
@@ -291,8 +395,8 @@ export default function AdminDashboard() {
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
             <StatCard title="Total" value={stats.total} icon={FileText} subtext="All tickets logged" />
             <StatCard title="Pending" value={stats.pending} icon={Clock} subtext="Awaiting review" />
-            <StatCard title="Resolved" value={stats.resolved} icon={CheckCircle2} subtext={`${clearanceRate}% clearance`} />
-            <StatCard title="Overdue" value={stats.overdue} icon={AlertTriangle} subtext="Past SLA deadline" />
+            <StatCard title="Resolved" value={stats.resolved} icon={CheckCircle2} subtext={`${clearanceRate}% clearance (${stats.avgResolutionDays}d avg)`} />
+            <StatCard title="Overdue" value={stats.overdue} icon={AlertTriangle} subtext="Past 3-day threshold" />
             <StatCard
               title="Avg Rating"
               value={stats.ratingCount ? `${stats.avgRating} ★` : 'N/A'}
@@ -302,7 +406,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Charts Row */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div ref={chartsContainerRef} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="pf-card pf-fade-up p-6 flex flex-col">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--border-subtle)]">
                 <div className="flex items-center gap-2.5">
@@ -406,6 +510,43 @@ export default function AdminDashboard() {
                   </ResponsiveContainer>
                 )}
               </div>
+            </div>
+          </div>
+
+          {/* Weekly Trend (Last 8 Weeks) */}
+          <div className="pf-card pf-fade-up p-6 flex flex-col">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--border-subtle)]">
+              <div>
+                <h3 className="text-sm font-medium text-white">Weekly Trend (Last 8 Weeks)</h3>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Average resolution time: {stats.avgResolutionDays} day(s)
+                </p>
+              </div>
+            </div>
+            <div className="h-56 w-full">
+              {weeklyData.every((w) => w.count === 0) ? (
+                <div className="h-full flex items-center justify-center text-xs text-[var(--text-muted)]">
+                  No weekly complaint activity in the last 8 weeks.
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={weeklyData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                    <XAxis dataKey="week" tick={{ fontSize: 11, fill: tickColor }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: tickColor }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: tooltipBg,
+                        borderColor: tooltipBorder,
+                        borderRadius: '16px',
+                        color: isDark ? '#fff' : '#0a0a0a',
+                        fontSize: '12px'
+                      }}
+                    />
+                    <Line type="monotone" dataKey="count" name="Complaints" stroke={isDark ? '#FFFFFF' : '#0A0A0A'} strokeWidth={2} dot={{ r: 3 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              )}
             </div>
           </div>
 
