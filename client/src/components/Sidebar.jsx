@@ -26,7 +26,8 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
     navigate('/login');
   };
 
-  const isStudent = user?.role === 'student';
+  const isAdmin = user?.role === 'admin' || user?.role === 'staff';
+  const isStudent = !isAdmin;
 
   const studentLinks = [
     { name: 'Dashboard', path: '/student/dashboard', icon: LayoutDashboard },

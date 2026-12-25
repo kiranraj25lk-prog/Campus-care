@@ -1,33 +1,50 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { clearAllComplaintDrafts } from '../hooks/useComplaintDraft';
 
 const AuthContext = createContext(null);
 
 export function normalizeRole(rawRole) {
-  const r = String(rawRole || 'student').trim().toLowerCase();
-  return r === 'admin' || r === 'staff' ? 'admin' : 'student';
+  if (!rawRole) return null;
+  const r = String(rawRole).trim().toLowerCase();
+  if (r === 'admin' || r === 'staff') return 'admin';
+  if (r === 'student') return 'student';
+  return null;
 }
 
-function clearLegacyAuthStorage() {
+function clearAllAuthAndSessionStorage() {
   try {
     ['campuscare_token', 'campuscare_user', 'token', 'user'].forEach((key) => {
       localStorage.removeItem(key);
       sessionStorage.removeItem(key);
     });
+    const sKeys = Object.keys(sessionStorage);
+    for (const k of sKeys) {
+      if (k.startsWith('campuscare_chat_')) sessionStorage.removeItem(k);
+    }
   } catch {
     // Ignore storage access errors in restricted browsers
   }
+  clearAllComplaintDrafts();
 }
 
 async function buildUserWithProfile(authUser) {
   if (!authUser) return null;
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileErr } = await supabase
     .from('profiles')
     .select('id, full_name, role, created_at')
     .eq('id', authUser.id)
     .single();
+
+  if (profileErr) {
+    throw new Error(`Could not load user profile role: ${profileErr.message}`);
+  }
+
+  const normalizedRole = normalizeRole(profile?.role);
+  if (!normalizedRole) {
+    throw new Error('Account profile has no valid role assigned.');
+  }
 
   const fullName =
     profile?.full_name ||
@@ -40,7 +57,7 @@ async function buildUserWithProfile(authUser) {
     email: authUser.email,
     name: fullName,
     full_name: fullName,
-    role: normalizeRole(profile?.role),
+    role: normalizedRole,
     created_at: profile?.created_at || authUser.created_at
   };
 }
@@ -48,6 +65,7 @@ async function buildUserWithProfile(authUser) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const signingInRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -72,14 +90,16 @@ export function AuthProvider({ children }) {
     initSession();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (signingInRef.current) return;
       if (session?.user) {
-        // Defer profile query outside the auth lock callback to prevent mobile browser deadlocks
+        setLoading(true);
         setTimeout(async () => {
           try {
             const merged = await buildUserWithProfile(session.user);
             if (active) setUser(merged);
           } catch (err) {
             console.error('Profile sync error:', err);
+            if (active) setUser(null);
           } finally {
             if (active) setLoading(false);
           }
@@ -97,45 +117,32 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (email, password) => {
-    clearLegacyAuthStorage();
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password
-    });
+    signingInRef.current = true;
+    clearAllAuthAndSessionStorage();
+    setUser(null);
+    setLoading(true);
 
-    if (error) {
-      throw new Error(error.message);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      const mergedUser = await buildUserWithProfile(data.user);
+      setUser(mergedUser);
+      return { user: mergedUser, session: data.session };
+    } finally {
+      signingInRef.current = false;
+      setLoading(false);
     }
-
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('role, full_name, created_at')
-      .eq('id', data.user.id)
-      .single();
-
-    if (profileError) {
-      console.warn('Could not read profile role, defaulting to student:', profileError.message);
-    }
-
-    const fullName =
-      profile?.full_name ||
-      data.user.user_metadata?.full_name ||
-      data.user.email;
-
-    const mergedUser = {
-      id: data.user.id,
-      email: data.user.email,
-      name: fullName,
-      full_name: fullName,
-      role: normalizeRole(profile?.role),
-      created_at: profile?.created_at || data.user.created_at
-    };
-
-    setUser(mergedUser);
-    return { user: mergedUser, session: data.session };
   };
 
   const register = async ({ name, email, password }) => {
+    clearAllAuthAndSessionStorage();
     const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password,
@@ -160,16 +167,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    clearLegacyAuthStorage();
-    clearAllComplaintDrafts();
-    try {
-      const keys = Object.keys(sessionStorage);
-      for (const k of keys) {
-        if (k.startsWith('campuscare_chat_')) sessionStorage.removeItem(k);
-      }
-    } catch {
-      // Ignore
-    }
+    clearAllAuthAndSessionStorage();
     await supabase.auth.signOut();
     setUser(null);
   };

@@ -28,26 +28,30 @@ import DepartmentsPage from './pages/admin/DepartmentsPage';
 import UsersPage from './pages/admin/UsersPage';
 import ReportsPage from './pages/admin/ReportsPage';
 
+function AuthSpinner() {
+  return (
+    <div className="min-h-screen flex items-center justify-center portfolite-wave-bg text-xs font-medium text-[var(--text-secondary)]">
+      <div className="pf-badge px-4 py-2">
+        <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+        <span>Verifying authorization...</span>
+      </div>
+    </div>
+  );
+}
+
 function ProtectedRoute({ children, role }) {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center portfolite-wave-bg text-xs font-medium text-[var(--text-secondary)]">
-        <div className="pf-badge px-4 py-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-          <span>Verifying authorization...</span>
-        </div>
-      </div>
-    );
+    return <AuthSpinner />;
   }
 
-  if (!user) {
+  if (!user || !user.role) {
     return <Navigate to="/login" replace />;
   }
 
   if (role) {
-    const userRole = String(user.role || 'student').trim().toLowerCase();
+    const userRole = String(user.role).trim().toLowerCase();
     const requiredRole = String(role).trim().toLowerCase();
     if (userRole !== requiredRole) {
       return (
@@ -59,6 +63,26 @@ function ProtectedRoute({ children, role }) {
     }
   }
 
+  return children;
+}
+
+function RoleHomeRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) return <AuthSpinner />;
+  if (!user || !user.role) return <Navigate to="/login" replace />;
+  return (
+    <Navigate
+      to={user.role === 'admin' ? '/admin/dashboard' : '/student/dashboard'}
+      replace
+    />
+  );
+}
+
+function PublicAuthRoute({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <AuthSpinner />;
+  if (user?.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
+  if (user?.role === 'student') return <Navigate to="/student/dashboard" replace />;
   return children;
 }
 
@@ -92,8 +116,9 @@ export default function App() {
           <ToastProvider>
             <Routes>
               {/* Public Routes */}
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/login" element={<LoginPage />} />
+              <Route path="/" element={<PublicAuthRoute><LandingPage /></PublicAuthRoute>} />
+              <Route path="/login" element={<PublicAuthRoute><LoginPage /></PublicAuthRoute>} />
+              <Route path="/dashboard" element={<RoleHomeRedirect />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route path="/terms" element={<TermsPage />} />

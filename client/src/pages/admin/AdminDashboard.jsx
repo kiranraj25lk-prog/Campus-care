@@ -280,7 +280,7 @@ export default function AdminDashboard() {
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar
           onToggleMobileSidebar={() => setMobileOpen(true)}
-          pageTitle="Admin Overview"
+          pageTitle="Admin Dashboard"
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1200px] w-full mx-auto space-y-6">
