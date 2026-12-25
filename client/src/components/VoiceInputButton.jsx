@@ -104,8 +104,14 @@ export default function VoiceInputButton({ onTranscript, onError }) {
           onErrorRef.current?.('No microphone was found on this device.');
         } else if (event.error === 'no-speech') {
           onErrorRef.current?.('No speech was detected. Please speak clearly and try again.');
+        } else if (event.error === 'network') {
+          onErrorRef.current?.(
+            'Voice recognition could not reach the browser speech service (blocked in privacy browsers like Brave). Please use Google Chrome/Edge or type your complaint.'
+          );
+        } else if (event.error === 'language-not-supported') {
+          onErrorRef.current?.('This voice language is not supported by your browser. Please switch to EN (IN).');
         } else if (event.error !== 'aborted') {
-          onErrorRef.current?.(`Voice input error: ${event.error}`);
+          onErrorRef.current?.(`Voice input unavailable (${event.error}). Please type your description.`);
         }
         setListening(false);
       };
