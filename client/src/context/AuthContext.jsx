@@ -124,34 +124,52 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const loginStudentWithUsn = async (usn, password) => {
+  const loginStudentWithUsn = async (identifier, password) => {
     signingInRef.current = true;
     clearAllAuthAndSessionStorage();
     setUser(null);
 
     try {
-      const normalizedUsn = String(usn || '').trim().toUpperCase();
-      const res = await fetch(`${API_BASE}/api/auth/student-login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ usn: normalizedUsn, password })
-      });
+      const cleanId = String(identifier || '').trim();
+      let authUser = null;
+      let session = null;
 
-      const payload = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(payload.error || 'Invalid USN or password.');
+      if (cleanId.includes('@')) {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: cleanId.toLowerCase(),
+          password
+        });
+        if (error || !data?.user) {
+          throw new Error(error?.message || 'Invalid credentials.');
+        }
+        authUser = data.user;
+        session = data.session;
+      } else {
+        const normalizedUsn = cleanId.toUpperCase();
+        const res = await fetch(`${API_BASE}/api/auth/student-login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usn: normalizedUsn, password })
+        });
+
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(payload.error || 'Invalid USN or password.');
+        }
+
+        const { data: sessionData, error: setErr } = await supabase.auth.setSession({
+          access_token: payload.access_token,
+          refresh_token: payload.refresh_token
+        });
+
+        if (setErr || !sessionData?.user) {
+          throw new Error('Invalid USN or password.');
+        }
+        authUser = sessionData.user;
+        session = sessionData.session;
       }
 
-      const { data: sessionData, error: setErr } = await supabase.auth.setSession({
-        access_token: payload.access_token,
-        refresh_token: payload.refresh_token
-      });
-
-      if (setErr || !sessionData?.user) {
-        throw new Error('Invalid USN or password.');
-      }
-
-      const mergedUser = await buildUserWithProfile(sessionData.user);
+      const mergedUser = await buildUserWithProfile(authUser);
       if (!mergedUser || mergedUser.role !== 'student') {
         await supabase.auth.signOut();
         setUser(null);
@@ -159,7 +177,7 @@ export function AuthProvider({ children }) {
       }
 
       setUser(mergedUser);
-      return { user: mergedUser, session: sessionData.session };
+      return { user: mergedUser, session };
     } finally {
       signingInRef.current = false;
     }
@@ -194,6 +212,59 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const registerStudent = async ({ name, usn, email, branch, semester, password }) => {
+    clearAllAuthAndSessionStorage();
+    const { data, error } = await supabase.auth.signUp({
+      email: String(email || '').trim().toLowerCase(),
+      password,
+      options: {
+        data: {
+          full_name: String(name || '').trim(),
+          usn: String(usn || '').trim().toUpperCase(),
+          branch: String(branch || '').trim(),
+          semester: String(semester || '').trim()
+        }
+      }
+    });
+    if (error) throw new Error(error.message);
+
+    let mergedUser = null;
+    if (data.session?.user) {
+      mergedUser = await buildUserWithProfile(data.session.user);
+      setUser(mergedUser);
+    }
+    return { user: mergedUser, session: data.session };
+  };
+
+  const registerAdmin = async ({ name, email, division, designation, password }) => {
+    clearAllAuthAndSessionStorage();
+    const { data, error } = await supabase.auth.signUp({
+      email: String(email || '').trim().toLowerCase(),
+      password,
+      options: {
+        data: {
+          full_name: String(name || '').trim(),
+          division: String(division || '').trim(),
+          designation: String(designation || '').trim(),
+          requested_role: 'admin'
+        }
+      }
+    });
+    if (error) throw new Error(error.message);
+
+    let mergedUser = null;
+    if (data.session?.user) {
+      mergedUser = await buildUserWithProfile(data.session.user);
+      if (mergedUser?.role === 'admin') {
+        setUser(mergedUser);
+      } else {
+        await supabase.auth.signOut();
+        setUser(null);
+      }
+    }
+    return { user: mergedUser, session: data.session };
+  };
+
   const refreshProfile = async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.user) {
@@ -221,6 +292,8 @@ export function AuthProvider({ children }) {
         loading,
         loginStudentWithUsn,
         loginAdminWithGmail,
+        registerStudent,
+        registerAdmin,
         refreshProfile,
         logout,
         updateUser

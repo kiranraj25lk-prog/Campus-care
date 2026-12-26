@@ -5,9 +5,11 @@ import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { isSupabaseConfigured } from './lib/supabase';
 
-// Portal Login Pages
+// Portal Login & Signup Pages
 import StudentLoginPage from './pages/StudentLoginPage';
 import AdminLoginPage from './pages/AdminLoginPage';
+import StudentSignupPage from './pages/StudentSignupPage';
+import AdminSignupPage from './pages/AdminSignupPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsPage from './pages/TermsPage';
 
@@ -142,8 +144,16 @@ export default function App() {
                 element={<PortalLoginGuard portal="student"><StudentLoginPage /></PortalLoginGuard>}
               />
               <Route
+                path="/student/signup"
+                element={<PortalLoginGuard portal="student"><StudentSignupPage /></PortalLoginGuard>}
+              />
+              <Route
                 path="/admin/login"
                 element={<PortalLoginGuard portal="admin"><AdminLoginPage /></PortalLoginGuard>}
+              />
+              <Route
+                path="/admin/signup"
+                element={<PortalLoginGuard portal="admin"><AdminSignupPage /></PortalLoginGuard>}
               />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route path="/terms" element={<TermsPage />} />

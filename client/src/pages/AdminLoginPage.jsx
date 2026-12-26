@@ -130,10 +130,21 @@ export default function AdminLoginPage() {
             </button>
           </form>
 
-          <div className="mt-7 pt-5 border-t border-[var(--border-subtle)] text-center">
-            <Link to="/student/login" className="text-xs text-[var(--text-muted)] hover:text-white transition">
-              Student? Go to student login
-            </Link>
+          <div className="mt-7 pt-5 border-t border-[var(--border-subtle)] text-center space-y-3">
+            <div>
+              <Link
+                to="/admin/signup"
+                className="pf-btn-ghost inline-flex items-center justify-center gap-2 px-6 py-2.5 text-xs font-medium"
+              >
+                <span>Admin Sign Up</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div>
+              <Link to="/student/login" className="text-xs text-[var(--text-muted)] hover:text-white transition">
+                Student? Go to student login
+              </Link>
+            </div>
           </div>
         </div>
       </main>
