@@ -35,15 +35,10 @@ async function buildUserWithProfile(authUser) {
     .from('profiles')
     .select('id, full_name, role, created_at')
     .eq('id', authUser.id)
-    .single();
+    .maybeSingle();
 
   if (profileErr) {
-    throw new Error(`Could not load user profile role: ${profileErr.message}`);
-  }
-
-  const normalizedRole = normalizeRole(profile?.role);
-  if (!normalizedRole) {
-    throw new Error('Account profile has no valid role assigned.');
+    console.warn('Profile lookup warning:', profileErr.message);
   }
 
   const fullName =
@@ -51,6 +46,8 @@ async function buildUserWithProfile(authUser) {
     authUser.user_metadata?.full_name ||
     authUser.email ||
     'User';
+
+  const normalizedRole = normalizeRole(profile?.role) || 'student';
 
   return {
     id: authUser.id,
@@ -119,8 +116,6 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => {
     signingInRef.current = true;
     clearAllAuthAndSessionStorage();
-    setUser(null);
-    setLoading(true);
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -137,7 +132,6 @@ export function AuthProvider({ children }) {
       return { user: mergedUser, session: data.session };
     } finally {
       signingInRef.current = false;
-      setLoading(false);
     }
   };
 
