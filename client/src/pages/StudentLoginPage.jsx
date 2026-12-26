@@ -94,7 +94,7 @@ export default function StudentLoginPage() {
                   spellCheck={false}
                   value={usn}
                   onChange={(e) => setUsn(e.target.value)}
-                  placeholder="4YG24CS086"
+                  placeholder="4YG24CS086 or email"
                   required
                   className="w-full bg-transparent text-base sm:text-sm text-white placeholder-[var(--text-muted)] outline-none"
                 />

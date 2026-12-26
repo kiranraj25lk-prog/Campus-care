@@ -32,11 +32,22 @@ export function clearAllAuthAndSessionStorage() {
 async function buildUserWithProfile(authUser) {
   if (!authUser) return null;
 
-  const { data: profile, error: profileErr } = await supabase
+  let { data: profile, error: profileErr } = await supabase
     .from('profiles')
     .select('id, full_name, role, usn, branch, semester, must_change_password, is_active, created_at')
     .eq('id', authUser.id)
     .maybeSingle();
+
+  // Fallback if optional portal-split columns haven't been migrated in Supabase yet
+  if (profileErr && /column|schema cache/i.test(profileErr.message || '')) {
+    const basic = await supabase
+      .from('profiles')
+      .select('id, full_name, role, created_at')
+      .eq('id', authUser.id)
+      .maybeSingle();
+    profile = basic.data;
+    profileErr = basic.error;
+  }
 
   if (profileErr || !profile) {
     return null;
