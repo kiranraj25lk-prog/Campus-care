@@ -18,8 +18,7 @@ import {
   Filter,
   Download
 } from 'lucide-react';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { exportAnalyticsPdfReport } from '../../lib/exportReports';
 import {
   PieChart,
   Pie,
@@ -148,59 +147,14 @@ export default function AdminDashboard() {
 
   const handleExportDashboardPDF = async () => {
     try {
-      const doc = new jsPDF('portrait');
-      doc.setFontSize(16);
-      doc.text('CampusCare — Admin Analytics Report', 14, 18);
-      doc.setFontSize(9.5);
-      doc.text(
-        `Date Range: ${dateFrom || 'All'} to ${dateTo || 'Present'} | Total: ${stats.total} | Resolved: ${stats.resolved} | Pending: ${stats.pending} | Clearance: ${clearanceRate}% | Avg Resolution: ${stats.avgResolutionDays}d`,
-        14,
-        25
-      );
-
-      autoTable(doc, {
-        startY: 31,
-        head: [['Category / Department', 'Count']],
-        body: categoryData.map((d) => [d.name, d.value]),
-        styles: { fontSize: 8.5 }
+      await exportAnalyticsPdfReport({
+        stats,
+        categoryData,
+        clearanceRate,
+        dateFrom,
+        dateTo,
+        chartsContainerEl: chartsContainerRef.current
       });
-
-      let imgY = doc.lastAutoTable.finalY + 8;
-      const svgs = chartsContainerRef.current?.querySelectorAll('svg.recharts-surface') || [];
-      for (const svg of Array.from(svgs).slice(0, 2)) {
-        try {
-          const xml = new XMLSerializer().serializeToString(svg);
-          const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
-          const url = URL.createObjectURL(svgBlob);
-          const img = new Image();
-          await new Promise((res) => {
-            img.onload = res;
-            img.onerror = res;
-            img.src = url;
-          });
-          const canvas = document.createElement('canvas');
-          canvas.width = 640;
-          canvas.height = 320;
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const png = canvas.toDataURL('image/png');
-            if (imgY + 65 > 280) {
-              doc.addPage();
-              imgY = 20;
-            }
-            doc.addImage(png, 'PNG', 14, imgY, 175, 62);
-            imgY += 68;
-          }
-          URL.revokeObjectURL(url);
-        } catch {
-          // Skip chart capture if blocked
-        }
-      }
-
-      doc.save(`CampusCare_Analytics_Report_${new Date().toISOString().slice(0, 10)}.pdf`);
       showToast('PDF analytics report downloaded.', 'success');
     } catch (err) {
       showToast(err.message || 'Failed to export PDF report.', 'error');

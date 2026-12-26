@@ -24,9 +24,7 @@ import {
   Trash2
 } from 'lucide-react';
 import { isComplaintOverdueByDays } from '../../config/overdueConfig';
-import * as XLSX from 'xlsx';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { exportComplaintsExcel, exportComplaintsPdfReport } from '../../lib/exportReports';
 import {
   COMPLAINT_CATEGORIES,
   PRIORITY_OPTIONS,
@@ -263,71 +261,12 @@ export default function AllComplaintsPage() {
   );
 
   const handleExportExcel = () => {
-    const exportData = filteredComplaints.map((c) => ({
-      ID: formatShortId(c.id),
-      Title: c.title,
-      Category: formatCategoryLabel(c.category),
-      Status: formatStatusLabel(c.status),
-      Student: c.student_name || 'Student',
-      Remarks: c.admin_remarks || '',
-      Created: formatDate(c.created_at)
-    }));
-
-    const ws = XLSX.utils.json_to_sheet(exportData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Complaints');
-    XLSX.writeFile(wb, `CampusCare_Complaints_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    exportComplaintsExcel(filteredComplaints);
     showToast('Excel report downloaded.', 'success');
   };
 
   const handleExportPDF = () => {
-    const doc = new jsPDF('landscape');
-    const totalCount = filteredComplaints.length;
-    const resolvedCount = filteredComplaints.filter((c) => c.status === 'resolved').length;
-    const pendingCount = filteredComplaints.filter((c) => c.status === 'pending').length;
-    const clearance = totalCount > 0 ? Math.round((resolvedCount / totalCount) * 100) : 0;
-
-    doc.setFontSize(16);
-    doc.text('CampusCare — Complaints Report', 14, 16);
-    doc.setFontSize(9.5);
-    doc.text(
-      `Date Range: ${dateFrom || 'All'} to ${dateTo || 'Present'}  |  Total: ${totalCount}  |  Resolved: ${resolvedCount}  |  Pending: ${pendingCount}  |  Clearance: ${clearance}%`,
-      14,
-      23
-    );
-
-    const catCounts = {};
-    filteredComplaints.forEach((c) => {
-      const lbl = formatCategoryLabel(c.category);
-      catCounts[lbl] = (catCounts[lbl] || 0) + 1;
-    });
-
-    autoTable(doc, {
-      startY: 28,
-      head: [['Category', 'Complaints Count']],
-      body: Object.entries(catCounts),
-      styles: { fontSize: 8 },
-      tableWidth: 110
-    });
-
-    const rows = filteredComplaints.map((c) => [
-      formatTokenNumber(c),
-      (c.title || '').slice(0, 40),
-      formatCategoryLabel(c.category),
-      c.priority || 'Medium',
-      formatStatusLabel(c.status),
-      c.student_name || 'Student',
-      formatDate(c.created_at)
-    ]);
-
-    autoTable(doc, {
-      startY: doc.lastAutoTable.finalY + 6,
-      head: [['Token', 'Title', 'Category', 'Severity', 'Status', 'Student', 'Date']],
-      body: rows,
-      styles: { fontSize: 8 }
-    });
-
-    doc.save(`CampusCare_Report_${new Date().toISOString().slice(0, 10)}.pdf`);
+    exportComplaintsPdfReport(filteredComplaints, { dateFrom, dateTo });
     showToast('PDF report downloaded.', 'success');
   };
 

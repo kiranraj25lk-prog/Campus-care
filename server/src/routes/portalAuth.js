@@ -1,5 +1,5 @@
 import express from 'express';
-import { createClient } from '@supabase/supabase-js';
+import { getSupabaseAdminClient, getSupabaseAuthClient } from '../utils/supabaseClients.js';
 
 const router = express.Router();
 
@@ -11,24 +11,9 @@ const failedAttempts = new Map();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function getSupabaseClients() {
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const anonKey =
-    process.env.SUPABASE_ANON_KEY ||
-    process.env.SUPABASE_PUBLISHABLE_KEY ||
-    process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-
-  if (!url || !serviceKey || !anonKey) {
-    return null;
-  }
-
-  const adminClient = createClient(url, serviceKey, {
-    auth: { autoRefreshToken: false, persistSession: false }
-  });
-  const authClient = createClient(url, anonKey, {
-    auth: { autoRefreshToken: false, persistSession: false }
-  });
-
+  const adminClient = getSupabaseAdminClient();
+  const authClient = getSupabaseAuthClient();
+  if (!adminClient || !authClient) return null;
   return { adminClient, authClient };
 }
 
