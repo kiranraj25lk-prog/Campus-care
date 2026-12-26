@@ -113,7 +113,7 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = async (email, password) => {
+  const login = async (email, password, expectedRole = null) => {
     signingInRef.current = true;
     clearAllAuthAndSessionStorage();
 
@@ -128,6 +128,22 @@ export function AuthProvider({ children }) {
       }
 
       const mergedUser = await buildUserWithProfile(data.user);
+
+      // Enforce portal role BEFORE calling setUser() so PublicAuthRoute never redirects to the wrong dashboard
+      if (expectedRole === 'admin' && mergedUser.role !== 'admin') {
+        await supabase.auth.signOut();
+        setUser(null);
+        throw new Error(
+          `This account (${mergedUser.email}) has role "${mergedUser.role}" in Supabase profiles. To grant Admin access, run in Supabase SQL Editor: UPDATE public.profiles SET role = 'admin' WHERE id = '${mergedUser.id}';`
+        );
+      }
+
+      if (expectedRole === 'student' && mergedUser.role === 'admin') {
+        await supabase.auth.signOut();
+        setUser(null);
+        throw new Error('This is an Admin account. Please use the Admin Login portal below.');
+      }
+
       setUser(mergedUser);
       return { user: mergedUser, session: data.session };
     } finally {

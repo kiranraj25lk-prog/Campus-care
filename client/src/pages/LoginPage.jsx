@@ -134,12 +134,7 @@ export default function LoginPage() {
 
     setStudentSubmitting(true);
     try {
-      const data = await login(trimmedEmail, studentPassword);
-      if (data.user.role === 'admin') {
-        await logout();
-        setStudentError('This is an Admin account. Please use the Admin Login portal below.');
-        return;
-      }
+      const data = await login(trimmedEmail, studentPassword, 'student');
       showToast(`Welcome back, ${data.user.name}!`, 'success');
       navigate('/student/dashboard');
     } catch (err) {
@@ -160,14 +155,7 @@ export default function LoginPage() {
 
     setWardenSubmitting(true);
     try {
-      const data = await login(trimmedEmail, wardenPassword);
-      if (data.user.role !== 'admin') {
-        await logout();
-        setWardenError(
-          `This account (${data.user.email}) has role "student" in Supabase. Run: UPDATE public.profiles SET role = 'admin' WHERE id = '${data.user.id}'; in Supabase SQL Editor.`
-        );
-        return;
-      }
+      const data = await login(trimmedEmail, wardenPassword, 'admin');
       showToast(`Welcome back, Admin ${data.user.name}!`, 'success');
       navigate('/admin/dashboard');
     } catch (err) {
