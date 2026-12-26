@@ -248,32 +248,39 @@ export function AuthProvider({ children }) {
   };
 
   const registerAdmin = async ({ name, email, division, designation, password }) => {
+    signingInRef.current = true;
     clearAllAuthAndSessionStorage();
-    const { data, error } = await supabase.auth.signUp({
-      email: String(email || '').trim().toLowerCase(),
-      password,
-      options: {
-        data: {
-          full_name: String(name || '').trim(),
-          division: String(division || '').trim(),
-          designation: String(designation || '').trim(),
-          requested_role: 'admin'
+    setUser(null);
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: String(email || '').trim().toLowerCase(),
+        password,
+        options: {
+          data: {
+            full_name: String(name || '').trim(),
+            division: String(division || '').trim(),
+            designation: String(designation || '').trim(),
+            requested_role: 'admin'
+          }
+        }
+      });
+      if (error) throw new Error(error.message);
+
+      let mergedUser = null;
+      if (data.session?.user) {
+        mergedUser = await buildUserWithProfile(data.session.user);
+        if (mergedUser?.role === 'admin') {
+          setUser(mergedUser);
+        } else {
+          await supabase.auth.signOut();
+          setUser(null);
         }
       }
-    });
-    if (error) throw new Error(error.message);
-
-    let mergedUser = null;
-    if (data.session?.user) {
-      mergedUser = await buildUserWithProfile(data.session.user);
-      if (mergedUser?.role === 'admin') {
-        setUser(mergedUser);
-      } else {
-        await supabase.auth.signOut();
-        setUser(null);
-      }
+      return { user: mergedUser, session: data.session };
+    } finally {
+      signingInRef.current = false;
     }
-    return { user: mergedUser, session: data.session };
   };
 
   const refreshProfile = async () => {
