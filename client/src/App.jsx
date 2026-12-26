@@ -117,7 +117,9 @@ export default function App() {
             <Routes>
               {/* Public Routes */}
               <Route path="/" element={<PublicAuthRoute><LandingPage /></PublicAuthRoute>} />
-              <Route path="/login" element={<PublicAuthRoute><LoginPage /></PublicAuthRoute>} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/student/login" element={<LoginPage defaultPortal="student" />} />
+              <Route path="/admin/login" element={<LoginPage defaultPortal="admin" />} />
               <Route path="/dashboard" element={<RoleHomeRedirect />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />

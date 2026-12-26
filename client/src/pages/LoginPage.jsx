@@ -103,11 +103,23 @@ function RoleLoginCard({
   );
 }
 
-export default function LoginPage() {
-  const [searchParams] = useSearchParams();
-  const roleFilter = searchParams.get('role');
-  const showStudent = !roleFilter || roleFilter === 'student';
-  const showAdmin = !roleFilter || roleFilter === 'admin' || roleFilter === 'staff' || roleFilter === 'warden';
+export default function LoginPage({ defaultPortal = null }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const roleFilter = searchParams.get('role') || defaultPortal;
+  const [activePortal, setActivePortal] = useState(
+    roleFilter === 'admin' || roleFilter === 'staff' || roleFilter === 'warden' ? 'admin' : 'student'
+  );
+
+  React.useEffect(() => {
+    if (roleFilter === 'admin' || roleFilter === 'staff' || roleFilter === 'warden') {
+      setActivePortal('admin');
+    } else if (roleFilter === 'student') {
+      setActivePortal('student');
+    }
+  }, [roleFilter]);
+
+  const showStudent = activePortal === 'student';
+  const showAdmin = activePortal === 'admin';
 
   const [studentEmail, setStudentEmail] = useState('');
   const [studentPassword, setStudentPassword] = useState('');
@@ -191,12 +203,40 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* Centered Vertical Stack: Student Login on top, Admin Login below it */}
+        {/* Portal Switcher: Distinct Student Portal vs Admin Portal */}
+        <div className="mb-6 inline-flex items-center p-1 rounded-full bg-[var(--surface-glass)] border border-[var(--border-subtle)] backdrop-blur-xl">
+          <button
+            type="button"
+            onClick={() => {
+              setActivePortal('student');
+              setSearchParams({ role: 'student' });
+            }}
+            className={`px-5 py-2 rounded-full text-xs font-medium transition ${
+              showStudent ? 'bg-white text-black shadow-sm' : 'text-[var(--text-secondary)] hover:text-white'
+            }`}
+          >
+            Student Portal
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActivePortal('admin');
+              setSearchParams({ role: 'admin' });
+            }}
+            className={`px-5 py-2 rounded-full text-xs font-medium transition ${
+              showAdmin ? 'bg-white text-black shadow-sm' : 'text-[var(--text-secondary)] hover:text-white'
+            }`}
+          >
+            Admin Portal
+          </button>
+        </div>
+
+        {/* Single Active Portal Card */}
         <div className="max-w-md w-full mx-auto flex flex-col gap-6">
           {showStudent && (
             <RoleLoginCard
               title="Student Login"
-              subtitle="Sign in to your student account"
+              subtitle="Student Portal — Submit & track your campus complaints"
               email={studentEmail}
               setEmail={setStudentEmail}
               password={studentPassword}
@@ -212,7 +252,7 @@ export default function LoginPage() {
           {showAdmin && (
             <RoleLoginCard
               title="Admin Login"
-              subtitle="Sign in to your admin account"
+              subtitle="Administrator Portal — Manage all campus grievances & analytics"
               email={wardenEmail}
               setEmail={setWardenEmail}
               password={wardenPassword}
