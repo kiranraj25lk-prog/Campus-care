@@ -22,8 +22,9 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
   const navigate = useNavigate();
 
   const handleLogout = async () => {
+    const wasAdmin = user?.role === 'admin' || user?.role === 'staff';
     await logout();
-    navigate('/login');
+    navigate(wasAdmin ? '/admin/login' : '/student/login', { replace: true });
   };
 
   const isAdmin = user?.role === 'admin' || user?.role === 'staff';
@@ -49,6 +50,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen, onOpenAssignModal }
     },
     { name: 'Analytics', path: '/admin/analytics', icon: TrendingUp },
     { name: 'Departments', path: '/admin/departments', icon: Building2 },
+    { name: 'Manage Students', path: '/admin/students', icon: Users },
     { name: 'Users', path: '/admin/users', icon: Users },
     { name: 'Reports', path: '/admin/reports', icon: BarChart3 }
   ];

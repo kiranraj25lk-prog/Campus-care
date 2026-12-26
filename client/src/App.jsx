@@ -1,16 +1,13 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { isSupabaseConfigured } from './lib/supabase';
 
-// Pages
-import LandingPage from './pages/LandingPage';
-import ChatbotWidget from './components/ChatbotWidget';
-import CommandPalette from './components/CommandPalette';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
+// Portal Login Pages
+import StudentLoginPage from './pages/StudentLoginPage';
+import AdminLoginPage from './pages/AdminLoginPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsPage from './pages/TermsPage';
 
@@ -19,14 +16,19 @@ import StudentDashboard from './pages/student/StudentDashboard';
 import NewComplaintPage from './pages/student/NewComplaintPage';
 import MyComplaintsPage from './pages/student/MyComplaintsPage';
 import StudentProfilePage from './pages/student/StudentProfilePage';
+import ChangePasswordPage from './pages/student/ChangePasswordPage';
 
 // Admin Pages
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AllComplaintsPage from './pages/admin/AllComplaintsPage';
 import AnalyticsPage from './pages/admin/AnalyticsPage';
 import DepartmentsPage from './pages/admin/DepartmentsPage';
+import ManageStudentsPage from './pages/admin/ManageStudentsPage';
 import UsersPage from './pages/admin/UsersPage';
 import ReportsPage from './pages/admin/ReportsPage';
+
+import ChatbotWidget from './components/ChatbotWidget';
+import CommandPalette from './components/CommandPalette';
 
 function AuthSpinner() {
   return (
@@ -39,28 +41,31 @@ function AuthSpinner() {
   );
 }
 
-function ProtectedRoute({ children, role }) {
+function RoleRoute({ children, role, allowPasswordChange = false }) {
   const { user, loading } = useAuth();
+  const requiredRole = String(role).trim().toLowerCase();
+  const loginFallback = requiredRole === 'admin' ? '/admin/login' : '/student/login';
 
   if (loading) {
     return <AuthSpinner />;
   }
 
   if (!user || !user.role) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={loginFallback} replace />;
   }
 
-  if (role) {
-    const userRole = String(user.role).trim().toLowerCase();
-    const requiredRole = String(role).trim().toLowerCase();
-    if (userRole !== requiredRole) {
-      return (
-        <Navigate
-          to={userRole === 'admin' ? '/admin/dashboard' : '/student/dashboard'}
-          replace
-        />
-      );
-    }
+  const userRole = String(user.role).trim().toLowerCase();
+  if (userRole !== requiredRole) {
+    return (
+      <Navigate
+        to={userRole === 'admin' ? '/admin/dashboard' : '/student/dashboard'}
+        replace
+      />
+    );
+  }
+
+  if (userRole === 'student' && user.must_change_password && !allowPasswordChange) {
+    return <Navigate to="/student/change-password" replace />;
   }
 
   return children;
@@ -69,7 +74,10 @@ function ProtectedRoute({ children, role }) {
 function RoleHomeRedirect() {
   const { user, loading } = useAuth();
   if (loading) return <AuthSpinner />;
-  if (!user || !user.role) return <Navigate to="/login" replace />;
+  if (!user || !user.role) return <Navigate to="/student/login" replace />;
+  if (user.role === 'student' && user.must_change_password) {
+    return <Navigate to="/student/change-password" replace />;
+  }
   return (
     <Navigate
       to={user.role === 'admin' ? '/admin/dashboard' : '/student/dashboard'}
@@ -78,11 +86,26 @@ function RoleHomeRedirect() {
   );
 }
 
-function PublicAuthRoute({ children }) {
+function LegacyLoginRedirect() {
+  const [searchParams] = useSearchParams();
   const { user, loading } = useAuth();
   if (loading) return <AuthSpinner />;
   if (user?.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
   if (user?.role === 'student') return <Navigate to="/student/dashboard" replace />;
+  const roleParam = String(searchParams.get('role') || '').toLowerCase();
+  if (roleParam === 'admin' || roleParam === 'staff' || roleParam === 'warden') {
+    return <Navigate to="/admin/login" replace />;
+  }
+  return <Navigate to="/student/login" replace />;
+}
+
+function PortalLoginGuard({ portal, children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <AuthSpinner />;
+  if (user?.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
+  if (user?.role === 'student') {
+    return <Navigate to={user.must_change_password ? '/student/change-password' : '/student/dashboard'} replace />;
+  }
   return children;
 }
 
@@ -92,16 +115,10 @@ export default function App() {
       <ThemeProvider>
         <div className="min-h-screen flex items-center justify-center portfolite-wave-bg px-4 text-[var(--text-primary)]">
           <div className="pf-card max-w-md w-full p-8 text-center space-y-4">
-            <div className="pf-badge mx-auto w-fit">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-              Configuration Required
-            </div>
             <h1 className="text-xl font-medium tracking-tight">Supabase URL Missing</h1>
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-              This deployment was built without <code className="px-1.5 py-0.5 rounded bg-white/10 text-xs">VITE_SUPABASE_URL</code>.
               Add <code className="px-1.5 py-0.5 rounded bg-white/10 text-xs">VITE_SUPABASE_URL</code> and{' '}
-              <code className="px-1.5 py-0.5 rounded bg-white/10 text-xs">VITE_SUPABASE_PUBLISHABLE_KEY</code> in your
-              Vercel Project Settings → Environment Variables, then redeploy.
+              <code className="px-1.5 py-0.5 rounded bg-white/10 text-xs">VITE_SUPABASE_PUBLISHABLE_KEY</code> in Vercel Project Settings.
             </p>
           </div>
         </div>
@@ -115,118 +132,84 @@ export default function App() {
         <AuthProvider>
           <ToastProvider>
             <Routes>
-              {/* Public Routes */}
-              <Route path="/" element={<PublicAuthRoute><LandingPage /></PublicAuthRoute>} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/student/login" element={<LoginPage defaultPortal="student" />} />
-              <Route path="/admin/login" element={<LoginPage defaultPortal="admin" />} />
+              {/* Separate Portal Login Routes */}
+              <Route path="/" element={<RoleHomeRedirect />} />
               <Route path="/dashboard" element={<RoleHomeRedirect />} />
-              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/login" element={<LegacyLoginRedirect />} />
+              <Route path="/register" element={<Navigate to="/student/login" replace />} />
+              <Route
+                path="/student/login"
+                element={<PortalLoginGuard portal="student"><StudentLoginPage /></PortalLoginGuard>}
+              />
+              <Route
+                path="/admin/login"
+                element={<PortalLoginGuard portal="admin"><AdminLoginPage /></PortalLoginGuard>}
+              />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route path="/terms" element={<TermsPage />} />
 
-              {/* Student Protected Routes */}
+              {/* Student Portal */}
               <Route
                 path="/student"
-                element={
-                  <ProtectedRoute role="student">
-                    <Navigate to="/student/dashboard" replace />
-                  </ProtectedRoute>
-                }
+                element={<RoleRoute role="student"><Navigate to="/student/dashboard" replace /></RoleRoute>}
+              />
+              <Route
+                path="/student/change-password"
+                element={<RoleRoute role="student" allowPasswordChange><ChangePasswordPage /></RoleRoute>}
               />
               <Route
                 path="/student/dashboard"
-                element={
-                  <ProtectedRoute role="student">
-                    <StudentDashboard />
-                  </ProtectedRoute>
-                }
+                element={<RoleRoute role="student"><StudentDashboard /></RoleRoute>}
               />
               <Route
                 path="/student/new-complaint"
-                element={
-                  <ProtectedRoute role="student">
-                    <NewComplaintPage />
-                  </ProtectedRoute>
-                }
+                element={<RoleRoute role="student"><NewComplaintPage /></RoleRoute>}
               />
               <Route
                 path="/student/complaints"
-                element={
-                  <ProtectedRoute role="student">
-                    <MyComplaintsPage />
-                  </ProtectedRoute>
-                }
+                element={<RoleRoute role="student"><MyComplaintsPage /></RoleRoute>}
               />
               <Route
                 path="/student/profile"
-                element={
-                  <ProtectedRoute role="student">
-                    <StudentProfilePage />
-                  </ProtectedRoute>
-                }
+                element={<RoleRoute role="student"><StudentProfilePage /></RoleRoute>}
               />
 
-              {/* Admin / Staff Protected Routes */}
+              {/* Admin Portal */}
               <Route
                 path="/admin"
-                element={
-                  <ProtectedRoute role="admin">
-                    <Navigate to="/admin/dashboard" replace />
-                  </ProtectedRoute>
-                }
+                element={<RoleRoute role="admin"><Navigate to="/admin/dashboard" replace /></RoleRoute>}
               />
               <Route
                 path="/admin/dashboard"
-                element={
-                  <ProtectedRoute role="admin">
-                    <AdminDashboard />
-                  </ProtectedRoute>
-                }
+                element={<RoleRoute role="admin"><AdminDashboard /></RoleRoute>}
               />
               <Route
                 path="/admin/complaints"
-                element={
-                  <ProtectedRoute role="admin">
-                    <AllComplaintsPage />
-                  </ProtectedRoute>
-                }
+                element={<RoleRoute role="admin"><AllComplaintsPage /></RoleRoute>}
               />
               <Route
                 path="/admin/analytics"
-                element={
-                  <ProtectedRoute role="admin">
-                    <AnalyticsPage />
-                  </ProtectedRoute>
-                }
+                element={<RoleRoute role="admin"><AnalyticsPage /></RoleRoute>}
               />
               <Route
                 path="/admin/departments"
-                element={
-                  <ProtectedRoute role="admin">
-                    <DepartmentsPage />
-                  </ProtectedRoute>
-                }
+                element={<RoleRoute role="admin"><DepartmentsPage /></RoleRoute>}
+              />
+              <Route
+                path="/admin/students"
+                element={<RoleRoute role="admin"><ManageStudentsPage /></RoleRoute>}
               />
               <Route
                 path="/admin/users"
-                element={
-                  <ProtectedRoute role="admin">
-                    <UsersPage />
-                  </ProtectedRoute>
-                }
+                element={<RoleRoute role="admin"><UsersPage /></RoleRoute>}
               />
               <Route
                 path="/admin/reports"
-                element={
-                  <ProtectedRoute role="admin">
-                    <ReportsPage />
-                  </ProtectedRoute>
-                }
+                element={<RoleRoute role="admin"><ReportsPage /></RoleRoute>}
               />
 
               {/* Catch-all Fallback */}
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<RoleHomeRedirect />} />
             </Routes>
             <ChatbotWidget />
             <CommandPalette />

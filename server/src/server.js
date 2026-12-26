@@ -14,6 +14,8 @@ import statsRoutes from './routes/stats.js';
 import notificationsRoutes from './routes/notifications.js';
 import aiRoutes from './routes/ai.js';
 import chatRoutes from './routes/chat.js';
+import portalAuthRoutes from './routes/portalAuth.js';
+import adminStudentsRoutes from './routes/adminStudents.js';
 import { initEscalationCron } from './services/escalation.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -51,7 +53,9 @@ app.get('/api/health', (req, res) => {
 });
 
 // Mount Routes
+app.use('/api/auth', portalAuthRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminStudentsRoutes);
 app.use('/api/complaints', complaintsRoutes);
 app.use('/api/departments', departmentsRoutes);
 app.use('/api/users', usersRoutes);
