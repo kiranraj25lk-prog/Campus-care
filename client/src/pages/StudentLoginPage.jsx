@@ -22,13 +22,11 @@ export default function StudentLoginPage() {
     e.preventDefault();
     setError('');
 
-    const raw = usn.trim();
-    const isEmail = raw.includes('@');
-    const normalizedId = isEmail ? raw.toLowerCase() : raw.toUpperCase();
-    setUsn(normalizedId);
+    const normalizedUsn = usn.trim().toUpperCase();
+    setUsn(normalizedUsn);
 
-    if (!isEmail && !VTU_USN_REGEX.test(normalizedId)) {
-      setError('Enter a valid VTU USN (e.g. 4YG24CS086) or your student email.');
+    if (!VTU_USN_REGEX.test(normalizedUsn)) {
+      setError('Enter a valid VTU USN (e.g. 4YG24CS086).');
       return;
     }
     if (!password) {
@@ -38,7 +36,7 @@ export default function StudentLoginPage() {
 
     setSubmitting(true);
     try {
-      const { user } = await loginStudentWithUsn(normalizedId, password);
+      const { user } = await loginStudentWithUsn(normalizedUsn, password);
       showToast(`Welcome back, ${user.name}!`, 'success');
       if (user.must_change_password) {
         navigate('/student/change-password', { replace: true });
@@ -84,19 +82,19 @@ export default function StudentLoginPage() {
             <div className="glow-input-wrap">
               <div className="glow-input-inner px-5 py-2.5">
                 <label htmlFor="student-usn" className="block text-[11px] font-medium text-[var(--text-muted)] leading-none mb-1">
-                  USN or Email:
+                  USN:
                 </label>
                 <input
                   id="student-usn"
                   type="text"
                   autoComplete="username"
-                  autoCapitalize="none"
+                  autoCapitalize="characters"
                   spellCheck={false}
                   value={usn}
-                  onChange={(e) => setUsn(e.target.value)}
-                  placeholder="4YG24CS086 or email"
+                  onChange={(e) => setUsn(e.target.value.toUpperCase())}
+                  placeholder="4YG24CS086"
                   required
-                  className="w-full bg-transparent text-base sm:text-sm text-white placeholder-[var(--text-muted)] outline-none"
+                  className="w-full bg-transparent text-base sm:text-sm font-mono uppercase text-white placeholder-[var(--text-muted)] outline-none"
                 />
               </div>
             </div>
@@ -139,21 +137,10 @@ export default function StudentLoginPage() {
             </button>
           </form>
 
-          <div className="mt-7 pt-5 border-t border-[var(--border-subtle)] text-center space-y-3">
-            <div>
-              <Link
-                to="/student/signup"
-                className="pf-btn-ghost inline-flex items-center justify-center gap-2 px-6 py-2.5 text-xs font-medium"
-              >
-                <span>Student Sign Up</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-            <div>
-              <Link to="/admin/login" className="text-xs text-[var(--text-muted)] hover:text-white transition">
-                Admin? Go to admin login
-              </Link>
-            </div>
+          <div className="mt-7 pt-5 border-t border-[var(--border-subtle)] text-center">
+            <Link to="/admin/login" className="text-xs text-[var(--text-muted)] hover:text-white transition">
+              Admin? Go to admin login
+            </Link>
           </div>
         </div>
       </main>

@@ -107,18 +107,12 @@ router.post('/student-login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid USN or password.' });
     }
 
-    // 4. Enforce student role & active status AFTER password verification
+    // 4. Enforce student role & active status AFTER password verification (generic error)
     const normalizedRole = String(profile.role || '').trim().toLowerCase();
-    if (normalizedRole !== 'student') {
-      return res.status(403).json({
-        error: 'This account is not a student account. Please use the admin login.'
-      });
-    }
-
-    if (profile.is_active === false) {
-      return res.status(403).json({
-        error: 'Your student account has been deactivated. Please contact the administrator.'
-      });
+    if (normalizedRole !== 'student' || profile.is_active === false) {
+      recordFailure(rateKey);
+      await sleep(350);
+      return res.status(401).json({ error: 'Invalid USN or password.' });
     }
 
     failedAttempts.delete(rateKey);
